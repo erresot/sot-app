@@ -1,6 +1,44 @@
 # CHANGELOG — SOT APP
 
-## v88 (em preparo, não publicada) — Ajustes depois da v87
+## v90 (em preparo, não publicada) — Material externo no exame físico (28/11)
+Inclui tudo da v89 (que não chegou a ser publicada). Sem material marcado, nenhum texto muda (`t_texto89`, `t_enf89` e os demais passam igual).
+- **Motor novo `sot-mat.js`** (decidido 28/11, protótipo v2): FK · Fixador externo · Fixador externo circular · Ilizarov · Fixador de Colles · Fixador de Suzuki · Tração esquelética · Tração cutânea. Uma lista só, usada pela enfermaria, pelo PS e pelo molde do retorno.
+  - **Onde** (vazio = o segmento do exame).
+  - **Transarticular**, só nos fixadores externos, de dois jeitos: `FIXADOR EXTERNO TRANSARTICULAR DE JOELHO ESQUERDO` ou `FIXADOR EXTERNO TRANSARTICULAR COXA ESQUERDA > PERNA ESQUERDA`.
+  - **Estado** (frases do Evoluir): fixadores `ESTÁVEL / INSTÁVEL`, `COM CONEXÕES FIRMES / FROUXAS`; FK `NORMOPOSICIONADOS E FIRMES`…; tração esquelética com fio opcional (transtibial, transcalcânea, supracondiliana femoral) e `FIO FIRME / FROUXO`; tração cutânea `BEM / MAL POSICIONADA`, `SEM / COM LESÕES DE PELE`. Tração sem peso e sem "férula de Braun".
+  - **Pertuitos**: `SEM SAÍDA DE SECREÇÃO ATIVA OU PASSIVA EM SEUS PERTUITOS`, serosa, sero-hemática, purulenta, hiperemia (não na tração cutânea).
+- **Evoluir · Montar evolução de enfermaria**: passo 4 ganha "+ Material externo"; cada material sai numa linha do EXAME FISICO (`ONDE: FRASE`), abaixo da linha do segmento.
+- **Exame Físico do PS** (sozinho e dentro do Atendimento): bloco "Material externo (FK, fixador, tração)" em cada segmento; a frase entra no texto do segmento.
+- **Molde do retorno (ambulatório)**: material achado no exame do PS segue como linha do segmento (`SEG: FIXADOR EXTERNO …`). O Atendimento passa a carregar `sot-mat.js`.
+- **Evoluir no dia a dia** reconhece as frases novas (antes só "FIXADOR EXTERNO ESTÁVEL" inteiro): estável/instável depois de FIXADOR/ILIZAROV (mesmo com transarticular ou Colles no meio; "hemodinamicamente estável" não conta), conexões firmes/frouxas, fio firme/frouxo, lesões de pele.
+- Testes novos `t_mat90` (21) e `t_mat90b` (9).
+- **Pendências de 27/11, feitas em 28/11:**
+  - **HMA do molde e da 1ª evolução** (enfermaria e retorno): sai "AVALIO PACIENTE NO PS ORTOPEDIA." e o "HOJE" (o dia já não é hoje); o resto fica igual. HMA que só tinha a abertura some. Motor: `SOTFICHA.hmaMolde`.
+  - **Data da radiografia no molde**: radiografia e o que foi feito no PS levam a **data do atendimento** — no Atendimento, a do 1º evento (que o médico confere); no Montar evolução de enfermaria, o dia em que a 1ª ficha foi copiada no mini-kanban (`SOTKANBAN.fichasDoReg(...).ps`). Antes: o dia em que o molde era montado.
+  - **Opções de exame pela cirurgia** (Montar evolução de enfermaria): grupos a mais conforme procedimento/diagnóstico — membro inferior: Panturrilhas, Pulsos; coluna: Sensibilidade, Motricidade; artroplastia: Dreno de Portovac; enxerto; retalho; imobilização (estado). Nada vem marcado. Cirurgia com fixador, Ilizarov, Colles, Suzuki, FK ou tração → o material externo já abre com o material certo.
+  - Teste novo `t_pend90` (11); `t_molde86` atualizado (HMA sem a abertura; data do RX segue o 1º evento).
+
+## v89 (não publicada; vai junto na v90) — Redundâncias do Atendimento (27/11)
+Nada muda no texto do prontuário: 5 casos fictícios (1º momento, alta, eletiva, em tempo, internação do lado esquerdo) geram o mesmo texto, letra por letra, antes e depois (`t_texto89`, contra `esperado_atend_textos.json`). Programas avulsos (Anamnese, Exame, Condutas abertos sozinhos) não mudam: tudo abaixo vale só dentro do Atendimento.
+- **Idade única**: a idade do topo agora chega também ao **Exame** (antes só ao Condutas) — liga os testes pediátricos sem digitar de novo. Os campos de idade do Exame e do Condutas somem dentro do Atendimento.
+- **Um "Novo paciente"** no topo (toque duas vezes): limpa Anamnese, Exame, Conduta, a ficha anterior, a idade, a reavaliação e a caixa do mini-kanban, e volta ao 1º momento. Somem dentro do Atendimento: "Novo paciente" da Anamnese, "Limpar tudo" do Exame, "Limpar" do Condutas.
+- **"Ver texto"** da Anamnese e do Condutas somem dentro do Atendimento (a ficha já está ao lado); a barra "1 Anamnese · 2 Exame físico · 3 Continuação" do Condutas também.
+- **Só PS**: dentro do Atendimento a Anamnese fica sem o modo "Evolução enfermaria" e sem os chamados "Enfermaria" e "UTI" (decisão de 26/11). Na Anamnese avulsa continuam.
+- **Região e lado**: a Anamnese manda; se a Conduta ou o Exame ficarem com outro lado, aviso no painel da ficha: "Lado diferente: Anamnese DIREITO × Conduta TORNOZELO ESQUERDO. Confira." (não muda nada sozinho).
+- **MUC com uma fonte só**: veio da Anamnese → no Condutas o campo "Medicamentos em uso" fica só para ler (corrigir na Anamnese); sem MUC na Anamnese, continua livre.
+- **Motor `sot-ficha.js`**: frases da reavaliação (`SOTFICHA.REAV`, antes copiadas no Atendimento e no Condutas) e nomes das regiões Anamnese → Condutas → Exame (`SOTFICHA.REGIOES`, antes só dentro do Atendimento). O Condutas passa a carregar `sot-ficha.js`. Teste confere que toda região da Anamnese tem nome nos três programas.
+- **Sacro / cóccix** (decidido 27/11): na Anamnese passa a levar a **pelve** ao Condutas e a **bacia** ao Exame → conduta inicial `- SOLICITO RADIOGRAFIAS DE BACIA` (antes não levava região nenhuma).
+- **Texto do prontuário — combinado 27/11**: o pedido de radiografia sai **`- SOLICITO RADIOGRAFIAS`**, sem a região (antes `SOLICITO RADIOGRAFIAS DE TORNOZELO DIREITO`); radiografia de controle também (`SOLICITO RADIOGRAFIA DE CONTROLE`). TC e USG continuam com a região; com RX + TC marcados, saem duas linhas. O em tempo continua achando a região (o motor lê HMA e exame físico). Referência `esperado_atend_textos.json` atualizada só nessa linha.
+- **DIH segue a DATA** (decisão de 27/11, substitui a regra v57): quando a data da 1ª coluna do internograma (logo abaixo do mecanismo) não bate com o "Dih N" escrito, a contagem segue a data; aviso: `DIH pela data de internação (09/09): DIH 79 — o internograma diz "Dih 77"; corrija o Dih no internograma`. `t_dih87` e `t_ig57` atualizados.
+- **Evoluir · "🛏 Montar evolução de enfermaria"** (1ª evolução do internado, decisões de 27/11 com protótipos v1–v4): botão ao lado do "Modo AMB Internação". Monta na ordem do serviço: **1 cabeçalho** (pós-op: o POI da evolução do POI colada; senão a frase do motivo — pré-op, conservador, outro — que o modo enfermaria já escrevia) · **2 HMA** · **3 AP** (da ficha do PS achada **pelo prontuário** no mini-kanban; se não tiver, alguém cola) · **4 nossa evolução** (preenchedor da enfermaria, por toques, "Avaliei: sem alterações") **antes do** · **5 EXAME FISICO** (frases do evoluidor: curativo, ferida operatória, pontos, sinais flogísticos, dreno, edema, mobilidade dos dedos, perfusão, neurovascular; segmento com concordância) · **6 demais** (radiografia da ficha do PS, labs colados) · **7 conduta**: no pós-op, a **PROGRAMAÇÃO do POI linha por linha, com o ASS**. O texto vai para a caixa com "dias desde a anterior" = 0 (é de hoje) e segue Analisar → revisar → salvar.
+- **Evolução do POI colada é reconhecida** (cabeçalho POI + PROGRAMAÇÃO + ASS, sem HMA nem exame): aviso "Isto é a evolução do POI (programação)" + "Montar 1ª evolução com esta programação". Sem tocar, "Analisar texto" segue como antes.
+- **Dono sugerido**: o ASS do POI (em geral o dono do paciente) fica guardado no app como sugestão: aparece na ficha ("Dono (ASS do POI) · sugestão · confira") quando o internograma não tem ASS, e serve para o dia do retorno. O ASS do internograma, quando existe, manda.
+- **Motor novo `sot-enf.js`**: a frase da "nossa evolução" (antes só dentro da Anamnese) — Anamnese e Evoluir usam o mesmo; 4 casos da Anamnese geram o mesmo texto, letra por letra (`esperado_enf_textos.json`).
+- **Mini-kanban**: ao tirar um cartão do quadro, guarda **todas** as fichas copiadas (antes, só as 3 últimas anotações — o HMA do 1º momento podia se perder); `SOTKANBAN.fichasDoReg`.
+- Testes novos `t_enf89` (17).
+- Testes novos `t_red89` (16) e `t_texto89` (6).
+
+## v88 (publicada 27/11/2026) — Ajustes depois da v87
 - **Data de internação achada, mas diferente do "Dih"**: o aviso não diz mais "data de internação não escrita". Agora: `DIH: internograma diz 77, mas pela data da 1ª coluna (09/09) daria DIH 79 — contagem segue o Dih; se 09/09 é a internação, corrija o "Dih" no internograma`. A contagem continua pelo Dih (regra v57: a data solta pode ser a do trauma).
 - **Labs (Condutas, internação e eletiva)**: Solicitar · **Solicitados** · Checar · Já saíram → `PRÉ-OPERATÓRIOS (SOLICITAR / SOLICITADOS / CHECAR)` ou os resultados.
 - **Lista única de medicamentos**: o painel de referência do AMB Internação passa a ler o motor `sot-med.js` (a lista própria `MEDS` fica só de reserva se o motor não carregar); a sugestão "SUSPENDER … EM __/__" escreve o remédio como está na MUC.

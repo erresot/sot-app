@@ -96,7 +96,10 @@
   function campo(id, k, v) { return mudar(id, function (x) { x[k] = k === 'nome' ? abreviar(v) : v; }); }
   function nota(id, txt, col) { return mudar(id, function (x, t) { (x.hist = x.hist || []).push({ em: t, txt: String(txt || '').slice(0, 2000) }); x.mudou = t; if (col) x.col = col; }); }
   function abrir(id, por) { return mudar(id, function (x, t) { x.aberto = { por: por || '', em: t }; }); }
-  function tirar(id, desf) { return mudar(id, function (x, t) { x.fora = t; x.desf = desf || ''; x.hist = (x.hist || []).slice(-3); }); }
+  // v89: ao tirar, guarda TODAS as fichas copiadas (o Evoluir monta a 1ª evolução da enfermaria com o HMA/AP delas) e só as 3 últimas anotações
+  function tirar(id, desf) { return mudar(id, function (x, t) { x.fora = t; x.desf = desf || ''; var H = x.hist || []; x.hist = H.filter(function (h) { return h.f; }).concat(H.filter(function (h) { return !h.f; }).slice(-3)).sort(function (a, b) { return a.em - b.em; }); }); }
+  // v89: fichas do PS de um prontuário (cartão aberto ou histórico), da mais nova para a mais velha
+  function fichasDoReg(reg) { reg = soDig(reg); return limpar(ler()).filter(function (x) { return !x.apagado && x.reg === reg && (x.hist || []).some(function (h) { return h.f; }); }).sort(function (a, b) { return (b.criado || 0) - (a.criado || 0); }).map(function (x) { var f1 = (x.hist || []).filter(function (h) { return h.f && h.em; })[0]; return { em: x.criado, ps: f1 ? f1.em : x.criado, texto: fichaDoCartao(x) }; }); }   // v90: ps = quando a 1ª ficha foi copiada (dia do atendimento no PS)
   function apagar(id) { var L = ler(), x = L.filter(function (y) { return y.id === id; })[0]; if (!x) return false; gravar(juntar(L, [{ id: id, em: agora() + 1, apagado: true }])); avisar(); return true; }
   function corRank(k) { for (var i = 0; i < CORES.length; i++) if (CORES[i].k === k) return i; return CORES.length; }
   function ordenar(L) { return L.slice().sort(function (a, b) { return corRank(a.cor) - corRank(b.cor) || (a.entrada || 0) - (b.entrada || 0); }); }
@@ -224,7 +227,7 @@
   G.SOTKANBAN = { CHAVE: CHAVE, COLS: COLS, TAGS: TAGS, CORES: CORES, LOCAIS: LOCAIS, ORIGENS: ORIGENS, DIAS_HIST: DIAS_HIST,
     ler: ler, gravar: gravar, juntar: juntar, limpar: limpar, abertos: abertos, historico: historico, doReg: doReg, anterior: anterior,
     criar: criar, mover: mover, tag: tag, campo: campo, nota: nota, abrir: abrir, tirar: tirar, apagar: apagar,
-    registrarFicha: registrarFicha, acharCartoes: acharCartoes, lerTextoCartao: lerTextoCartao, corPixel: corPixel, fichaDoCartao: fichaDoCartao, desfecho: desfecho,
+    registrarFicha: registrarFicha, fichasDoReg: fichasDoReg, acharCartoes: acharCartoes, lerTextoCartao: lerTextoCartao, corPixel: corPixel, fichaDoCartao: fichaDoCartao, desfecho: desfecho,
     ordenar: ordenar, limite: limite, avisos: avisos, horas: horas, abreviar: abreviar, aparelho: aparelho, corRank: corRank };
   if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTKANBAN;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -20,6 +20,7 @@ button{cursor:pointer}
 .seg button{min-height:var(--ctl);border:0;background:var(--surface-2);padding:0 12px;font-size:14px;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+#novoPac.armado{background:var(--warn-bg,#fff4e5);color:var(--warn,#b4540f);border-color:var(--warn,#b4540f);font-weight:600}
 .idade{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .idade input{width:64px;min-height:var(--ctl);border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);padding:0 8px;font:inherit;color:var(--ink)}
 .passos{display:flex;gap:6px;flex:1;min-width:260px}
@@ -86,6 +87,7 @@ button{cursor:pointer}
   <h1>Atendimento · PS</h1>
   <div class="seg" role="group" aria-label="Momento"><button data-mom="1" aria-pressed="true">1º momento</button><button data-mom="2" aria-pressed="false">Em tempo</button></div>
   <label class="idade"><span>Idade</span><input type="number" id="idade" min="0" max="120" inputmode="numeric" placeholder="—" aria-label="Idade (opcional, não vai para o texto)"></label>
+  <button class="btn" id="novoPac" type="button" title="Limpa Anamnese, Exame, Conduta, a ficha anterior e a caixa do mini-kanban">↺ Novo paciente</button>
   <nav class="passos" aria-label="Passos do atendimento" id="passos"></nav>
 </header>
 <main class="corpo">
@@ -120,7 +122,7 @@ button{cursor:pointer}
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script src="../campos.js"></script>
-<script src="../sot-ficha.js"></script>
+<script src="../sot-mat.js"></script><script src="../sot-ficha.js"></script>
 <script src="../sot-moldes.js"></script>
 <script src="../sot-kanban.js"></script>
 <script>
@@ -131,6 +133,9 @@ var Q=document.getElementById('quadros'), F={}, atual=null, ultimo='', MOM='1';
 var EST={mucPosto:'',regsPostas:[],exameFoi:'',sug:{},ant:null,reav:'',efBase:null,avisos:[]};
 function $(s){return document.querySelector(s);}
 var COPIAR_DENTRO={anamnese:'#copyBtn,#copyBtn2',exame:'#copyBtn',condutas:'#copiar,#dockCopiar'};
+/* v89: o que fica repetido dentro do Atendimento e some só aqui (nos programas avulsos continua tudo):
+   limpar de cada programa (há um "Novo paciente" só, no topo), "Ver texto" (a ficha já está ao lado), idade do Exame e do Condutas (a do topo vale para os dois) */
+var ESCONDER_DENTRO={anamnese:'#resetBtn,#seeBtn',exame:'#clearAll,label.idade',condutas:'[data-preset="limpar"],#dockVer,label:has(#idade),.frag'};
 function frame(id){
   if(F[id]) return F[id];
   var f=document.createElement('iframe'); f.dataset.id=id; f.title=id; f.src=id+'.html'+(location.search||'');
@@ -140,10 +145,11 @@ function frame(id){
 function ligar(f){
   var id=f.dataset.id, d;
   try{ d=f.contentDocument;
-    var st=d.createElement('style'); st.textContent=COPIAR_DENTRO[id]+'{display:none!important}';   // um Copiar só: o da ficha
+    var st=d.createElement('style'); st.textContent=COPIAR_DENTRO[id]+','+ESCONDER_DENTRO[id]+'{display:none!important}';   // um Copiar só: o da ficha
     d.head.appendChild(st);
   }catch(e){}
-  try{ if(id==='condutas'&&$('#idade').value) w8(function(){ condutasAplicar({idade:$('#idade').value}); }); }catch(e){}
+  try{ if((id==='condutas'||id==='exame')&&$('#idade').value) w8(passarIdade); }catch(e){}
+  try{ if(id==='anamnese') w8(function(){ var w=janela('anamnese'); if(w&&w.__anamnese&&w.__anamnese.soPS) w.__anamnese.soPS(); }); }catch(e){}   // v89: só PS aqui
   try{ if(id==='condutas'&&!f.dataset.ini){ f.dataset.ini='1'; var bi=d.querySelector('#faseSeg button[data-v="'+(MOM==='2'?'inter':'inicial')+'"]'); if(bi) bi.click(); } }catch(e){}
   try{ var t=null, h=function(){ clearTimeout(t); t=setTimeout(montar,120); };
     ['input','change','click','keyup'].forEach(function(ev){ d.addEventListener(ev,h,true); }); }catch(e){}
@@ -175,17 +181,32 @@ function momento(m){
   ir(PASSOS[m][0][0]);
 }
 /* ---- texto e estado de cada programa (o programa de hoje, sem mudar o texto dele) ---- */
+/* v89: idade única — a do topo vale para o Condutas (avaliações/ECG) e para o Exame (testes pediátricos); não vai para o texto */
+/* v89: região e lado com uma fonte só — a Anamnese manda; se o Exame ou a Conduta ficarem com outro lado, avisa (não muda nada sozinho) */
+var LADO={D:'DIREITO',E:'ESQUERDO'};
+function conferirLados(av){
+  if(MOM!=='1') return;
+  var R=regsDaAnamnese(); if(!R||!R.length) return;
+  var lados={}; R.forEach(function(r){ if(r.side) lados[r.side]=1; });
+  if(!Object.keys(lados).length) return;
+  try{ var w=janela('condutas'), e=w&&w.__condutas&&w.__condutas.estado();
+    var fora=(e&&e.regs||[]).filter(function(r){ return r.side&&!lados[r.side]; });
+    if(fora.length) av.push(['a','Lado diferente: Anamnese '+Object.keys(lados).map(function(k){return LADO[k];}).join('/')+' × Conduta '+fora.map(function(r){return r.k.toUpperCase()+' '+(LADO[r.side]||r.side);}).join(', ')+'. Confira.']);
+  }catch(x){}
+  try{ var we=janela('exame'), cur=we&&we.eval('S.cur'); if(cur&&cur.s&&(cur.s==='D'||cur.s==='E')&&!lados[cur.s]&&/MEMBRO (SUPERIOR|INFERIOR)/.test(txtExame().toUpperCase())) av.push(['a','Lado diferente: Anamnese '+Object.keys(lados).map(function(k){return LADO[k];}).join('/')+' × Exame '+LADO[cur.s]+'. Confira.']); }catch(x){}
+}
+function passarIdade(){
+  var v=$('#idade').value; condutasAplicar({idade:v});
+  try{ var d=F.exame&&F.exame.contentDocument, i=d&&d.getElementById('idade'); if(i&&i.value!==v){ i.value=v; i.dispatchEvent(new Event('input',{bubbles:true})); } }catch(e){}
+}
 function janela(id){ try{ return F[id]&&F[id].contentWindow; }catch(e){ return null; } }
 function txtAnamnese(){ try{ var t=F.anamnese&&F.anamnese.contentDocument.getElementById('outTxt'); return t?t.value:''; }catch(e){ return ''; } }
 function txtExame(){ try{ var w=janela('exame'); return w&&w.allText?w.allText():''; }catch(e){ return ''; } }
 function txtConduta(){ try{ var w=janela('condutas'); return w&&w.__condutas?w.__condutas.gerar():''; }catch(e){ return ''; } }
 function condutasAplicar(o){ try{ var w=janela('condutas'); if(w&&w.__condutas&&w.__condutas.aplicar){ w.__condutas.aplicar(o); return true; } }catch(e){} return false; }
 /* ---- o dado desce: região e lado da Anamnese → Exame (abre o segmento) e Conduta (pedidos) ---- */
-var AN2C={ombro:'ombro',clavicula:'ombro',escapula:'ombro',braco:'braco',cotovelo:'cotovelo',antebraco:'antebraco',punho:'punho',mao:'mao',dedosmao:'mao',
-  quadril:'quadril',coxa:'coxa',joelho:'joelho',perna:'perna',tornozelo:'tornozelo',pe:'pe',halux:'pe',dedospe:'pe',cerv:'cervical',torac:'toracica',lomb:'lombar',pelve:'pelve'};
-var AN2E={ombro:'ombro',clavicula:'clavicula',escapula:'escapula',braco:'braco',cotovelo:'cotovelo',antebraco:'antebraco',punho:'punho',mao:'mao',dedosmao:'mao',
-  quadril:'quadril',coxa:'coxa',joelho:'joelho',perna:'perna',tornozelo:'tornozelo',pe:'pe_medio',halux:'pe_ante',dedospe:'pe_ante',cerv:'cervical',torac:'toracica',lomb:'lombar',pelve:'bacia'};
-var C2E={pelve:'bacia',pe:'pe_medio'};
+/* v89: nomes das regiões entre Anamnese → Condutas → Exame: um lugar só (motor sot-ficha.js) */
+var AN2C=SOTFICHA.REGIOES.an2c, AN2E=SOTFICHA.REGIOES.an2e, C2E=SOTFICHA.REGIOES.c2e;
 function regsDaAnamnese(){
   try{ var w=janela('anamnese'), e=w&&w.__anamnese&&w.__anamnese.estado(); if(!e||e.mode==='enf') return null;
     return e.topo.map(function(k){ var p=k.split('|'); return {an:p[0],side:p[1]||''}; }).filter(function(r){ return AN2C[r.an]; });
@@ -220,7 +241,7 @@ function sugerir(ef){
 }
 /* ---- ficha ---- */
 function semGustilo(ef){ return String(ef||'').replace(/\s*Fratura exposta Gustilo-Anderson [^.]*\(classificação preliminar\)\./gi,'').replace(/\s*FRATURA EXPOSTA GUSTILO-ANDERSON [^.]*\(CLASSIFICAÇÃO PRELIMINAR\)\./g,''); }
-var REAV={plena:'AO REAVALIAR, PACIENTE REFERE MELHORA PLENA DO QUADRO APÓS ANALGESIA',parcial:'AO REAVALIAR, PACIENTE REFERE MELHORA PARCIAL DO QUADRO APÓS ANALGESIA',nega:'AO REAVALIAR, PACIENTE NEGA MELHORA DO QUADRO APÓS ANALGESIA'};
+var REAV=SOTFICHA.REAV;   // v89: frases da reavaliação vêm do motor (as mesmas do Condutas)
 function juntar1(a,e,c){
   var A=a?SOTFICHA.ler(a).momentos[0]:null, C=c?SOTFICHA.ler(c):{momentos:[]};
   var m={tipo:(A&&A.tipo)||'ps', hma:A?A.hma:'', ap:A?A.ap:[], ef:semGustilo(e), resultados:[], outros:A?A.outros.slice():[], realizado:[], conduta:[]};
@@ -253,7 +274,13 @@ function passarMuc(a){
   if(MOM!=='1'||!a) return;
   try{ var A=SOTFICHA.ler(a).momentos[0], muc=A&&A.apCampos&&A.apCampos.muc||'', cmb=A&&A.apCampos&&A.apCampos.cmb||'';
     if(cmb!==EST.cmbPosto&&condutasAplicar({cmb:cmb})) EST.cmbPosto=cmb;   // v87: cardiopata → ECG / avaliação cardiológica
-    if(muc&&muc!==EST.mucPosto&&condutasAplicar({muc:muc,mucAntes:EST.mucPosto})) EST.mucPosto=muc; }catch(e){}
+    if(muc&&muc!==EST.mucPosto&&condutasAplicar({muc:muc,mucAntes:EST.mucPosto})) EST.mucPosto=muc;
+    travarMuc(); }catch(e){}
+}
+// v89: MUC com uma fonte só — veio da Anamnese → no Condutas fica só para ler (corrigir na Anamnese); sem MUC na Anamnese, o campo fica livre
+function travarMuc(){
+  try{ var d=F.condutas&&F.condutas.contentDocument, i=d&&d.getElementById('mucEl'); if(!i) return;
+    var t=!!EST.mucPosto; if(i.readOnly!==t){ i.readOnly=t; i.title=t?'Vem da Anamnese (MUC): corrija lá':''; i.style.opacity=t?'.75':''; } }catch(e){}
 }
 function montar(){
   descer();
@@ -269,6 +296,7 @@ function montar(){
   if(MOM==='1'){ var falta=[]; if(!a) falta.push('Anamnese'); if(!e) falta.push('Exame'); if(t&&falta.length) av.push(['a','Ainda vazio: '+falta.join(', ')+'.']); }
   else { if(!EST.ant) av.push(['a','Cole a ficha anterior em "Anterior" para o app já preparar a Conduta.']);
     if(EST.reav==='plena'&&/SEM ACHADO/.test(t.toUpperCase())) av.push(['s','Melhora plena e exame sem achado: considere a alta (Em tempo final no Condutas).']); }
+  conferirLados(av);
   $('#avisos').innerHTML=av.map(function(x){return '<div class="'+x[0]+'">'+esc(x[1])+'</div>';}).join('');
   $('#ftit').textContent=MOM==='1'?'Ficha · 1º momento':'Ficha · em tempo';
   desenharPassos();
@@ -312,7 +340,8 @@ function desenharMolde(){
 function textoMolde(){
   var F=SOTFICHA.ler(fichaToda()), cd=F.momentos.map(function(m){return m.conduta.join('\n');}).join('\n');
   var im=(cd.match(/(GESSO|TALA|BOTA)[A-ZÀ-Ú ]*/i)||[''])[0];
-  return SOTFICHA.molde(F,{tipo:MOL.tipo,eventos:lerEvs(),mec:$('#mMec').value,hoje:hojeBR(),imob:im});
+  var evs=lerEvs(), dPS=(evs.filter(function(e){return /\d{1,2}\/\d{1,2}/.test(e.data);})[0]||{}).data;   // v90: radiografia e o que foi feito levam a data do atendimento no PS (a do 1º evento, que o médico confere), não o dia em que o molde é montado
+  return SOTFICHA.molde(F,{tipo:MOL.tipo,eventos:evs,mec:$('#mMec').value,hoje:dPS||hojeBR(),imob:im});
 }
 function prevMolde(){ $('#mPrev').textContent=textoMolde(); }
 function guardarMolde(){
@@ -379,7 +408,7 @@ $('#ler').addEventListener('click',lerAnterior);
 $('#limparAnt').addEventListener('click',function(){ $('#anterior').value=''; $('#resumo').textContent=''; EST.ant=null; try{localStorage.removeItem('sot-atend-ant');}catch(e){} montar(); });
 $('#reav').addEventListener('click',function(ev){ var b=ev.target.closest('[data-r]'); if(!b) return; EST.reav=b.dataset.r; condutasAplicar({reav:EST.reav});   // a reavaliação mora no Condutas (v83): um lugar só
   this.querySelectorAll('[data-r]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===b)); }); montar(); });
-$('#idade').addEventListener('input',function(){ condutasAplicar({idade:this.value}); montar(); });   // a idade não vai para o texto: só liga as avaliações (> 45) no Condutas
+$('#idade').addEventListener('input',function(){ passarIdade(); montar(); });   // a idade não vai para o texto: só liga as avaliações (> 45) no Condutas
 $('#abre').addEventListener('click',function(){ var p=$('#painel'), on=!p.classList.contains('aberta'); p.classList.toggle('aberta',on); this.setAttribute('aria-expanded',String(on)); this.textContent=on?'▼ Ficha':'▲ Ficha'; });
 setInterval(montar,2000);   // garante a ficha em dia mesmo se algum programa mudar sem evento
 if(window.top!==window) document.querySelector('.top h1').hidden=true;   // dentro do app o título já está na barra de cima
@@ -388,8 +417,28 @@ try{ var guard=localStorage.getItem('sot-atend-ant'); if(guard) $('#anterior').v
 setTimeout(kbPedido,1200);   // v88: aberto pelo mini-kanban   // abre os três já: a ficha junta tudo mesmo sem visitar cada passo
 var ini='1|anamnese'; try{ ini=localStorage.getItem('sot-atend-passo')||ini; }catch(e){}
 var pi=ini.split('|'); ir(pi[0]==='1'&&pi[1]?pi[1]:'anamnese');   // sempre abre no 1º momento
+/* v89: Novo paciente — um só, no topo: limpa Anamnese, Exame, Conduta, a ficha anterior, a idade e a caixa do mini-kanban (toque duas vezes) */
+var novoArm=null;
+$('#novoPac').addEventListener('click',function(){
+  var b=this;
+  if(!novoArm){ b.classList.add('armado'); b.textContent='Toque de novo para limpar'; novoArm=setTimeout(function(){ novoArm=null; b.classList.remove('armado'); b.textContent='↺ Novo paciente'; },3000); return; }
+  clearTimeout(novoArm); novoArm=null; b.classList.remove('armado'); b.textContent='↺ Novo paciente';
+  novoAtendimento(); toast('Novo paciente: tudo limpo');
+});
+function novoAtendimento(){
+  try{ var w=janela('anamnese'); if(w&&w.__anamnese&&w.__anamnese.novo){ w.__anamnese.novo(); if(w.__anamnese.soPS) w.__anamnese.soPS(); } }catch(e){}
+  try{ var d=F.exame&&F.exame.contentDocument, c=d&&d.getElementById('clearAll'); if(c){ c.click(); c.click(); } }catch(e){}
+  try{ var dc=F.condutas&&F.condutas.contentDocument, l=dc&&dc.querySelector('[data-preset="limpar"]'); if(l) l.click(); }catch(e){}
+  $('#idade').value=''; $('#anterior').value=''; try{ lerAnterior(); }catch(e){}
+  EST.mucPosto=''; EST.cmbPosto=''; EST.regsPostas=[]; EST.exameFoi=''; EST.sug={}; EST.ant=null; EST.reav=''; EST.efBase=null; EST.avisos=[];
+  try{ document.querySelectorAll('#reav [data-r]').forEach(function(b){ b.setAttribute('aria-pressed','false'); }); }catch(e){}
+  $('#kbOn').checked=false; $('#kbReg').value=''; $('#kbNome').value=''; kbDesenhar();
+  travarMuc(); passarIdade();
+  if(MOM!=='1') momento('1'); else { condutasAplicar({fase:'inicial'}); ir('anamnese'); }
+  montar();
+}
 kbDesenhar();
-window.SOTATEND={quadro:quadro,kbPedido:kbPedido,abrirMolde:abrirMolde,textoMolde:textoMolde,montar:montar,ir:ir,momento:momento,lerAnterior:lerAnterior,texto:function(){montar();return ultimo;},estado:function(){return EST;}};
+window.SOTATEND={novoAtendimento:novoAtendimento,quadro:quadro,kbPedido:kbPedido,abrirMolde:abrirMolde,textoMolde:textoMolde,montar:montar,ir:ir,momento:momento,lerAnterior:lerAnterior,texto:function(){montar();return ultimo;},estado:function(){return EST;}};
 })();
 </script>
 </body></html>

@@ -532,6 +532,7 @@ details.lab textarea{width:100%;margin-top:6px;padding:8px 10px;font-family:var(
 <script src="../sot-exames.js"></script>
 <script src="../sot-escala.js"></script>
 <script src="../sot-med.js"></script>
+<script src="../sot-ficha.js"></script>
 <script>
 (function(){
 "use strict";
@@ -812,7 +813,10 @@ function itemsFor(key){
   const fixo={fixo:true}, alerta={alerta:true};
   if(key==='inicial'){
     const im=S.ini.exames.filter(e=>e!=='EXAMES LABORATORIAIS');
-    if(im.length) add('sol','SOLICITO '+joinE(im)+' DE '+regsTxt(),true);
+    // v89 (27/11): radiografia sem a região ("SOLICITO RADIOGRAFIAS" basta); os outros exames (TC, USG) continuam com a região
+    if(im.includes('RADIOGRAFIAS')) add('sol','SOLICITO RADIOGRAFIAS',true);
+    const imO=im.filter(e=>e!=='RADIOGRAFIAS');
+    if(imO.length) add('sol2','SOLICITO '+joinE(imO)+' DE '+regsTxt(),true);
     if(S.ini.exames.includes('EXAMES LABORATORIAIS')) add('lab','SOLICITO EXAMES LABORATORIAIS',true);
     add('med',U(S.ini.med),true);
     const reg=S.fase==='completo'&&pOn('regul');   // amputação/regularização no completo: VAT + ATB já na conduta inicial
@@ -846,7 +850,7 @@ function itemsFor(key){
     if(si==='cross'){add('itr','INSIRO PACIENTE NO CROSS',true);}   // v83: o paciente fica no PS; a ficha fecha na transferência
     if(si==='origem'){add('itr','CONTRARREFERÊNCIA AO SERVIÇO DE ORIGEM ('+para+')',true);add('iag','AGUARDO ACEITE E TRANSPORTE',true);}
     if(si==='ubs'){add('itr','ENCAMINHO À UBS DE REFERÊNCIA PARA '+para,true);add('iag','AGUARDO ACEITE E TRANSPORTE',true);}
-    S.sol.forEach(k=>{const x=SOL.find(s=>s[0]===k);if(x) add('sol'+k,'SOLICITO '+x[1]+(k==='lab'?'':' DE '+R),true);});
+    S.sol.forEach(k=>{const x=SOL.find(s=>s[0]===k);if(x) add('sol'+k,'SOLICITO '+x[1]+(k==='lab'||k==='rxc'?'':' DE '+R),true);});   // v89: radiografia de controle sem a região
     const AG={rxpos:'AGUARDO RADIOGRAFIA DE CONTROLE PÓS-REDUÇÃO',tc:'AGUARDO TOMOGRAFIA COMPUTADORIZADA DE '+R,usg:'AGUARDO ULTRASSONOGRAFIA DE '+R,laudo:'AGUARDO LAUDO',lab:'AGUARDO EXAMES LABORATORIAIS',
       disc:'AGUARDO DISCUSSÃO COM ASSISTENTE',analg:'REAVALIAÇÃO APÓS ANALGESIA',nv:'AVALIAÇÃO NEUROVASCULAR SERIADA',jejum:'MANTER JEJUM'};
     S.agu.forEach(k=>{if(AG[k]&&!S.sol.includes(k)&&!L.some(x=>x.t===AG[k])) add('agu'+k,AG[k],true);});   // "SOLICITO TC" já basta: não repete "AGUARDO TC"   // não repete o que a situação já escreveu
@@ -1060,7 +1064,7 @@ function resultadoLinhas(){
   if(U(S.resExtra)) out.push(U(S.resExtra));
   return out;
 }
-const REAV={plena:'AO REAVALIAR, PACIENTE REFERE MELHORA PLENA DO QUADRO APÓS ANALGESIA',parcial:'AO REAVALIAR, PACIENTE REFERE MELHORA PARCIAL DO QUADRO APÓS ANALGESIA',nega:'AO REAVALIAR, PACIENTE NEGA MELHORA DO QUADRO APÓS ANALGESIA'};
+const REAV=SOTFICHA.REAV;   // v89: frases da reavaliação vêm do motor (as mesmas do Atendimento)
 function assNome(txt,idx){
   const R=resolve(txt,idx); const t=U(txt).replace(/^(DRA?\.?\s+)/,'');
   return {nome:t, tit:R.p?ESC.titulo(R.p.n):(/^DRA\b/.test(U(txt))?'DRA':'DR')};

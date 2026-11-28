@@ -654,7 +654,7 @@ html.escuro{--presc:#c7a2ff;--presc2:#2a2142}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v88</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v90</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -1150,8 +1150,9 @@ function dihResolver(p, hj, dataIG) {
   if (p.dataSolta && p.dihStated != null && (dd = parseData(p.dataSolta, hj))) {
     var nIG = diasEntre(dd, ig || hj) + conv;
     if (nIG >= 0 && Math.abs(nIG - p.dihStated) <= 1) { p.dih = diasEntre(dd, hj) + conv; p.dihFonte = 'data'; return; }
-    // v87: a data foi achada, mas não bate com o "Dih N" escrito (v57: nesse caso a contagem segue o Dih — a data pode ser a do trauma); o aviso mostra as duas
-    if (nIG >= 0) p.dihNaData = nIG;
+    // v89 (decisão 27/11, substitui a regra v57): a data da 1ª coluna é a data de internação — a contagem SEGUE A DATA
+    // mesmo quando o "Dih N" escrito não bate (Dih desatualizado no internograma); o aviso mostra a diferença
+    if (nIG >= 0) { p.dih = diasEntre(dd, hj) + conv; p.dihFonte = 'difere'; p.dihNaData = nIG; return; }
   }
   if (p.dihStated != null) { p.dih = p.dihStated + (ig ? Math.max(0, diasEntre(ig, hj)) : 0); p.dihFonte = 'dih'; return; }
   // v74: sem "Dih dd/mm" e sem "Dih N" escritos, a data sozinha da 1ª coluna é a data de internação (formato do serviço).
@@ -1264,9 +1265,9 @@ function verificar(p, hj, refDoc) {   // v73: refDoc = data do internograma lido
   else if (+p.idade > 110) a.push('Idade improvável: ' + p.idade);
   if (!p.dx) a.push('Sem diagnóstico / causa');
   if (!p.nome || p.nome.split(' ').length < 2 || /\d/.test(p.nome)) a.push('Nome incompleto ou com números: "' + p.nome + '"');
-  if (p.dihFonte === 'dih' && p.dataSolta && p.dihNaData != null) a.push('DIH: internograma diz ' + p.dihStated + ', mas pela data da 1ª coluna (' + p.dataSolta + ') daria DIH ' + p.dihNaData + ' — contagem segue o Dih; se ' + p.dataSolta + ' é a internação, corrija o "Dih" no internograma');
+  if (p.dihFonte === 'difere') a.push('DIH pela data de internação (' + p.dataSolta + '): DIH ' + p.dihNaData + ' — o internograma diz "Dih ' + p.dihStated + '"; corrija o Dih no internograma');
   else if (p.dihFonte === 'solta') a.push('DIH pela data solta da 1ª coluna (' + p.dataSolta + ') — confira se é a data de internação (escreva "Dih ' + p.dataSolta + '" para deixar claro).');
-  else if (!p.dihData && p.dihFonte !== 'data') a.push(p.dihStated != null ? 'Data de internação não escrita no internograma (só "DIH ' + p.dihStated + '") — contagem segue o DIH' : 'Sem data de internação');
+  else if (!p.dihData && p.dihFonte !== 'data' && p.dihFonte !== 'difere') a.push(p.dihStated != null ? 'Data de internação não escrita no internograma (só "DIH ' + p.dihStated + '") — contagem segue o DIH' : 'Sem data de internação');
   if (p.dihFonte === 'escrita' && p.dih != null && p.dih < 0) a.push('Data de internação no futuro (' + p.dihData + ')');
   if (p.dihFonte === 'escrita' && p.dih != null && p.dihStated != null && p.dih !== p.dihStated) a.push('DIH: internograma diz ' + p.dihStated + ', mas pela data (' + p.dihData + ') hoje é DIH ' + p.dih + (p.dihStated === p.dih + 1 ? ' — diferença de 1 dia: convenção de contagem diferente?' : p.dihStated === p.dih - 1 ? ' — internograma não atualizado hoje?' : ''));
   if (p.po && p.po.semData) a.push('PO sem data no internograma ("' + (p.po.stated === 0 ? 'POI' : p.po.stated + ' PO') + ' ' + String(p.po.proc || '').slice(0, 40) + '") — a contagem segue o número escrito; escreva a data da cirurgia');
@@ -1578,7 +1579,10 @@ G.SOTMED = { regras: R, achar: achar, anticoag: anticoag, alertaMapa: alertaMapa
   function campo(id, k, v) { return mudar(id, function (x) { x[k] = k === 'nome' ? abreviar(v) : v; }); }
   function nota(id, txt, col) { return mudar(id, function (x, t) { (x.hist = x.hist || []).push({ em: t, txt: String(txt || '').slice(0, 2000) }); x.mudou = t; if (col) x.col = col; }); }
   function abrir(id, por) { return mudar(id, function (x, t) { x.aberto = { por: por || '', em: t }; }); }
-  function tirar(id, desf) { return mudar(id, function (x, t) { x.fora = t; x.desf = desf || ''; x.hist = (x.hist || []).slice(-3); }); }
+  // v89: ao tirar, guarda TODAS as fichas copiadas (o Evoluir monta a 1ª evolução da enfermaria com o HMA/AP delas) e só as 3 últimas anotações
+  function tirar(id, desf) { return mudar(id, function (x, t) { x.fora = t; x.desf = desf || ''; var H = x.hist || []; x.hist = H.filter(function (h) { return h.f; }).concat(H.filter(function (h) { return !h.f; }).slice(-3)).sort(function (a, b) { return a.em - b.em; }); }); }
+  // v89: fichas do PS de um prontuário (cartão aberto ou histórico), da mais nova para a mais velha
+  function fichasDoReg(reg) { reg = soDig(reg); return limpar(ler()).filter(function (x) { return !x.apagado && x.reg === reg && (x.hist || []).some(function (h) { return h.f; }); }).sort(function (a, b) { return (b.criado || 0) - (a.criado || 0); }).map(function (x) { var f1 = (x.hist || []).filter(function (h) { return h.f && h.em; })[0]; return { em: x.criado, ps: f1 ? f1.em : x.criado, texto: fichaDoCartao(x) }; }); }   // v90: ps = quando a 1ª ficha foi copiada (dia do atendimento no PS)
   function apagar(id) { var L = ler(), x = L.filter(function (y) { return y.id === id; })[0]; if (!x) return false; gravar(juntar(L, [{ id: id, em: agora() + 1, apagado: true }])); avisar(); return true; }
   function corRank(k) { for (var i = 0; i < CORES.length; i++) if (CORES[i].k === k) return i; return CORES.length; }
   function ordenar(L) { return L.slice().sort(function (a, b) { return corRank(a.cor) - corRank(b.cor) || (a.entrada || 0) - (b.entrada || 0); }); }
@@ -1706,7 +1710,7 @@ G.SOTMED = { regras: R, achar: achar, anticoag: anticoag, alertaMapa: alertaMapa
   G.SOTKANBAN = { CHAVE: CHAVE, COLS: COLS, TAGS: TAGS, CORES: CORES, LOCAIS: LOCAIS, ORIGENS: ORIGENS, DIAS_HIST: DIAS_HIST,
     ler: ler, gravar: gravar, juntar: juntar, limpar: limpar, abertos: abertos, historico: historico, doReg: doReg, anterior: anterior,
     criar: criar, mover: mover, tag: tag, campo: campo, nota: nota, abrir: abrir, tirar: tirar, apagar: apagar,
-    registrarFicha: registrarFicha, acharCartoes: acharCartoes, lerTextoCartao: lerTextoCartao, corPixel: corPixel, fichaDoCartao: fichaDoCartao, desfecho: desfecho,
+    registrarFicha: registrarFicha, fichasDoReg: fichasDoReg, acharCartoes: acharCartoes, lerTextoCartao: lerTextoCartao, corPixel: corPixel, fichaDoCartao: fichaDoCartao, desfecho: desfecho,
     ordenar: ordenar, limite: limite, avisos: avisos, horas: horas, abreviar: abreviar, aparelho: aparelho, corRank: corRank };
   if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTKANBAN;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2728,7 +2732,7 @@ function limparPacientes(pids) {
   S.apagados = S.apagados || {};
   pids.forEach(function (pid) {
     ((S.fotos || {})[pid] || []).forEach(function (f) { if (f.driveId) (S.lixo = S.lixo || []).push(f.driveId); else if (!f.del) (S.lixoLid = S.lixoLid || []).push(f.lid); FDB.del(f.lid); });
-    delete S.fotos[pid]; delete S.evo[pid]; delete S.pend[pid]; if (S.pendDel) delete S.pendDel[pid]; if (S.rasc) delete S.rasc[pid];
+    delete S.fotos[pid]; delete S.evo[pid]; delete S.pend[pid]; if (S.pendDel) delete S.pendDel[pid]; if (S.rasc) delete S.rasc[pid]; if (S.donoSug) delete S.donoSug[pid];
     Object.keys(S.vis || {}).forEach(function (d) { delete S.vis[d][pid]; });
     S.apagados[pid] = agora;
   });
@@ -2898,11 +2902,12 @@ function moverDados(de, para) {
   if ((S.pend || {})[de]) { var P = S.pend[para] = S.pend[para] || []; S.pend[de].forEach(function (x) { if (!x.auto && !P.some(function (y) { return y.t === x.t; })) P.push(x); }); }
   if ((S.fotos || {})[de]) { var F = S.fotos[para] = S.fotos[para] || []; S.fotos[de].forEach(function (f) { if (!F.some(function (y) { return y.lid === f.lid; })) F.push(f); }); }
   if ((S.rasc || {})[de] && !S.rasc[para]) S.rasc[para] = S.rasc[de];
+  if ((S.donoSug || {})[de] && !S.donoSug[para]) S.donoSug[para] = S.donoSug[de];   // v89
 }
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '88';
+var VERSAO = '90';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -3588,6 +3593,7 @@ function fichaIG(p) {
   } else if (p.ap) h += '<div class="igr"><b>AP / CMB</b><span>' + esc(siglas(p.ap)) + '</span></div>';
   if ((p.classifL || []).length || p.classif) h += '<div class="igr"><b>Classif.</b><span>' + esc((p.classifL && p.classifL.length ? p.classifL : [p.classif]).join(' · ')) + '</span></div>';
   if (p.ass) h += '<div class="igr"><b>Assinatura</b><span>' + esc(p.ass.replace(/^ass\.?\s*/i, '')) + '</span></div>';
+  else if ((S.donoSug || {})[p.id]) h += '<div class="igr"><b>Dono (ASS do POI)</b><span>' + esc(S.donoSug[p.id]) + ' <small class="hint">sugestão · confira</small></span></div>';   // v89
   (p.agenda || []).forEach(function (a) { h += '<div class="hint" style="color:var(--warn);font-weight:600;margin-top:4px">📅 ' + (a.dias === 0 ? 'HOJE' : a.dias === 1 ? 'AMANHÃ' : 'em ' + a.dias + ' d') + ': ' + esc(a.txt) + '</div>'; });
   if ((p.verif || []).length) h += '<div class="flagbox" style="margin-top:8px">⚠ ' + p.verif.map(esc).join('<br>⚠ ') + '</div>';
   h += '<details class="ig2"><summary>Orienta · Condutas · Exames</summary>' +
@@ -4347,7 +4353,7 @@ function cxIG(p) {
     return { data: d ? isoLocal(d) : '', txt: a.txt, proc: a.txt.replace(/\(?\s*(EM|DIA|PARA|NO DIA)?\s*\d{1,2}\/\d{1,2}(\/\d{2,4})?\s*\)?/gi, ' ').replace(/^(cd|orienta|hoje|amanh[ãa])\s*:?\s*/i, '').replace(/^((programar|programad[oa]|agendar|agendad[oa]|aguarda[r]?|aviso\s+cc|realizar|para)\s*:?\s*)+/i, '').replace(/\s+/g, ' ').trim() };
   }).filter(function (x) { return x.data; });
 }
-function assDe(p) { return String(p.ass || p.orientador || '').split('|')[0].replace(/^\s*(ass\.?|eq\.?|equipe)\s*:?\s*/i, '').replace(/^\s*dr[a]?\.?\s*/i, '').trim(); }
+function assDe(p) { return String(p.ass || p.orientador || (S.donoSug || {})[p.id] || '').split('|')[0].replace(/^\s*(ass\.?|eq\.?|equipe)\s*:?\s*/i, '').replace(/^\s*dr[a]?\.?\s*/i, '').trim(); }
 function textoParaAgenda(p, proc) {
   var idade = String(p.idade || '').trim(); if (/^\d+$/.test(idade)) idade += ' anos';
   var a = assDe(p);
@@ -5063,7 +5069,7 @@ function abrirEvo(id) {
     if (usaR) { fr.contentWindow.postMessage({ type: 'evo-load', rascunho: rs.at, text: rs.txt, date: br(S.hoje), naoHoje: S.hoje !== hojeISO(), ndays: 0, baseDate: '', visited: !!visitado(p), marks: null, obs: (S.v[id] || {}).obs || '', pac: (p.leito ? p.leito + ' · ' : '') + p.nome, ig: null }, '*'); return; }
     fr.contentWindow.postMessage({ type: 'evo-load', text: b ? b.txt : '', date: br(S.hoje), naoHoje: S.hoje !== hojeISO(), ndays: nd, baseDate: b ? brCurto(b.data) : '', visited: !!visitado(p),
       marks: S.v[id] || null, obs: (S.v[id] || {}).obs || '', pac: (p.leito ? p.leito + ' · ' : '') + p.nome,
-      dihConv: S.dihConv ? 1 : 0, ig: { dx: p.dx, ap: p.ap, dihData: p.dihData, dih: p.dih, dihStated: p.dihStated, po: p.po && !p.po.futuro ? p.po : null, poStated: p.po ? p.po.stated : null, agenda: p.agenda || [], pend: abertas, tipo: p.tipo || tipoDe(p) } }, '*');
+      dihConv: S.dihConv ? 1 : 0, ig: { dx: p.dx, ap: p.ap, dihData: p.dihData, dih: p.dih, dihStated: p.dihStated, po: p.po && !p.po.futuro ? p.po : null, poStated: p.po ? p.po.stated : null, agenda: p.agenda || [], pend: abertas, tipo: p.tipo || tipoDe(p), reg: p.registro || '', ass: p.ass || '', dono: (S.donoSug || {})[id] || '', mecanismo: p.mecanismo || '' } }, '*');
   };
   var u0 = 'evo.html?t=' + Date.now(); try { if (fr.contentWindow && fr.contentWindow.location.href !== 'about:blank') fr.contentWindow.location.replace(u0); else fr.src = u0; } catch (e) { fr.src = u0; }
   $('#evoSheet').classList.add('open'); $('#evoSheet').setAttribute('aria-hidden', 'false'); document.body.classList.add('travado'); travar();
@@ -5078,6 +5084,8 @@ $('#evoSave').onclick = function () { evoWaitSave = true; $('#evoFrame').content
 window.addEventListener('message', function (ev) {
   var d = ev.data || {}; if (d.src !== 'evo' || !evoAtual) return;
   if (d.type === 'evo-copied') salvarEvo(d.text);
+  // v89: ASS da evolução do POI = dono do paciente na maioria das vezes → fica como sugestão (ficha e dia do retorno); o internograma, se tiver ASS, manda
+  if (d.type === 'evo-dono' && d.nome) { S.donoSug = S.donoSug || {}; if (S.donoSug[evoAtual.id] !== d.nome) { S.donoSug[evoAtual.id] = d.nome; saveLocal(); toast('Dono sugerido (ASS do POI): ' + d.nome); } }
   if (d.type === 'evo-draft' && d.text) { S.rasc = S.rasc || {}; S.rasc[evoAtual.id] = { txt: d.text, at: relogio(), data: S.hoje }; saveLocal(); }
   if (d.type === 'evo-discard') { if (S.rasc) delete S.rasc[evoAtual.id]; saveLocal(); abrirEvo(evoAtual.id); }
   if (d.type === 'evo-base') { var b = evoBase(evoAtual.id); if (d.text && (!b || b.txt.trim() !== d.text.trim())) evoGuardar(evoAtual.id, isoAdd(S.hoje, -1), d.text); }

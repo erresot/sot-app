@@ -1,4 +1,6 @@
-<!doctype html><html><head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('../index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
+<!doctype html><html><head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('../index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* v90 material externo */
+.mt-box{display:flex;flex-direction:column;gap:2px}
+</style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <title>Exame Ortopédico Rápido</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -244,6 +246,8 @@ button.lhead:hover{color:var(--accent)}
 
 <div class="dock"><div class="dock-in"><span id="dockInfo">Nada marcado ainda</span><button class="copy" id="copyBtn" type="button">Copiar exame</button></div></div>
 
+<script src="../sot-mat.js"></script>
+<script>if(typeof SOTMAT!=="undefined"){const st=document.createElement("style");st.textContent=SOTMAT.CSS;document.head.appendChild(st)}</script>
 <script>
 var MAP3D=null;
 const NEURO_BASE=["Pulsos distais presentes","TEC < 3 s","Sensibilidade preservada","Motricidade preservada","Hipoestesia","Parestesia","Pulsos diminuídos"];
@@ -670,9 +674,9 @@ function zChipLabel(z){return z.base==="Vértebra"||z.base==="Costela"?z.part:(z
 let S={idade:"",fmt:"caps",mode:"exame",entries:{},cur:null,side:"D",handTab:"exame",vView:"flex",lastPe:"pe_ante",lastByGrp:{},locF:null,
   bones:{},zSeg:"tronco",zSide:"D",zActive:null,example:false};
 const key=(r,s)=>r+"|"+s;
-function blank(){return{jrom:{},fos:[],idig:{},sela:"",colar:"",wounds:[],roots:{},insp:[],mob:[],loc:{},palp:[],adm:{},forca:{},testes:{},neuro:[],refl:{},extra:[],obs:"",verdan:{flex:[],ext:[]}}}
-function entry(r,s){const k=key(r,s);if(!S.entries[k])S.entries[k]=blank();const e=S.entries[k];if(!e.verdan)e.verdan={flex:[],ext:[]};if(!e.loc)e.loc={};if(!e.mob)e.mob=[];if(!e.roots)e.roots={};if(!e.wounds)e.wounds=[];if(!e.idig)e.idig={};if(!e.fos)e.fos=[];if(!e.jrom)e.jrom={};return e}
-function filled(e){return !!(e&&(Object.keys(e.jrom||{}).length||(e.fos&&e.fos.length)||e.colar||e.sela||(e.wounds&&e.wounds.length)||Object.keys(e.roots||{}).length||e.insp.length||(e.mob&&e.mob.length)||Object.keys(e.loc||{}).length||e.palp.length||Object.values(e.adm).some(v=>v!==""&&v!=null)||Object.keys(e.forca).length||Object.keys(e.testes).length||e.neuro.length||Object.values(e.refl).some(Boolean)||e.extra.length||e.obs||(e.verdan&&(e.verdan.flex.length||e.verdan.ext.length))))}
+function blank(){return{jrom:{},fos:[],idig:{},sela:"",colar:"",wounds:[],roots:{},insp:[],mob:[],loc:{},palp:[],adm:{},forca:{},testes:{},neuro:[],refl:{},extra:[],obs:"",verdan:{flex:[],ext:[]},mat:[]}}
+function entry(r,s){const k=key(r,s);if(!S.entries[k])S.entries[k]=blank();const e=S.entries[k];if(!e.verdan)e.verdan={flex:[],ext:[]};if(!e.loc)e.loc={};if(!e.mob)e.mob=[];if(!e.roots)e.roots={};if(!e.wounds)e.wounds=[];if(!e.idig)e.idig={};if(!e.fos)e.fos=[];if(!e.jrom)e.jrom={};if(!e.mat)e.mat=[];return e}
+function filled(e){return !!(e&&((e.mat&&e.mat.some(m=>m.tipo))||Object.keys(e.jrom||{}).length||(e.fos&&e.fos.length)||e.colar||e.sela||(e.wounds&&e.wounds.length)||Object.keys(e.roots||{}).length||e.insp.length||(e.mob&&e.mob.length)||Object.keys(e.loc||{}).length||e.palp.length||Object.values(e.adm).some(v=>v!==""&&v!=null)||Object.keys(e.forca).length||Object.keys(e.testes).length||e.neuro.length||Object.values(e.refl).some(Boolean)||e.extra.length||e.obs||(e.verdan&&(e.verdan.flex.length||e.verdan.ext.length))))}
 const sides=r=>R[r].bi?["D","E"]:["X"];
 const regHas=(r,s)=>filled(S.entries[key(r,s)])||bonesOf(r,s).some(z=>S.bones[z.id]);
 const anyFilled=r=>sides(r).some(s=>regHas(r,s));
@@ -911,6 +915,8 @@ function regionText(r,s,e){
   if(e.insp.length===1&&e.insp[0]==="Sem alterações")L.push("Pele íntegra, sem sinais de equimose, edema ou desvios aparentes.");
   else if(e.insp.length)L.push((r==="marcha"?"Marcha/postura: ":"Inspeção: ")+cap(e.insp.filter(x=>x!=="Sem alterações").map(x=>lc(inspItem(x,e,d))).join(", "))+".");
   (e.fos||[]).forEach((f,i)=>L.push(foText(f,d,e.fos.length>1?i+1:0)));
+  /* v90: material externo (FK, fixadores, trações) — frases do motor sot-mat.js */
+  if(typeof SOTMAT!=="undefined")(e.mat||[]).forEach(m=>{const t=SOTMAT.texto(m);if(t)L.push(cap((m.onde&&m.onde.trim()?m.onde.trim()+": ":"")+t)+".")});
   (e.wounds||[]).forEach((w,i)=>L.push((e.wounds.length>1?"Ferimento "+(i+1)+": ":"")+woundText(w,d)));
   /* 25/11/2026: toda dor à palpação (grade, pontos anatômicos e ossos) sai numa frase só */
   const ossoDor=bonesOf(r,s).filter(z=>S.bones[z.id]&&S.bones[z.id].f.includes("Dor à palpação"));
@@ -1114,6 +1120,16 @@ function foBlock(r,s,e,d){
       h("div",{class:"hint wprev",text:foText(f,d)}))});
   return blk("Ferida operatória / sutura prévia",...cards,h("button",{type:"button",class:"ghost",text:e.fos.length?"+ Outra ferida operatória":"+ Adicionar ferida operatória",on:{click:()=>{
     e.fos.push(newFO());const k=e.insp.indexOf("Sem alterações");if(k>=0)e.insp.splice(k,1);render()}}}))}
+/* v90: material externo — os botões vêm do motor sot-mat.js (os mesmos da enfermaria e do ambulatório) */
+function matBlock(r,s,e){
+  const cards=e.mat.map((m,i)=>{const box=h("div",{class:"mt-box"});box.innerHTML=SOTMAT.chips(m,i,"");
+    box.addEventListener("click",ev=>{const b=ev.target.closest(".mt-chip");if(!b)return;SOTMAT.tocar(m,b.dataset);update()});
+    box.addEventListener("input",ev=>{const t=ev.target;if(!t.dataset.mti)return;SOTMAT.tocar(m,{mti:t.dataset.mti,valor:t.value});const p=t.closest(".wcard").querySelector(".wprev");if(p)p.textContent=SOTMAT.texto(m)||"—";update(false)});
+    return h("div",{class:"wcard"},h("div",{class:"zrow-h"},h("b",{text:"Material externo "+(i+1)}),h("div",{class:"actions"},
+      h("button",{type:"button",class:"x","aria-label":"Remover material externo "+(i+1),text:"×",on:{click:()=>{e.mat.splice(i,1);render()}}}))),
+      box,h("div",{class:"hint wprev",text:SOTMAT.texto(m)||"—"}))});
+  return blk("Material externo (FK, fixador, tração)",...cards,h("button",{type:"button",class:"ghost",text:e.mat.length?"+ Outro material externo":"+ Adicionar material externo",on:{click:()=>{
+    e.mat.push(SOTMAT.novo(""));const k=e.insp.indexOf("Sem alterações");if(k>=0)e.insp.splice(k,1);render()}}}))}
 function jromBlock(e,kind){
   JKIND=kind;const JC=JCOLS_K[kind],first=kind==="foot"?"1º hálux":"1º polegar";
   const j=e.jrom,cyc={"":"P",P:"L",L:"D",D:""},n=JLIST.filter(k=>j[k]).length;
@@ -1182,6 +1198,7 @@ function renderPanel(){
   P.append(blk(r==="marcha"?"Marcha e postura":"Inspeção",chipSet(e.insp,(r==="marcha"?[]:["Sem alterações"]).concat(d.insp)),digRows.length?h("div",{class:"digpicks"},h("div",{class:"hint",text:"Qual dedo? Marque um ou mais para cada achado."}),...digRows):null));
   if(r!=="marcha")P.append(woundBlock(r,s,e,d));
   if(r!=="marcha")P.append(foBlock(r,s,e,d));
+  if(r!=="marcha"&&typeof SOTMAT!=="undefined")P.append(matBlock(r,s,e));
   if(d.loc)P.append(locBlock(r,e));
   if(bonesOf(r,s).length)P.append(boneBlock(r,s));
   /* 25/11/2026: "Sem dor à palpação" sai da lista de pontos dolorosos; o "Tudo normal" ainda escreve "Indolor à palpação", e tocar um ponto doloroso apaga isso sozinho */

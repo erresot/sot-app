@@ -124,6 +124,16 @@
     /^\s*(?:[-–—•·]\s+)?DISCUTIDO\s+COM\s+(?:O\s+|A\s+)?(?:ASS\.?\s+)?(DRA?\.?)\s+(.+?)(?:\s+EM\s+(\d{2}\/\d{2}\/\d{4}))?\s*$/i,
     /^\s*(?:[-–—•·]\s+)?CD\s+DISCUTIDA\s+E\s+ORIENTADA\s+(?:PEL[OA]\s+)?(?:ASS\.?\s+)?(DRA?\.?)\s+(.+?)(?:\s+EM\s+(\d{2}\/\d{2}\/\d{4}))?\s*$/i
   ];
+  // v89: frases da reavaliação (Condutas e Atendimento usam estas — não copiar)
+  var REAV = { plena: 'AO REAVALIAR, PACIENTE REFERE MELHORA PLENA DO QUADRO APÓS ANALGESIA', parcial: 'AO REAVALIAR, PACIENTE REFERE MELHORA PARCIAL DO QUADRO APÓS ANALGESIA', nega: 'AO REAVALIAR, PACIENTE NEGA MELHORA DO QUADRO APÓS ANALGESIA' };
+  // v89: nomes das regiões: Anamnese (an) → Condutas (c) e → Exame (e). Sacro/cóccix → pelve/bacia (27/11). Região nova: pôr aqui (o teste confere que existe nos três).
+  var REGIOES = {
+    an2c: {ombro:'ombro',clavicula:'ombro',escapula:'ombro',braco:'braco',cotovelo:'cotovelo',antebraco:'antebraco',punho:'punho',mao:'mao',dedosmao:'mao',
+  quadril:'quadril',coxa:'coxa',joelho:'joelho',perna:'perna',tornozelo:'tornozelo',pe:'pe',halux:'pe',dedospe:'pe',cerv:'cervical',torac:'toracica',lomb:'lombar',pelve:'pelve',sacro:'pelve'},
+    an2e: {ombro:'ombro',clavicula:'clavicula',escapula:'escapula',braco:'braco',cotovelo:'cotovelo',antebraco:'antebraco',punho:'punho',mao:'mao',dedosmao:'mao',
+  quadril:'quadril',coxa:'coxa',joelho:'joelho',perna:'perna',tornozelo:'tornozelo',pe:'pe_medio',halux:'pe_ante',dedospe:'pe_ante',cerv:'cervical',torac:'toracica',lomb:'lombar',pelve:'bacia',sacro:'bacia'},
+    c2e: {pelve:'bacia',pe:'pe_medio'}
+  };
   var RE_REAV = /^\s*(?:AO\s+REAVALIAR|REAVALIO\s+PACIENTE|PACIENTE\s+REFERE\s+MELHORA|PACIENTE\s+NEGA\s+MELHORA)/i;
   var RE_RESULT = /^\s*(?:RADIOGRAFIAS?|RX|TC|TOMOGRAFIA|USG|ULTRASSONOGRAFIA|RM|RESSONANCIA|LABS?|EXAMES?\s+LABORATORIAIS|ECG)\b/;
   function novoMomento(emTempo) {
@@ -277,6 +287,14 @@
     P.push('NEGA QUEIXAS EM DEMAIS SEGMENTOS');
     return { texto: P.join(', ') + '.', imob: imob, curativo: cur };
   }
+  /* v90: frases de material externo (motor sot-mat.js) achadas no exame do PS, sem o ponto final */
+  function materialDoEF(ef) {
+    var M = G.SOTMAT; if (!M || !ef) return [];
+    var nomes = M.TIPOS.map(function (t) { return A(t.nome).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
+    var re = new RegExp('(?:^|[:.]\\s+|\\n)((?:' + nomes + ')\\b[^.\\n]*)', 'g'), u = A(ef), o = [], m;
+    while ((m = re.exec(u))) { var ini = m.index + m[0].length - m[1].length; o.push(String(ef).slice(ini, ini + m[1].length).toUpperCase().trim()); }
+    return o;
+  }
   function exameAmb(ef, R) {   // segmento do exame do PS + estado da imobilização + perfusão e neurovascular
     var seg = (String(ef || '').split('\n').filter(Boolean)[0] || '').split(':')[0].trim() || '___', L = [];
     var partes = [];
@@ -285,8 +303,16 @@
     if (R.imob && /GESSO|TALA|PIN[CÇ]A|BOTA/.test(R.imob)) partes.push('MOBILIDADE DOS DEDOS PRESERVADA');
     partes.push('PERFUSÃO PERIFÉRICA PRESERVADA', 'NEUROVASCULAR PRESERVADO', 'TEC < 3 SEGUNDOS');
     L.push(seg + ': ' + partes.join(', '));
+    materialDoEF(ef).forEach(function (t) { L.push(seg + ': ' + t); });   // v90: FK, fixador, tração vistos no PS seguem no retorno
     if (R.curativo) L.push('FERIDA: PONTOS ÍNTEGROS SEM DEISCÊNCIAS, SEM SAÍDA DE SECREÇÃO ATIVA OU PASSIVA, SEM SINAIS FLOGÍSTICOS');
     return L.join('\n');
+  }
+  /* v90 (combinado 28/11): na evolução (enfermaria ou retorno) o HMA do PS perde "AVALIO PACIENTE NO PS ORTOPEDIA." e o "HOJE"
+     (o dia já não é hoje); o resto fica como está */
+  function hmaMolde(h) {
+    var t = String(h || '').replace(/^\s*AVALIO (?:O |A )?PACIENTE (?:NO |EM )?(?:PS|PRONTO[ -]SOCORRO)(?: (?:DE )?ORTOPEDIA)?\s*[.,;:]?[ \t]*/gim, '');
+    t = t.replace(/(^|[.;]\s*)HOJE\s*,\s*/gim, '$1').replace(/,\s*HOJE(?=\s*[,.;)]|\s*$)/gim, '').replace(/[ \t]+HOJE\b/gi, '').replace(/(^|\()HOJE\b\s*/gim, '$1');
+    return t.replace(/[ \t]{2,}/g, ' ').replace(/^\n+/, '').replace(/\n{3,}/g, '\n\n').trim();
   }
   function molde(ficha, opc) {
     opc = opc || {}; var tipo = opc.tipo === 'amb' ? 'amb' : 'enf', hoje = opc.hoje || '', Ms = ficha && ficha.momentos || [];
@@ -294,7 +320,7 @@
     (opc.eventos || []).forEach(function (e) { if (e && String(e.t || '').trim()) L.push('1D ' + String(e.t).trim().toUpperCase() + (e.data ? ' ' + e.data : '')); });
     if (String(opc.mec || '').trim()) L.push(String(opc.mec).trim().toUpperCase());
     var bloco = function (B) { B = B.filter(function (x) { return x != null; }); if (!B.length) return; if (L.length) L.push(SEP); L.push.apply(L, B); };
-    if (M0.hma) bloco(['HMA'].concat(String(M0.hma).split('\n')));
+    var hma = hmaMolde(M0.hma); if (hma) bloco(['HMA'].concat(hma.split('\n')));
     if (M0.ap.length) bloco(M0.ap.slice());
     var ef = ''; Ms.forEach(function (m) { if (m.ef) ef = m.ef; });
     var par = PARAGRAFO.enf, efTxt = ef;
@@ -311,7 +337,7 @@
     return L.join('\n');
   }
 
-  var API = { escrever: escrever, ler: ler, pendencias: pendencias, coluna: coluna, regioes: regioes, eventos: eventos, mecanismo: mecanismo, molde: molde, PARAGRAFO: PARAGRAFO, CAB: CAB };
+  var API = { escrever: escrever, ler: ler, pendencias: pendencias, coluna: coluna, regioes: regioes, eventos: eventos, mecanismo: mecanismo, molde: molde, hmaMolde: hmaMolde, PARAGRAFO: PARAGRAFO, CAB: CAB, REAV: REAV, REGIOES: REGIOES };
   G.SOTFICHA = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof self !== 'undefined' ? self : this);
