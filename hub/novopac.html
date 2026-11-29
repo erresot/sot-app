@@ -354,7 +354,10 @@ function parse(raw){
   const idxOf=re=>{const k=U.search(re);return k};
   const hI=idxOf(/HISTORIA CLINICA/);
   const efI=idxOf(/\n\s*#?\s*(?:EF|EXAME FISICO)\b/);
-  let cdI0=idxOf(/\n\s*#?\s*(?:CD|CONDUTA)\b\s*:?/);if(cdI0<0)cdI0=idxOf(/\n[^A-Z0-9\n]*DISCUTID[OA]\s+COM/);const cdI=cdI0>=0?cdI0+1:-1;
+  // v98: a conduta começa no PRIMEIRO destes: título "CD"/"CONDUTA" (não o rodapé "Conduta Final" da ficha), "DISCUTIDA E ORIENTADA POR DR X",
+  // "ACD DISCUTIDA…" (OCR), "DR X ORIENTA" ou direto "INTERNAÇÃO HOSPITALAR"
+  let cdI0=[/\n\s*#?\s*(?:CD|CONDUTA)\b(?!\s+FINAL)\s*:?/,/\n[^\n]{0,8}?\b(?:CD\s+|CONDUTA\s+|CASO\s+)?DISCUTID[OA]\s+(?:COM|E\s+ORIENTAD|POR|PEL[OA])/,/\n\W*DRA?\.?\s+[A-Z]+(?:\s+[A-Z]+)?\s+ORIENTA\b/,/\n\W*INTERNACAO HOSPITALAR\b/]
+    .map(idxOf).filter(k=>k>=0).reduce((a,b)=>Math.min(a,b),Infinity);if(cdI0===Infinity)cdI0=-1;const cdI=cdI0>=0?cdI0+1:-1;
   const apI=idxOf(/\n\s*(?:AP|CMB|HPP)\s*:/);
   const hStart=hI>=0?hI:0;
   const ends=[apI,efI,cdI].filter(x=>x>hStart);
@@ -394,6 +397,8 @@ function parse(raw){
 
   // Diagnósticos (fora da conduta)
   const daAnamnese=/^\s*#\s*(PS|INTERCONSULTA) ORTOPEDIA\s*#/m.test(U);
+  // v98: ficha de URGÊNCIA/EMERGÊNCIA do PS: o texto depois de "História clínica" é a HMA (só valem linhas que começam como diagnóstico)
+  const fichaPS=/URG\w{0,6}.{0,4}EMERG/.test(U);
   const preCD=cdI>0?cdI:U.length;
   const lines=txt.slice(0,preCD).split('\n');let off=0;const seen=new Set();
   // bloco "## INTERNAÇÃO ##" (evolução): linhas de PO e diagnósticos
@@ -407,6 +412,7 @@ function parse(raw){
       if(/\b(QUEDA|QPA|ACIDENTE|ATROPELAMENTO|AGRESS[AO]|COLIS[AO]|ENTORSE|PAF|FAB)\b/.test(LU)&&!/FRATURA|\bFX\b|LUXA|\bPOT?\b|\bPOI\b/.test(LU)){if(!r.mec)r.mec=fmtCase(L.replace(/^QPA\b/i,'Queda da própria altura').toLowerCase(),'title');continue;}
       if(/INTERNACAO/.test(LU)&&LU.length<40&&!/FRATURA|\bPOT?\b/.test(LU))continue;
       const ST=/^(\d+\s*[º°]?\s*(D|DIAS?|PO|DPO|POT|POI)\b|POT?\b|POI\b|FRATURA|FX\b|LUXA|TCG|TGC|TUMOR|LES[AÃ]O|INFEC|DISPLASIA|PSEUDO|OSTEO|ARTRO|PR[OÓ]TESE|REVIS|RUPTURA|SEQUELA|DEFORM|S[IÍ]NDROME|NEOPLASIA|METAST|BI[OÓ]PSIA|LCA\b|H[EÉ]RNIA|ESPONDIL|ESTENOSE|EPIFIS|CISTO|AMPUTA|NECROSE|SOLTURA)/i;
+      if(fichaPS&&!ST.test(LU))continue;   // v98: ficha do PS: depois de "História clínica" vem a HMA — só linhas que começam como diagnóstico (FRATURA…, POT…, 3 PO…)
       if(r.dx.length&&!ST.test(LU)&&!r.dx[r.dx.length-1]._fim){const lst=r.dx[r.dx.length-1],dm2=L.match(/\(\s*(\d{1,2}\/\d{1,2}\/\d{2,4})\s*\)?/);if(dm2&&!lst.data)lst.data=fromBR(dm2[1],yRef);const add=L.replace(dm2?dm2[0]:'','').replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').trim();if(add)lst.txt+=' '+fmtCase(fixAcc(add.toLowerCase()),'title');if(dm2)lst._fim=1;continue;}
       let mm,tipo='dx',dt='',t=L;
       const dm=t.match(/\(\s*(\d{1,2}\/\d{1,2}\/\d{2,4})\s*\)/);if(dm){dt=fromBR(dm[1],yRef);t=t.replace(dm[0],' ')}
@@ -419,13 +425,20 @@ function parse(raw){
       r.dx.push({txt:fmtCase(fixAcc(t.toLowerCase()),'title'),data:dt,tipo,_fim:!!dm});
     }
   }
-  for(const L of lines){
+  let noLaudo=false;
+  const linhaRX=L=>/^\W*(RADIOGRAFIAS?|RX|RAIO.?X)\b[^\n]{0,40}\b(COM|EVIDENCI\w*|SINA\w*)\b/.test(deacc(L).toUpperCase());
+  const todasLinhas=lines.concat(cdI>0?txt.slice(preCD).split('\n').filter(linhaRX):[]);
+  for(const L of todasLinhas){
     const LU=deacc(L).toUpperCase();
-    const k=LU.search(/\b(FRATURA|FX|LUXACAO|FRATURA-LUXACAO|PSEUDOARTROSE|OSTEOMIELITE|ARTRITE SEPTICA|RUPTURA)\b/);
-    const isHD=/^\s*(HD|HIPOTESE|DIAGNOSTICO)/.test(LU);
+    // v98: laudo de TC/RM/USG colado no "EM TEMPO": as linhas do laudo não viram diagnóstico
+    if(/^\W*(TOMOGRAFIA|RESSONANCIA|RNM\b|ULTRASSONOGRAFIA|USG\b|TC DE|TC\s+D[AEO])/.test(LU)&&!linhaRX(L))noLaudo=true;
+    else if(/^\W*(-{2,}|CONDUTA|CD\b|EM TEMPO|AP\b|EF\b|EXAME FISICO|HIPOTESE)/.test(LU)||linhaRX(L))noLaudo=false;
+    if(noLaudo)continue;
+    const k=LU.search(/\b(FRATURA|FX|LUXACAO|FRATURA-LUXACAO|PSEUDOARTROSE|OSTEOMIELITE|ARTRITE SEPTICA|RUPTURA|EPIFISIOLISE)\b/);
+    const isHD=/^\s*(HD|HIPOTESE|DIAGNOSTICO)/.test(LU)&&/:\s*\S/.test(L);   // v98: só com conteúdo depois dos dois-pontos (o título "Hipótese Diagnóstica" da ficha não é diagnóstico)
     /* "Nega fratura prévia", "sem fratura": negado não é diagnóstico. A Anamnese do OrthoHub não escreve hipótese: dali só sai diagnóstico de linha HD */
     const negado=k>=0&&/\b(NEGA|SEM|NAO|NENHUM[A]?|AUSENCIA DE|DESCARTAD[OA])\b[^.;]*$/.test(LU.slice(0,k).split(/[.;]/).pop()+' ');
-    if((k>=0&&!negado&&!daAnamnese)||isHD){
+    if((k>=0&&!negado&&(!daAnamnese||linhaRX(L)))||isHD){
       let s=isHD&&k<0?L.replace(/^\s*[^:]*:\s*/,''):L.slice(k);
       s.split(/\s*\+\s*|,\s*(?=(?:fratura|fx|luxa))|\s+e\s+(?=(?:fratura|fx|luxa))/i).forEach(p=>{p=p.replace(/[.;:\s]+$/,'').trim();const key=deacc(p).toUpperCase();if(p.length>5&&!seen.has(key)&&!r.dx.some(d=>deacc(d.txt).toUpperCase().includes(key.replace(/^(FRATURA|FX)\s+DE\s+/,'')))){seen.add(key);r.dx.push({txt:fmtCase(fixAcc(p.toLowerCase()),'title'),data:''})}});
     }
@@ -454,7 +467,7 @@ function parse(raw){
       if((m=LU.match(/^(?:PRE.?OPS?|EXAMES?|LAB(?:ORATORIO)?)\s*(?:\(\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*\))?\s*:\s*(.*\d.*)$/))){
         const body=L.slice(LU.indexOf(m[2])).split('/').map(x=>fmtCase(x.trim().toLowerCase(),'title')).join(' / ');
         r.exames=(r.exames?r.exames+'\n':'')+(m[1]?m[1].split('/').slice(0,2).map(x=>x.padStart(2,'0')).join('/')+': ':'')+body;continue}
-      if(m=LU.match(/DISCUTID[OA]\s+COM\s+(?:O\s+|A\s+)?(DRA?\.?\s*)?([A-Z]+(?:\s+(?!EM\b|QUE\b|E\b|NO\b|NA\b|DIA\b)[A-Z.]+)?)/)){
+      if((m=LU.match(/(?:DISCUTID[OA]|ORIENTAD[OA])\s+(?:E\s+ORIENTAD[OA]\s+)?(?:COM|POR|PEL[OA])\s+(?:O\s+|A\s+)?(?:ASS\.?\s+)?(DRA?\.?\s*)?([A-Z]+(?:\s+(?!EM\b|QUE\b|E\b|NO\b|NA\b|DIA\b)[A-Z.]+)?)/))||(m=LU.match(/^(DRA?\.?\s*)([A-Z]+(?:\s+(?!ORIENTA\b|EM\b)[A-Z]+)?)\s+ORIENTA\b/))){
         const nm=L.substr(LU.indexOf(m[2]),m[2].length);r.ass=((m[1]&&/DRA/.test(m[1]))?'Dra ':'Dr ')+fmtCase(nm.toLowerCase(),'title');
         if(m=LU.match(/EM\s+(\d{2}\/\d{2}\/\d{2,4})/))r.dtDisc=fromBR(m[1]);
         continue;
@@ -495,7 +508,7 @@ function parse(raw){
     if(!r.ap||(/^NEGA\s+(COMORB|CMB)/i.test(r.ap)&&/\/|NEGA\s+(MUC|ALERG)/i.test(r.ap)))r.ap=f.cmb||r.ap;
     if(r.ap&&/,?\s*NEGA\s+ALERGIAS?\s*$/i.test(r.ap)){r.ap=r.ap.replace(/,?\s*NEGA\s+ALERGIAS?\s*$/i,'').trim();if(!r.alergia)r.alergia='NEGA'}
     if(!r.muc&&f.muc)r.muc=f.muc; if(!r.alergia&&f.alergia&&/ALERG/.test(U))r.alergia=f.alergia;   /* sem menção a alergia no texto: fica em branco, não "NEGA" */
-    if(!r.dx.length&&f.dx)f.dx.split(' / ').forEach(t=>r.dx.push({txt:fmtCase(fixAcc(t.toLowerCase()),'title'),data:'',tipo:/^(\d+\s*(PO|DPO|POT|POI)\b|POT?\b|POI\b)/i.test(t)?'po':'dx'}));
+    if(!r.dx.length&&f.dx&&!fichaPS)f.dx.split(' / ').forEach(t=>r.dx.push({txt:fmtCase(fixAcc(t.toLowerCase()),'title'),data:'',tipo:/^(\d+\s*(PO|DPO|POT|POI)\b|POT?\b|POI\b)/i.test(t)?'po':'dx'}));
   }catch(e){console.warn(e)}}
   // achados
   const F=(k,l)=>{if(r[k]&&(!Array.isArray(r[k])||r[k].length))r.found.push(l)};

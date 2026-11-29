@@ -1,5 +1,19 @@
 # CHANGELOG — SOT APP
 
+## v98 (publicada 29/11) — Novo Paciente lendo fichas do PS; Oppenheim (29/11)
+- **Estudo com fotos reais (29/11):** 118 fotos de internações (pasta de treino do usuário; ficam só no ambiente de trabalho, nada no repositório). 50 fichas do PS que viraram internação passaram pelo leitor do Novo Paciente antes e depois.
+- **Novo Paciente (`hub/novopac.html`, leitor `parse`) — 4 correções de leitura (texto gerado não muda):**
+  1. **Diagnóstico sem lixo:** na ficha de URGÊNCIA/EMERGÊNCIA, o texto depois de "História clínica" é a HMA — só entram linhas que começam como diagnóstico (FRATURA…, POT…, 3 PO…); o leitor de ficha da enfermaria não completa mais o diagnóstico da ficha do PS; título "Hipótese Diagnóstica" sem conteúdo não vira diagnóstico.
+  2. **Radiografia depois da 1ª conduta:** "RADIOGRAFIA COM EVIDÊNCIA(S)/SINAIS … DE FRATURA/LUXAÇÃO…" vira diagnóstico mesmo no "EM TEMPO" (depois do "CD: SOLICITO RX"); entra também EPIFISIÓLISE.
+  3. **Laudo de TC/RM/USG colado** no "EM TEMPO" não vira lista de diagnósticos.
+  4. **Conduta sem título e assinatura:** a conduta começa no primeiro de "CD/CONDUTA" (não o rodapé "Conduta Final"), "DISCUTIDA E ORIENTADA POR DR X", "ACD DISCUTIDA…", "DR X ORIENTA" ou "INTERNAÇÃO HOSPITALAR"; o assistente sai de "DISCUTIDA E ORIENTADA POR/PELO ASS DR X" e "DR X ORIENTA".
+  - Resultado nas 50 fichas: diagnóstico com lixo 26 → 1; assinatura 44 → 50; cirurgia 23 → 25. Nas 118: lixo 58 → 3. (Fichas ainda sem diagnóstico — coluna aguardando TC — ficam em branco em vez de lixo.)
+- **Exame do PS:** teste **Oppenheim** na coluna lombossacra (fichas reais: "BABINSKI NEGATIVO, HOFFMANN NEGATIVO, OPPENHEIM NEGATIVO") e na conferência "sem sinais de mielopatia".
+- **Anamnese:** grupo **Dispositivos invasivos** (SVD, cateter central, TOT, traqueostomia, dreno de tórax, SNE, SNG) depois de Alergias → "DISPOSITIVOS INVASIVOS: SVD, CATETER CENTRAL". Sem "nega": só sai quando marcado, e o "Nega todos" não mexe nele.
+- **Condutas:** TC/RM/USG com **"Laudo no sistema (não colar)"** → "TC DE TORNOZELO ESQUERDO dd/mm/aaaa NO SISTEMA" (o laudo colado continua igual: "… LAUDO: …").
+- **Testes sem dados reais:** `t_v73`, `_formatos`, `t_imprimir`, `t_mapa_agenda`, `t_remarcada`, `t_v30` e `t_varredura` tinham nomes/prontuários reais → trocados por fictícios (testes iguais, 100% ok). O zip da fonte volta a deixar de fora os 8 testes de fotos reais e a pasta `tests/legado/` (regra da v64; os zips v95–v98 enviados antes os incluíam).
+- Testes novos `t_novopac98` (10, textos fictícios nos formatos reais), `t_exame98` (4) e `t_anam98` (7).
+
 ## v97 (publicada 29/11) — Mapa: "Atualizar da Agenda, internograma e AMB Internação"; AMB lê pré-ops com erro de digitação (29/11)
 - O botão do Mapa passa a se chamar **"Atualizar da Agenda, internograma e AMB Internação"**.
 - Ao tocar nele, as fichas do AMB Internação dos pacientes do dia são buscadas no Drive **na hora** (antes esperava 5 min por prontuário desde a última busca; um colega que acabou de salvar não aparecia). Abrir o mapa continua com o limite de 5 min.

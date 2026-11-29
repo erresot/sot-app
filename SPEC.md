@@ -1,7 +1,7 @@
 # SOT APP — Especificação (SPEC)
 
 > Documento técnico do app inteiro. Substitui o antigo `ESTRUTURA.md`.
-> Versão descrita: **v97** (29/11/2026). Ao mudar o app, atualize este arquivo, o `PLANO.md` e o `CHANGELOG.md`.
+> Versão descrita: **v98** (29/11/2026). Ao mudar o app, atualize este arquivo, o `PLANO.md` e o `CHANGELOG.md`.
 
 ---
 
@@ -85,7 +85,7 @@ Outros comportamentos:
 | | Anamnese | `anamnese.html` | História por toques: chamado, mecanismo, evolução, dor no boneco 3D (só PS desde a v94) |
 | | Exame Físico | `exame.html` | Exame por segmento: "tudo normal" e marcar só o alterado |
 | | Condutas (PS) | `condutas.html` | Conduta inicial, "em tempo" intermediário e final, completo; procedimentos, imobilização, retorno, alta/internação |
-| | Novo Paciente | `novopac.html` | Linha nova do internograma a partir da anamnese colada, foto/print (OCR) ou digitação |
+| | Novo Paciente | `novopac.html` | Linha nova do internograma a partir da anamnese colada, foto/print (OCR) ou digitação. Na ficha de URGÊNCIA/EMERGÊNCIA (v98): diagnóstico só de linhas que começam como diagnóstico, da radiografia ("RADIOGRAFIA COM EVIDÊNCIA/SINAIS DE …", também no EM TEMPO) e de "HD: …"; laudo de TC/RM colado não vira diagnóstico; conduta achada mesmo sem o título ("DISCUTIDA E ORIENTADA POR DR X", "DR X ORIENTA", "INTERNAÇÃO HOSPITALAR") |
 | Ambulatório e documentos | Solicitador de Retornos | `retornos.html` | Dia do ambulatório, assistente, setor e data → texto para a recepção |
 | | AMB Internação | `ambint.html` → `evo.html?modo=amb` | Evolução do ambulatório pré-operatório; acha o paciente na Agenda pelo prontuário e manda os dados para o mapa. Ao ler a evolução anterior, a linha de pré-ops vira os exames do mapa — aceita "PRÉ-OPS (data): …", "(data - EXTERNO)", erro de digitação ("PRÉO-OPS", "PREOPS") e "PRE-OPS data (exames)" (v97) |
 | | Evolução Ambulatorial | `evoamb.html` → `evo.html` | Mesmo atualizador de evolução do app |
@@ -101,7 +101,7 @@ O **Mapa Cirúrgico** (`hub/mapa.html`) não aparece na lista do OrthoHub: abre 
 
 - **Folha de visita impressa:** ~~falta teste real~~ — testada pessoalmente em 24/11 (preenchimento e leitura ok).
 - **Anamnese → Exame Físico → Condutas:** ~~só planejado~~ — encadeados no **Atendimento** (v80–v86): o dado desce de um para o outro e sai um texto só.
-- **Em teste no plantão (v88–v97):** ver `PLANO.md`, seção 1.
+- **Em teste no plantão (v88–v98):** ver `PLANO.md`, seção 1.
 
 ## 5. Regras do serviço embutidas no código
 
@@ -205,7 +205,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 - `check.sh`: confere a sintaxe de todos os scripts gerados (node).
 - `tests/`: testes automatizados com Playwright (Chromium) e Drive simulado (`harness.py`), usando data fixa `SOT_DATA=2026-11-16`.
   - `tests/rodar.py` (v64): sem argumentos roda só os testes ligados ao que mudou desde o último "tudo ok" (funções de cada arquivo alterado; programas do OrthoHub pelo nome) + 2 testes básicos; documentação sozinha não roda teste. `--tudo` = regressão completa em paralelo (~7 min), obrigatória antes de gerar uma versão. `--lista` mostra a escolha e o motivo.
-- **Cópia da fonte (v64):** a cada versão vai também um `sot-fonte-vN.zip` (src, tests, build.py, check.sh, LEIAME) para o usuário guardar no Drive. Os testes da fonte usam só dados fictícios; os 8 testes de leitura de **fotos reais** (OCR do ambulatório e laudos: `t_amb15`, `t_amb48`, `t_ambint`, `t_amb_ocr`, `t_ocr`, `t_pre44`, `t_v36`, `t_v41`) e as fotos ficam só no ambiente de trabalho e não entram no zip.
+- **Cópia da fonte (v64):** a cada versão vai também um `sot-fonte-vN.zip` (src, tests, build.py, check.sh, LEIAME) para o usuário guardar no Drive. Os testes da fonte usam só dados fictícios; os 8 testes de leitura de **fotos reais** (OCR do ambulatório e laudos: `t_amb15`, `t_amb48`, `t_ambint`, `t_amb_ocr`, `t_ocr`, `t_pre44`, `t_v36`, `t_v41`) e as fotos ficam só no ambiente de trabalho e não entram no zip; os testes antigos de `tests/legado/` (também com fotos/dados reais) também ficam fora do zip (29/11).
 - **Publicação (desde 24/11/2026):** o Claude publica direto no repositório (`main`) quando o usuário pede "publica"; antes, o usuário subia o zip. Sempre conferir depois que o GitHub ficou igual ao `dist/`.
 - **Não editar no GitHub:** `index.html`, `evo.html` (gerados) e o número de versão do `sw.js`. **Pode editar direto:** programas do `hub/` e motores `sot-*.js`.
 

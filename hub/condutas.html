@@ -857,7 +857,7 @@ function itemsFor(key){
   const saida=()=>{add('orient',sinaisAlarme(),true,fixo);add('ps','RETORNAR AO PS SE NECESSÁRIO',true,fixo);add('ciente',cienteTxt(false),true);};
   const cuidImob=()=>{if(S.imobTipo) add('cuidgesso','ORIENTO CUIDADOS COM A IMOBILIZAÇÃO',true);};
   const bota=()=>{if(/^BOTA IMOBILIZADORA/.test(S.imobTipo)){add('bota','SOLICITADA BOTA IMOBILIZADORA (PEDIDO EM RECEITA)',true);add('botatala','MANTER TALA SUROPODÁLICA ATÉ AQUISIÇÃO DA BOTA',false);}};
-  const pendente=()=>S.exs.some(e=>e.tipo!=='RADIOGRAFIAS'&&!U(e.txt))||S.agu.length>0;
+  const pendente=()=>S.exs.some(e=>e.tipo!=='RADIOGRAFIAS'&&!U(e.txt)&&!e.sis)||S.agu.length>0;
   if(key==='alta'){   // alta: sem retorno (sem imobilização e sem fratura para seguir — senão o aviso pede "retorno")
     comum();
     add('analg','AINES + ANALGESIA VO CONFORME DOR',true);
@@ -1026,6 +1026,8 @@ function exLinha(e){
   }
   const r=S.regs.find(q=>regKey(q)===e.reg)||(S.regs.length===1?S.regs[0]:null);
   const nome=e.ext?(e.tipo==='USG'?'USG EXTERNA':e.tipo+' EXTERNA'):e.tipo;
+  // v98: laudo no sistema (sem colar) — fichas reais: "TC DE TORNOZELO E PÉ NO SISTEMA"
+  if(e.sis&&!U(e.txt)) return nome+' DE '+(r?nomeReg(r):LACUNA)+(e.data?' '+dataBR(e.data):'')+' NO SISTEMA';
   return nome+' DE '+(r?nomeReg(r):LACUNA)+' '+dataBR(e.data)+' LAUDO: '+(U(e.txt)||LACUNA);
 }
 const LB=()=>S.labExt?'LABS EXTERNOS':'LABS';
@@ -1407,15 +1409,16 @@ function renderExs(){
       '<input type="text" data-f="txt" class="w-lg" placeholder="Texto próprio (opcional): substitui o resultado" value="'+esc(e.txt||'')+'">'+
       extTxt(e)
      :'<label class="fld req'+(e.reg||S.regs.length===1?'':' vazio')+'"><span>Local</span>'+rOpt(e)+'</label>'+
-      '<label class="fld req'+(e.data?'':' vazio')+'" style="flex:0 1 180px"><span>Data</span><input type="date" data-f="data" value="'+esc(e.data||'')+'"></label>'+
-      '<label class="fld req'+(U(e.txt)?'':' vazio')+'" style="flex:1 1 100%"><span>Laudo</span><textarea data-f="txt" rows="2" placeholder="Cole ou escreva o laudo">'+esc(e.txt||'')+'</textarea></label>'+
+      '<label class="fld'+(e.sis?'':' req'+(e.data?'':' vazio'))+'" style="flex:0 1 180px"><span>Data</span><input type="date" data-f="data" value="'+esc(e.data||'')+'"></label>'+
+      '<label class="item" style="font-size:14px;flex:1 1 100%"><input type="checkbox" data-f="sis"'+(e.sis?' checked':'')+'><span>Laudo no sistema (não colar)</span></label>'+
+      (e.sis?'':'<label class="fld req'+(U(e.txt)?'':' vazio')+'" style="flex:1 1 100%"><span>Laudo</span><textarea data-f="txt" rows="2" placeholder="Cole ou escreva o laudo">'+esc(e.txt||'')+'</textarea></label>')+
       '<label class="item" style="font-size:14px;flex:1 1 100%"><input type="checkbox" data-f="ext"'+(e.ext?' checked':'')+'><span>Exame externo (de outro serviço)</span></label>';
     return '<div class="exrow" data-i="'+i+'">'+head+body+'</div>';}).join('')||'<p class="note">Nenhum exame. Sem imagem, use as regras de decisão abaixo, se for o caso.</p>';
 }
 $('exList').addEventListener('click',e=>{const row=e.target.closest('.exrow');if(!row)return;const i=+row.dataset.i;
   const st=e.target.closest('[data-st]'); if(st){S.exs[i].st=S.exs[i].st===st.dataset.st?'':st.dataset.st;update();return;}
   if(e.target.closest('[data-exrm]')){S.exs.splice(i,1);update();}});
-$('exList').addEventListener('change',e=>{const row=e.target.closest('.exrow');const f=e.target.dataset.f;if(!row||!f||f==='txt')return;S.exs[+row.dataset.i][f]=f==='ext'?e.target.checked:e.target.value;update();});
+$('exList').addEventListener('change',e=>{const row=e.target.closest('.exrow');const f=e.target.dataset.f;if(!row||!f||f==='txt')return;S.exs[+row.dataset.i][f]=(f==='ext'||f==='sis')?e.target.checked:e.target.value;update();});
 $('exList').addEventListener('input',e=>{const row=e.target.closest('.exrow');if(!row||e.target.dataset.f!=='txt')return;S.exs[+row.dataset.i].txt=e.target.value;
   const fl=e.target.closest('.fld.req');if(fl)fl.classList.toggle('vazio',!e.target.value.trim());update('ex');});
 $('exAdd').addEventListener('click',e=>{const b=e.target.closest('[data-exadd]');if(!b)return;const t=b.dataset.exadd;

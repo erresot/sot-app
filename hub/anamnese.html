@@ -383,6 +383,8 @@ const HIST={
  comorb:{l:'Comorbidades (CMB)',t:'CMB',nega:'nega',o:['HAS','DM2','DM1','DLP','hipotireoidismo','DRC','ICC','DAC','FA','DPOC','asma','AVC prévio','osteoporose','artrite reumatoide','gota','neoplasia','HIV']},
  muc:{l:'Medicações de uso contínuo (MUC)',t:'MUC',nega:'nega',o:['losartana','enalapril','hidroclorotiazida','anlodipino','metformina','glibenclamida','insulina','sinvastatina','AAS','clopidogrel','varfarina','rivaroxabana','apixabana','levotiroxina','prednisona','alopurinol','omeprazol']},
  alerg:{l:'Alergias',t:'ALERGIAS',nega:'nega',o:['dipirona','AINE','penicilina','cefalosporina','sulfa','iodo / contraste','látex','esparadrapo']},
+ // v98: politrauma/transferência (fichas reais: "DISPOSITIVOS INVASIVOS: SVD E CATETER CENTRAL"); sem "nega" — só sai quando marcado
+ disp:{l:'Dispositivos invasivos',t:'DISPOSITIVOS INVASIVOS',nega:'',o:['SVD','cateter central','TOT','traqueostomia','dreno de tórax','SNE','SNG']},
  intern:{l:'Internações / cirurgias',t:'INTERNAÇÕES/CX',nega:'nega',o:[]},
  hv:{l:'Hábitos e vícios (HV)',t:'HV',nega:'nega vícios',o:['tabagista','ex-tabagista','etilista','ex-etilista','usuário de drogas ilícitas']}
 };
@@ -395,7 +397,7 @@ const KEY='anamnesePSOrto.v2',CAPS='anamnesePSOrto.caps';
 function fresh(mode){return {mode:mode||'ps',tpl:'',chamado:'',regime:'',equipe:'',motivo:'',origem:'',cidade:'',acomp:'',acompQuem:'',inf:'pac',devido:'',
  mech:[],tipo:[],altura:'',data:'',dias:'',dataX:'',hora:'',apos:[],proc:'',dataCir:'',localCir:'',achado:'',exame:'',
  topo:[],lado:'D',sym:[],eva:'',car:[],irr:'',irrPara:'',piora:[],melhora:[],neg:{},ex:{},
- aparato:[],aparOrig:'',nivel:'',gcs:'',suporte:[],fonte:[],hist:{comorb:[],muc:[],alerg:[],intern:[],hv:[]},obs:'',jejumH:'',jejumD:'',
+ aparato:[],aparOrig:'',nivel:'',gcs:'',suporte:[],fonte:[],hist:{comorb:[],muc:[],alerg:[],disp:[],intern:[],hv:[]},obs:'',jejumH:'',jejumD:'',
  custom:{},ref:0,mod:0,sexo:'',share:{}};}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(S&&S.mode){const f=fresh(S.mode);S=Object.assign(f,S);S.hist=Object.assign(f.hist,S.hist);delete S.enf;
@@ -461,7 +463,7 @@ function remover(id){const i=id.indexOf(':'),g=id.slice(0,i),r=id.slice(i+1);con
   case 'nivel':S.nivel='';break;case 'sup':tira(S.suporte,r);break;case 'fonte':tira(S.fonte,r);break;
   case 'ch':S.chamado='';break;case 'regime':S.regime='';break;case 'orig':S.origem='';break;
   case 'acomp':S.acomp='';S.inf='pac';break;case 'quem':S.acompQuem='';break;case 'inf':S.inf='pac';break;
-  case 'comorb':case 'muc':case 'alerg':case 'intern':case 'hv':tira(S.hist[g],r);break;
+  case 'comorb':case 'muc':case 'alerg':case 'disp':case 'intern':case 'hv':tira(S.hist[g],r);break;
  }}
 function rotulo(id){const i=id.indexOf(':'),g=id.slice(0,i),r=id.slice(i+1);
  if(g==='reg')return (REG[r]||{n:r}).n;
@@ -780,7 +782,7 @@ function render(){
  // antecedentes
  const dh=$('#dHist');dh.innerHTML='';Object.keys(HIST).forEach(k=>{const h=HIST[k];const arr=S.hist[k];
   const cc=el('div',{class:'chips'});const negOn=arr.includes('nega');
-  cc.append(chip(cap(h.nega),negOn,()=>{S.hist[k]=negOn?[]:['nega'];renderAll();}));
+  if(h.nega)cc.append(chip(cap(h.nega),negOn,()=>{S.hist[k]=negOn?[]:['nega'];renderAll();}));
   h.o.concat(S.custom['h_'+k]||[]).forEach(o=>cc.append(chip(o,arr.includes(o),()=>{const i=arr.indexOf('nega');if(i>=0)arr.splice(i,1);toggleIn(arr,o);renderAll();})));
   cc.append(addInput('h_'+k,v=>{const i=arr.indexOf('nega');if(i>=0)arr.splice(i,1);if(!arr.includes(v))arr.push(v);}));
   dh.append(el('div',{class:'field'},el('span',{class:'lbl',text:h.l}),cc));});
@@ -937,7 +939,7 @@ function out(){let txt=outPS();if(caps)txt=txt.toLocaleUpperCase('pt-BR');
 document.querySelectorAll('[data-k]').forEach(i=>i.addEventListener('input',()=>{setP(i.dataset.k,i.value);
  if(['altura','dias','dataX'].includes(i.dataset.k)||i.dataset.k==='achado'){}out();tocou();out();save();}));
 $('#negaNeg').addEventListener('click',()=>{const t=S.tpl?tplById(S.tpl):null;if(!t)return;t.neg.concat(S.custom['neg_'+t.id]||[]).forEach(id=>{if(!S.neg[id])S.neg[id]='n';});renderAll();toast('Itens não marcados registrados como “nega”');});
-$('#negaAll').addEventListener('click',()=>{Object.keys(HIST).forEach(k=>{if(!S.hist[k].length)S.hist[k]=['nega'];});renderAll();});
+$('#negaAll').addEventListener('click',()=>{Object.keys(HIST).forEach(k=>{if(HIST[k].nega&&!S.hist[k].length)S.hist[k]=['nega'];});renderAll();});
 $('#capsBtn').addEventListener('click',()=>{caps=!caps;try{localStorage.setItem(CAPS,caps?'1':'0')}catch(e){}render();out();});
 
 /* ---------- copiar ---------- */

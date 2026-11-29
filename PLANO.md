@@ -1,10 +1,10 @@
 # PLANO — SOT APP
 
-Situação em **29/11/2026 — v97 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **29/11/2026 — v98 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
-Tudo da v88 à v97 está publicado e espera o uso real. Anotar o que falhar e trazer print.
+Tudo da v88 à v98 está publicado e espera o uso real. Anotar o que falhar e trazer print.
 - [ ] Mini-kanban em 2 aparelhos (quadro + Drive, Atendimento ↔ quadro, print do kanban do hospital).
 - [ ] Impressão (folha de visita e relatórios).
 - [ ] Atendimento do PS completo (Anamnese → Exame → Condutas, um Copiar só) e o molde para a 1ª evolução.
@@ -68,6 +68,11 @@ Tudo da v88 à v97 está publicado e espera o uso real. Anotar o que falhar e tr
 - **Outras:** gestos no card (direita = visitado, esquerda = evoluído, segurar = copiar), "igual a ontem" a um toque, ditado nos campos livres (incerto: internet e termos médicos — testar antes).
 - **Ordem sugerida:** expansor → busca + combos → hotkeys → ícone/compartilhar. Para o protótipo: o usuário manda 10–15 frases do plantão e os 3 casos mais comuns do PS.
 
+### Fichas do PS que viram internação (estudo de 29/11, 50 fichas reais)
+- Diferenças entre o texto real e as Condutas do app (o padrão foi combinado em 26/11; decidir item a item): **AVISO CC (NO OPERA)** (25/50 com aviso; o app só tem FAZER/OK), **cirurgia com nome e data** ("OSTEOSSÍNTESE DE FÊMUR PROXIMAL À ESQUERDA EM dd/mm/aaaa", 31/50) × "PROCEDIMENTO CIRÚRGICO (___) EM DATA A DEFINIR", ordem (DISCUTIDO → INTERNAÇÃO → CIRURGIA → PRÉ OPS → RCH → UTI → AVISO CC → SEM CARGA → ORIENTAÇÕES → CIENTE → ASS), UTI (16/50, idosos), anticoagulação/analgesia só em 12 e 17/50, "PRÉ OPS (CHECAR)", "CONDUTA COLUNA" em bloco separado no politrauma, "R1/R2" antes do ASS.
+- ✅ v98: **dispositivos invasivos** na Anamnese e **TC/RM/USG "no sistema"** nas Condutas (aprovados em 29/11).
+- Ainda não estudadas: 292 fotos de pós-op e 11 PDFs de internograma (mesma pasta).
+
 ### Descrição Cirúrgica — pontos clínicos (problema 12) — **futuro**
 - Antibiótico "postergado" em revisões/periprotéticas sem infecção; cefazolina em cirurgia de mão sem implante; procedimentos sem incisão omitem antissepsia e time-out (halo); pseudartrose com tipoia como padrão; lateralidade obrigatória na coluna; kit C1-C2 como "parafuso pedicular".
 
@@ -121,6 +126,7 @@ Tudo da v88 à v97 está publicado e espera o uso real. Anotar o que falhar e tr
 
 ## 8. Histórico das etapas (mais recente primeiro)
 
+- ✅ v98 (publicada 29/11): Novo Paciente lê melhor as fichas do PS (diagnóstico sem lixo, RX do "EM TEMPO", laudo de TC fora, conduta sem título e assinatura); Oppenheim no Exame; dispositivos invasivos na Anamnese; TC "no sistema" nas Condutas; testes sem dados reais. Estudo com 118 fotos reais de internações.
 - ✅ v97 (publicada 29/11): Mapa — botão "Atualizar da Agenda, internograma e AMB Internação" busca a ficha do AMB Internação na hora. AMB Internação: linha de pré-ops lida também com erro de digitação ("PRÉO-OPS") e com os exames entre parênteses.
 - ✅ v96 (publicada 29/11): Atualizador só com DIH e dias das coisas; avisos de exames só na Enfermaria; documentação revisada inteira (PLANO, CHANGELOG, SPEC, LEIAME, GUIA).
 
