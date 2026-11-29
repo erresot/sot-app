@@ -107,7 +107,8 @@ const BUILTIN = [
   ["ADM e mobilidade", ["preservadas e indolor","preservadas","reduzidas devido à imobilização","reduzidas devido à dor","levemente reduzidas devido ao PO","moderadamente reduzidas devido ao PO","importantemente reduzidas devido ao PO","levemente reduzidas","moderadamente reduzidas","importantemente reduzidas"],
     {before:"ADM\\s+E\\s+MOBI\\p{L}*\\s+", tail:"(?:\\s+devido\\s+[^,.;\\n]*)?"}],
   ["ADM / mobilidade", ["levemente reduzidas","moderadamente reduzidas","importantemente reduzidas"]],
-  ["Edema", ["sem edema","edema leve","edema moderado","edema importante","edema em regressão","edema mantido","edema em piora"]],
+  // v94 (29/11): edema em cruzes (+/4 a ++++/4). "leve/moderado/importante" ficam no fim só para o Evoluir reconhecer evoluções antigas e trocar pelas cruzes
+  ["Edema", ["sem edema","edema +/4","edema ++/4","edema +++/4","edema ++++/4","edema em regressão","edema mantido","edema em piora","edema leve","edema moderado","edema importante"]],
   ["Flictenas", ["sem flictenas","com flictenas","flictenas íntegras","flictenas rotas"]],
   ["Equimose", ["sem equimose","equimose em resolução","equimose extensa"]],
   ["Hematoma", ["sem hematoma","hematoma em resolução","hematoma tenso"]],
@@ -159,7 +160,9 @@ const IMOB = [
 ];
 BUILTIN.push(["Imobilização em uso", [...IMOB.map(x=>"em uso de "+x),"em uso de brace em membro inferior direito","em uso de brace em membro inferior esquerdo","em uso de tala","em uso de gesso","em uso de imobilizador","sem uso de imobilização"]]);
 BUILTIN.push(["Tipo de imobilização", IMOB]);
+// frases antigas que o Evoluir ainda reconhece, mas que não se oferecem mais (montador, botões)
+var LEGADO = ['edema leve', 'edema moderado', 'edema importante'];
 function grupo(nome) { for (var i = 0; i < BUILTIN.length; i++) if (BUILTIN[i][0] === nome) return BUILTIN[i][1]; return null; }
-G.SOTFRASES = { GRUPOS: BUILTIN, IMOB: IMOB, grupo: grupo };
+G.SOTFRASES = { GRUPOS: BUILTIN, IMOB: IMOB, grupo: grupo, LEGADO: LEGADO };
 if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTFRASES;
 })(typeof window !== 'undefined' ? window : globalThis);

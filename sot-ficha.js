@@ -251,10 +251,10 @@
   };
   /* retorno no ambulatório (v86, revisto 27/11): relato e exame montados com as frases do catálogo do evoluidor
      (local, dor, orientações, cuidados com a imobilização, carga, curativo, antibiótico, anticoagulação), pelo que a ficha diz */
-  var IMOB_RE = /\b(GESSO (?:AXILOPALMAR|ANTEBRAQUIOPALMAR|LUVA(?: COM INCLUS[AÃ]O DO POLEGAR)?|SUROPOD[AÁ]LICO|INGUINOPOD[AÁ]LICO|INGUINOMALEOLAR|PELVIPOD[AÁ]LICO|TIPO SARMIENTO)|BOTA GESSADA|TALA (?:AXILOPALMAR|ANTEBRAQUIOPALMAR|LUVA|SUROPOD[AÁ]LICA|INGUINOPOD[AÁ]LICA|INGUINOMALEOLAR|BOTA|DIGITAL|DE STACK|GESSADA)|PIN[CÇ]A DE CONFEITEIRO|BOTA IMOBILIZADORA|BRACE(?: ARTICULADO)?(?: DE JOELHO)?|TIPOIA(?: AMERICANA)?|VELPEAU|IMOBILIZADOR DE (?:OMBRO|JOELHO))/;
+  var IM0 = { achar: function (t) { return (G.SOTIMOB || require('./sot-imob.js')).achar(t); }, tipo: function (n) { return (G.SOTIMOB || require('./sot-imob.js')).tipo(n); } };   // v94: imobilização pelo motor sot-imob.js (lido na hora de usar)
   function relatoAmb(Ms, ult) {
     var tudo = Ms.map(function (m) { return m.realizado.concat(m.conduta).join('\n'); }).join('\n'), cd = (ult.conduta || []).join('\n'), ua = A(cd);
-    var imob = (tudo.match(IMOB_RE) || [])[1] || '', P = [];
+    var imob = IM0.achar(tudo), P = [];
     // local: o ambulatório do retorno ("EM AMBULATÓRIO ORTOPEDIA GESSO" → "AMB ORTOPEDIA GESSO")
     var amb = (cd.match(/AMBULAT[ÓO]RIO (?:DE )?ORTOPEDIA ((?:GESSO|CURATIVO|P[ÉE] E TORNOZELO|M[ÃA]O|OMBRO E COTOVELO|QUADRIL|JOELHO|COLUNA|PEDI[ÁA]TRICA|TUMOR|TRAUMA))\b/) || [])[1] || '';
     P.push('AVALIO PACIENTE EM AMB ORTOPEDIA' + (amb ? ' ' + amb : ''));
@@ -267,7 +267,7 @@
     P.push('NEGA FEBRE');
     var cur = /SUTURA|PONTOS|CURATIVO|DRENAGEM|DESBRIDAMENTO/.test(A(tudo)), oper = /OSTEOSS[IÍ]NTESE|ARTROPLASTIA|ARTROSCOPIA|CIR[UÚ]RGIC|FIXADOR/.test(tudo);
     if (cur) { P.push('RELATA FERIDA' + (oper ? ' OPERATÓRIA' : '') + ' SECA DURANTE TROCAS DE CURATIVO'); P.push('REALIZANDO TROCA DE CURATIVO'); }
-    if (/^GESSO|^BOTA GESSADA/.test(imob)) P.push('REFERE CUIDADO ADEQUADO COM O GESSO'); else if (/^TALA|PIN[CÇ]A/.test(imob)) P.push('REFERE CUIDADO ADEQUADO COM A TALA'); else if (imob) P.push('REFERE CUIDADO ADEQUADO COM A IMOBILIZAÇÃO');
+    var tp = IM0.tipo(imob); if (tp === 'gesso') P.push('REFERE CUIDADO ADEQUADO COM O GESSO'); else if (tp === 'tala') P.push('REFERE CUIDADO ADEQUADO COM A TALA'); else if (imob) P.push('REFERE CUIDADO ADEQUADO COM A IMOBILIZAÇÃO');
     if (/\bSEM CARGA\b/.test(ua)) P.push('MANTENDO-SE SEM CARGA');
     else if (/CARGA PROPRIOCEPTIVA/.test(ua)) P.push('MANTENDO-SE COM CARGA PROPRIOCEPTIVA');
     else if (/CARGA PARCIAL/.test(ua)) P.push('MANTENDO-SE COM CARGA PARCIAL');
@@ -288,9 +288,9 @@
   function exameAmb(ef, R) {   // segmento do exame do PS + estado da imobilização + perfusão e neurovascular
     var seg = (String(ef || '').split('\n').filter(Boolean)[0] || '').split(':')[0].trim() || '___', L = [];
     var partes = [];
-    if (R.imob) partes.push('EM USO DE ' + R.imob, /^TALA|PIN[CÇ]A/.test(R.imob) ? 'TALA GESSADA BEM POSICIONADA' : /^GESSO|^BOTA GESSADA/.test(R.imob) ? 'GESSO ÍNTEGRO' : 'IMOBILIZAÇÃO ÍNTEGRA');
-    partes.push('EDEMA LEVE');
-    if (R.imob && /GESSO|TALA|PIN[CÇ]A|BOTA/.test(R.imob)) partes.push('MOBILIDADE DOS DEDOS PRESERVADA');
+    var tpR = IM0.tipo(R.imob); if (R.imob) partes.push('EM USO DE ' + R.imob, tpR === 'tala' ? 'TALA GESSADA BEM POSICIONADA' : tpR === 'gesso' ? 'GESSO ÍNTEGRO' : 'IMOBILIZAÇÃO ÍNTEGRA');
+    partes.push('EDEMA +/4');   // v94: edema em cruzes (29/11)
+    if (R.imob && /GESSO|GESSAD|TALA|PIN[CÇ]A|BOTA/.test(R.imob)) partes.push('MOBILIDADE DOS DEDOS PRESERVADA');
     partes.push('PERFUSÃO PERIFÉRICA PRESERVADA', 'NEUROVASCULAR PRESERVADO', 'TEC < 3 SEGUNDOS');
     L.push(seg + ': ' + partes.join(', '));
     materialDoEF(ef).forEach(function (t) { L.push(seg + ': ' + t); });   // v90: FK, fixador, tração vistos no PS seguem no retorno

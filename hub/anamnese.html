@@ -1,4 +1,4 @@
-<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script><script src="../sot-mecanismo.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
+<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-datas.js"></script><script src="../sot-mecanismo.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <title>Anamnese PS Orto</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -197,46 +197,6 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none}
       <div class="field" id="aposWrap" hidden><span class="lbl">Após</span><div class="chips" id="cApos"></div></div>
     </section>
 
-    <!-- ================= ENFERMARIA ================= -->
-    <section class="sec" data-m="enf" hidden>
-      <h2>Situação</h2>
-      <div class="chips" id="eSit"></div>
-      <div class="row">
-        <div class="field" style="flex:2 1 220px"><label for="eproc" id="eprocLbl">Procedimento</label><input type="text" id="eproc" data-k="enf.eproc" placeholder="ex.: artroplastia parcial de quadril" autocomplete="off"></div>
-        <div class="field" style="flex:0 1 130px"><label for="enfN" id="enfNLbl">PO (0 = POI)</label><input type="number" id="enfN" data-k="enf.n" inputmode="numeric" min="0"></div>
-      </div>
-      <div class="field"><label for="diag">Diagnóstico</label><input type="text" id="diag" data-k="enf.diag" placeholder="ex.: fratura de colo de fêmur esquerdo" autocomplete="off"></div>
-    </section>
-
-    <section class="sec" data-m="enf" hidden>
-      <h2>Evolução <small>toque só no que avaliou</small> <button type="button" class="ghost" id="enfNormal" style="padding:3px 10px;font-size:.78rem;text-transform:none;letter-spacing:0">Avaliei: sem alterações</button></h2>
-      <div class="grid">
-        <div class="field"><span class="lbl">Posição</span><div class="chips" id="eDecub"></div></div>
-        <div class="field"><span class="lbl">Diurese</span><div class="chips" id="eDiur"></div></div>
-        <div class="field"><span class="lbl">Evacuação</span><div class="chips" id="eEvac"></div>
-          <div id="evacWrap" hidden style="max-width:150px"><input type="number" id="evacDias" data-k="enf.evacDias" inputmode="numeric" min="1" placeholder="há quantos dias" aria-label="Evacuação ausente há quantos dias"></div></div>
-        <div class="field"><span class="lbl">Consciência</span><div class="chips" id="eConsc"></div></div>
-        <div class="field"><span class="lbl">Respiração</span><div class="chips" id="eResp"></div>
-          <div id="o2Wrap" hidden style="max-width:150px"><input type="number" id="o2" data-k="enf.o2" inputmode="decimal" min="0" step="0.5" placeholder="L/min" aria-label="Fluxo de O2 em L/min"></div></div>
-        <div class="field"><span class="lbl">Sono</span><div class="chips" id="eSono"></div></div>
-        <div class="field"><span class="lbl">Dieta</span><div class="chips" id="eDieta"></div></div>
-        <div class="field"><span class="lbl">Hemodinâmica</span><div class="chips" id="eHd"></div></div>
-        <div class="field"><span class="lbl">Perfusão</span><div class="chips" id="ePerf"></div></div>
-        <div class="field"><span class="lbl">Curativo</span><div class="chips" id="eCur"></div></div>
-      </div>
-      <div class="grid">
-        <div class="field"><span class="lbl">Dor · evolução</span><div class="chips" id="eDorT"></div></div>
-        <div class="field"><span class="lbl">Dor · intensidade</span><div class="chips" id="eDorI"></div></div>
-        <div class="field"><span class="lbl">Dor · piora à</span><div class="chips" id="eDorF"></div></div>
-      </div>
-      <p class="empty" style="margin:0">O local da dor vem do mapa abaixo; sem região marcada, o texto não cita o local.</p>
-      <div class="grid">
-        <div class="field"><span class="lbl">Controles da enfermagem</span><div class="chips" id="eCtrl"></div>
-          <div id="tmaxWrap" hidden style="max-width:150px"><input type="text" id="tmax" data-k="enf.tmax" inputmode="decimal" placeholder="T máx (°C)" aria-label="Temperatura máxima"></div></div>
-        <div class="field"><span class="lbl">Fechamento</span><div class="chips" id="eFecha"></div></div>
-      </div>
-    </section>
-
     <!-- ================= COMUM ================= -->
     <section class="sec">
       <h2>Topografia <small id="topoHint">gire arrastando · toque para marcar</small></h2>
@@ -327,7 +287,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none}
 
 <div class="bar">
   <button class="ghost" id="seeBtn" type="button">Ver texto</button>
-  <button class="primary" id="copyBtn2" type="button">Copiar texto</button>
+  <button class="primary" id="copyBtn2" type="button">Copiar</button>
 </div>
 
 <script src="../sot-enf.js"></script>
@@ -428,10 +388,6 @@ const HIST={
 };
 
 /* ---------- vocabulário enfermaria ---------- */
-const E=SOTENF.E;   // v89: opções da evolução de enfermaria vêm do motor sot-enf.js (o Evoluir usa as mesmas)
-const CTRL_T=SOTENF.CTRL_T;
-const ENF_EMPTY=SOTENF.ENF_EMPTY;
-const ENF_DEF=SOTENF.ENF_DEF;
 const pick=(list,id)=>{const o=list.find(x=>x[0]===id);return o?(o[2]||o[1]):'';};
 
 /* ---------- estado ---------- */
@@ -440,9 +396,9 @@ function fresh(mode){return {mode:mode||'ps',tpl:'',chamado:'',regime:'',equipe:
  mech:[],tipo:[],altura:'',data:'',dias:'',dataX:'',hora:'',apos:[],proc:'',dataCir:'',localCir:'',achado:'',exame:'',
  topo:[],lado:'D',sym:[],eva:'',car:[],irr:'',irrPara:'',piora:[],melhora:[],neg:{},ex:{},
  aparato:[],aparOrig:'',nivel:'',gcs:'',suporte:[],fonte:[],hist:{comorb:[],muc:[],alerg:[],intern:[],hv:[]},obs:'',jejumH:'',jejumD:'',
- enf:ENF_EMPTY(),custom:{},ref:0,mod:0,sexo:'',share:{}};}
+ custom:{},ref:0,mod:0,sexo:'',share:{}};}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(S&&S.mode){const f=fresh(S.mode);S=Object.assign(f,S);S.hist=Object.assign(f.hist,S.hist);S.enf=Object.assign(ENF_EMPTY(),S.enf);
+if(S&&S.mode){const f=fresh(S.mode);S=Object.assign(f,S);S.hist=Object.assign(f.hist,S.hist);delete S.enf;
  S.sym=S.sym.map(x=>x==='deiscência de ferida'?'deiscência':x);if(S.ex&&Array.isArray(S.ex.atls))S.ex.atls=S.ex.atls.map(x=>x==='ATLS na Sala Vermelha'?'ATLS na admissão':x);if(QUEM_ANTIGO[S.acompQuem])S.acompQuem='';}else S=fresh('ps');
 let caps=true;try{const c=localStorage.getItem(CAPS);if(c!==null)caps=c==='1';}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -493,9 +449,6 @@ function sel(){const L=[];const enf=S.mode==='enf';
    t.ex.forEach(id=>{const v=S.ex[id];if(Array.isArray(v))v.forEach(l=>L.push(`ex:${id}=${l}`));else if(v)L.push(`ex:${id}=${v}`);});}
   if(S.nivel)L.push('nivel:'+S.nivel);S.suporte.forEach(x=>L.push('sup:'+x));S.fonte.forEach(x=>L.push('fonte:'+x));
   Object.keys(S.hist).forEach(k=>S.hist[k].forEach(o=>L.push(k+':'+o)));}
- else{const e=S.enf;['sit','decub','diur','evac','consc','resp','sono','dieta','hd','perf','cur','dorT','dorI'].forEach(k=>{if(e[k])L.push(`e:${k}=${e[k]}`);});
-  e.dorF.forEach(v=>L.push('e:dorF='+v));e.ctrl.forEach(v=>L.push('e:ctrl='+v));e.fecha.forEach(v=>L.push('e:fecha='+v));if(e.analg==='1')L.push('e:analg=1');
-  const n=String(e.n||'').trim();if(/^\d+$/.test(n))L.push('e:n='+(+n===0?'0':'n'));}
  return L;}
 function remover(id){const i=id.indexOf(':'),g=id.slice(0,i),r=id.slice(i+1);const tira=(a,v)=>{const k=a.indexOf(v);if(k>=0)a.splice(k,1);};
  switch(g){
@@ -509,13 +462,11 @@ function remover(id){const i=id.indexOf(':'),g=id.slice(0,i),r=id.slice(i+1);con
   case 'ch':S.chamado='';break;case 'regime':S.regime='';break;case 'orig':S.origem='';break;
   case 'acomp':S.acomp='';S.inf='pac';break;case 'quem':S.acompQuem='';break;case 'inf':S.inf='pac';break;
   case 'comorb':case 'muc':case 'alerg':case 'intern':case 'hv':tira(S.hist[g],r);break;
-  case 'e':{const k=r.slice(0,r.indexOf('=')),v=r.slice(r.indexOf('=')+1);if(k==='analg')S.enf.analg='';else if(Array.isArray(S.enf[k]))tira(S.enf[k],v);else S.enf[k]='';break;}
  }}
 function rotulo(id){const i=id.indexOf(':'),g=id.slice(0,i),r=id.slice(i+1);
  if(g==='reg')return (REG[r]||{n:r}).n;
  if(g==='neg'){const[k,v]=r.split('=');return (v==='n'?'nega ':'refere ')+(NEG[k]||k);}
  if(g==='eva')return r==='0'?'EVA 0':'EVA';
- if(g==='e'){const k=r.slice(0,r.indexOf('=')),v=r.slice(r.indexOf('=')+1);if(k==='analg')return 'controlada c/ analgesia';const L=E[k];const o=L&&L.find(x=>x[0]===v);return o?o[1]:v;}
  if(g==='ex')return r.slice(r.indexOf('=')+1);
  if(g==='orig'){const o=ORIGEM.find(x=>x[0]===r);return o?o[1]:r;}
  if(g==='acomp')return r==='des'?'desacompanhado':'acompanhado';
@@ -698,12 +649,11 @@ function avisosCoerencia(A){const cur=sel();const vis=new Set();
    if(vagos.length)A.push({t:`Especifique em Observações: ${joinPt(vagos)}.`,alvo:'#obs'});}
   if(t&&t.k==='posop'&&!S.proc.trim())A.push({t:'Ferida operatória: falta o procedimento.',alvo:'#proc'});
   if(t&&t.k==='posop'&&S.dataCir&&S.data==='data'&&S.dataX&&S.dataX<S.dataCir)A.push({t:'Início dos sintomas antes da data da cirurgia: confira as datas.',alvo:['#dataX','#dataCir']});}
- else{if(S.enf.sit==='po'&&String(S.enf.n||'').trim()===''&&S.enf.eproc)A.push({t:'Pós-operatório: falta o dia (0 = POI).',alvo:'#enfN'});}}
+}
 /* id → campo da tela, para a pinta e o "ir ao campo" */
 const CAMPO={reg:'#selTopo',apar:'#cApar',aorig:'#cAparOrig',mech:'#cMech',tipo:'#cTipo',sym:'#cSym',apos:'#cApos',eva:'#cEva',car:'#cCar',piora:'#cPiora',melh:'#cMelhora',irr:'#cIrr',neg:'#cNeg',ex:'#dEx',
  nivel:'#cNivel',sup:'#cSup',fonte:'#cFonte',ch:'#cChamado',regime:'#cRegime',orig:'#cOrigem',acomp:'#cAcomp',quem:'#cQuem',inf:'#cInf',modelo:'#cTpl',comorb:'#dHist',muc:'#dHist',alerg:'#dHist',intern:'#dHist',hv:'#dHist'};
-const CAMPO_E={sit:'#eSit',decub:'#eDecub',diur:'#eDiur',evac:'#eEvac',consc:'#eConsc',resp:'#eResp',sono:'#eSono',dieta:'#eDieta',hd:'#eHd',perf:'#ePerf',cur:'#eCur',dorT:'#eDorT',dorI:'#eDorI',dorF:'#eDorF',analg:'#eDorF',ctrl:'#eCtrl',fecha:'#eFecha',n:'#enfN'};
-function campoDe(id){const g=id.slice(0,id.indexOf(':'));if(g==='e'){const k=id.slice(2,id.indexOf('='));return CAMPO_E[k]||'';}return CAMPO[g]||'';}
+function campoDe(id){const g=id.slice(0,id.indexOf(':'));return CAMPO[g]||'';}
 function pintaCampos(A){document.querySelectorAll('.field.falta,.field.atenc,.sec.falta,.sec.atenc').forEach(e=>e.classList.remove('falta','atenc'));
  A.forEach(a=>{(Array.isArray(a.alvo)?a.alvo:a.alvo?[a.alvo]:[]).forEach(sel=>{const e=document.querySelector(sel);if(!e)return;const cls=a.am?'atenc':'falta';
   const f=e.closest('.field');if(f)f.classList.add(cls);const sec=e.closest('.sec');if(sec)sec.classList.add(cls);});});}
@@ -743,10 +693,13 @@ function multi(id,opts,path,custom,after){const c=$('#'+id);c.innerHTML='';const
 
 /* ---------- render ---------- */
 let SO_PS=false;   // v89: aberto pelo Atendimento
+// v94 (29/11): a evolução de enfermaria saiu da Anamnese — fica só no Evoluir (Montar evolução de enfermaria). A Anamnese é só PS / interconsulta.
+const SEM_ENF=true;
 function render(){
  const enf=S.mode==='enf';const t=S.tpl?tplById(S.tpl):null;
  single('cSexo',[['M','Masculino'],['F','Feminino']],'sexo');
- const m=$('#cMode');m.hidden=SO_PS;m.innerHTML='';[['ps','PS / Interconsulta'],['enf','Evolução enfermaria']].forEach(([v,l])=>m.append(el('button',{type:'button',class:S.mode===v?'on':'','aria-pressed':S.mode===v?'true':'false',text:l,
+ if(S.mode!=='ps')trocaModo('ps');   // v94: só PS / interconsulta
+ const m=$('#cMode');m.hidden=true;m.innerHTML='';[['ps','PS / Interconsulta'],['enf','Evolução enfermaria']].forEach(([v,l])=>m.append(el('button',{type:'button',class:S.mode===v?'on':'','aria-pressed':S.mode===v?'true':'false',text:l,
   onclick:()=>{if(S.mode===v)return;trocaModo(v);renderAll();}})));
  document.querySelectorAll('[data-m]').forEach(s=>{s.hidden=s.dataset.m!==(enf?'enf':'ps');});
  if(!enf){
@@ -831,18 +784,6 @@ function render(){
   h.o.concat(S.custom['h_'+k]||[]).forEach(o=>cc.append(chip(o,arr.includes(o),()=>{const i=arr.indexOf('nega');if(i>=0)arr.splice(i,1);toggleIn(arr,o);renderAll();})));
   cc.append(addInput('h_'+k,v=>{const i=arr.indexOf('nega');if(i>=0)arr.splice(i,1);if(!arr.includes(v))arr.push(v);}));
   dh.append(el('div',{class:'field'},el('span',{class:'lbl',text:h.l}),cc));});
- // enfermaria
- single('eSit',E.sit,'enf.sit');
- $('#enfNLbl').textContent=S.enf.sit==='po'?'PO (0 = POI)':'DIH (0 = dia da internação)';
- $('#eprocLbl').textContent=S.enf.sit==='pre'?'Aguardando (procedimento)':'Procedimento';
- single('eDecub',E.decub,'enf.decub');single('eDiur',E.diur,'enf.diur');single('eEvac',E.evac,'enf.evac');$('#evacWrap').hidden=S.enf.evac!=='ausente';
- single('eConsc',E.consc,'enf.consc');single('eResp',E.resp,'enf.resp');$('#o2Wrap').hidden=S.enf.resp!=='cat';
- single('eSono',E.sono,'enf.sono');single('eDieta',E.dieta,'enf.dieta');single('eHd',E.hd,'enf.hd');single('ePerf',E.perf,'enf.perf');single('eCur',E.cur,'enf.cur');
- single('eDorT',E.dorT,'enf.dorT');single('eDorI',E.dorI,'enf.dorI');multi('eDorF',E.dorF,'enf.dorF');
- $('#eDorF').append(chip('Controlada c/ analgesia',S.enf.analg==='1',()=>{S.enf.analg=S.enf.analg==='1'?'':'1';renderAll();}));
- multi('eCtrl',E.ctrl,'enf.ctrl',null,(v,on)=>{if(!on)return;const a=S.enf.ctrl;if(v==='sem')a.splice(0,a.length,'sem');else{const i=a.indexOf('sem');if(i>=0)a.splice(i,1);}});
- $('#tmaxWrap').hidden=!S.enf.ctrl.includes('febre');
- multi('eFecha',E.fecha,'enf.fecha');
  $('#capsBtn').classList.toggle('on',caps);$('#capsBtn').setAttribute('aria-pressed',caps?'true':'false');
 }
 function syncInputs(){document.querySelectorAll('[data-k]').forEach(i=>{if(document.activeElement!==i)i.value=getP(i.dataset.k)||'';});}
@@ -966,9 +907,6 @@ function aparTxt(){if(!S.aparato.length)return '';const fem=S.aparato.length===1
  return `Em uso de ${joinPt(S.aparato)}${S.aparOrig?`, ${part} ${S.aparOrig}`:''}.`;}
 
 /* ---------- texto enfermaria ---------- */
-function outEnf(){   // v89: o texto vem do motor sot-enf.js (o mesmo do Evoluir)
- return SOTENF.texto(S.enf,{topo:joinPt(S.topo.map(regName)),sexo:S.sexo,apar:aparTxt(),aparQtd:S.aparato.length,obs:S.obs});
-}
 /* ---------- avisos (v74, fragmento): o que ficou FORA do texto e por quê ---------- */
 function avisos(){const A=[];const enf=S.mode==='enf';const t=S.tpl?tplById(S.tpl):null;const trauma=t&&t.k==='trauma';
  if(!enf&&t){
@@ -982,10 +920,6 @@ function avisos(){const A=[];const enf=S.mode==='enf';const t=S.tpl?tplById(S.tp
   const intern=S.chamado==='Enfermaria'||S.chamado==='UTI',verm=S.chamado==='Sala Vermelha',inter=S.regime==='inter';
   if(S.motivo.trim()&&!intern&&!verm&&!inter)A.push({t:`“Internado por: ${S.motivo.trim()}” está preenchido, mas não entra no texto em avaliação direta.`,alvo:'#motivo',am:1});
   if(S.equipe&&!intern&&!inter)A.push({t:`Equipe “${S.equipe}” está marcada, mas não entra no texto em avaliação direta.`,alvo:'#cEquipe',am:1});}
- if(enf){const e=S.enf,n=String(e.n||'').trim(),temDor=(e.dorI&&e.dorI!=='sem')||e.dorT||e.dorF.length;
-  if(/^\d+$/.test(n)&&!e.sit&&!e.diag.trim())A.push({t:'Dia (POI/PO/DIH) preenchido, mas falta a situação: pós-operatório, pré-operatório ou conservador. Ficou fora do texto.',alvo:['#eSit','#enfN']});
-  if(e.analg==='1'&&!temDor)A.push({t:'“Controlada com analgesia” marcado sem dor descrita. Ficou fora do texto.',alvo:['#eDorI','#eDorF']});
-  if(e.dorI==='sem'&&e.dorT==='piora')A.push({t:'“Piora da dor” e “sem dor no momento” juntos: o texto diz só “Nega dor no momento”. Conferir.',alvo:['#eDorT','#eDorI'],am:1});}
  avisosCoerencia(A);
  return A;}
 const isoHora=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -996,14 +930,13 @@ function pintaAvisos(txt){const box=$('#avisos');box.innerHTML='';const A=avisos
  pintaCampos(A);
  if(S.ref&&txt){const d=new Date(S.ref);box.append(el('div',{class:'refln',text:`Datas do texto calculadas para o atendimento de ${fmt(d)} às ${hh(isoHora(d))} (início deste preenchimento).`}));}
  box.hidden=!box.childNodes.length;}
-function out(){let txt=S.mode==='enf'?outEnf():outPS();if(caps)txt=txt.toLocaleUpperCase('pt-BR');
+function out(){let txt=outPS();if(caps)txt=txt.toLocaleUpperCase('pt-BR');
  $('#outTxt').value=txt;pintaAvisos(txt);const dis=!txt;$('#copyBtn').disabled=dis;$('#copyBtn2').disabled=dis;}
 
 /* ---------- entradas ---------- */
 document.querySelectorAll('[data-k]').forEach(i=>i.addEventListener('input',()=>{setP(i.dataset.k,i.value);
  if(['altura','dias','dataX'].includes(i.dataset.k)||i.dataset.k==='achado'){}out();tocou();out();save();}));
 $('#negaNeg').addEventListener('click',()=>{const t=S.tpl?tplById(S.tpl):null;if(!t)return;t.neg.concat(S.custom['neg_'+t.id]||[]).forEach(id=>{if(!S.neg[id])S.neg[id]='n';});renderAll();toast('Itens não marcados registrados como “nega”');});
-$('#enfNormal').addEventListener('click',()=>{const e=S.enf,N={diur:'presente',evac:'presente',consc:'lo',resp:'aa',sono:'pres',dieta:'bem',hd:'est',perf:'boa'};Object.keys(N).forEach(k=>{if(!e[k])e[k]=N[k];});if(!e.ctrl.length)e.ctrl=['sem'];if(!e.fecha.length)e.fecha=['nega','estavel'];renderAll();toast('Preenchido só o que estava vazio; confira dor, curativo e posição');});
 $('#negaAll').addEventListener('click',()=>{Object.keys(HIST).forEach(k=>{if(!S.hist[k].length)S.hist[k]=['nega'];});renderAll();});
 $('#capsBtn').addEventListener('click',()=>{caps=!caps;try{localStorage.setItem(CAPS,caps?'1':'0')}catch(e){}render();out();});
 
@@ -1085,7 +1018,7 @@ window.__anamnese={estado:()=>({topo:S.topo.slice(),lado:S.lado,mode:S.mode}),
   soPS:()=>{SO_PS=true;if(S.mode!=='ps')trocaModo('ps');if(S.chamado==='Enfermaria'||S.chamado==='UTI')S.chamado='';renderAll();},
   novo:()=>novoPaciente(),
   // v89: só para os testes montarem casos (não muda texto nem tela)
-  teste:(fn)=>{const r=fn({get S(){return S;},set S(v){S=v;},trocaModo,ENF_DEF,ENF_EMPTY,renderAll});return r;}};   // v81: a tela Atendimento lê a região e o lado daqui
+  teste:(fn)=>{const r=fn({get S(){return S;},set S(v){S=v;},trocaModo,renderAll});return r;}};   // v81: a tela Atendimento lê a região e o lado daqui
 renderAll();inicial=false;retomada();
 })();
 </script>

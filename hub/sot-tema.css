@@ -86,3 +86,6 @@ html:root:not([data-theme="dark"]):not(.sot-folha){--bg:#edf1f6;--surface:#fff;-
   --ink:#e2e9f3;--text:#e2e9f3;--muted:#93a3b8;--mut:#93a3b8;--line:#25354f;--border:#25354f}}
 html:root[data-theme="dark"]:not(.sot-folha){--bg:#0b1422;--surface:#142136;--card:#142136;--surface-2:#0f1a2b;--surface2:#0f1a2b;--bg2:#0f1a2b;
   --ink:#e2e9f3;--text:#e2e9f3;--muted:#93a3b8;--mut:#93a3b8;--line:#25354f;--border:#25354f}
+
+/* ===== v94 · PADRÃO COMUM (29/11): botões de ação com 44 px e cantos de 12 px em todos os programas ===== */
+html body :is(button.btn,button.primary,button.pri,button.copy,button.action-btn,button.ghost,button.sec){min-height:44px;border-radius:12px}

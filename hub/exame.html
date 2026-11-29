@@ -1,4 +1,4 @@
-<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* v90 material externo */
+<!doctype html><html data-barra-copiar="#copyBtn"><head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-barra.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* v90 material externo */
 .mt-box{display:flex;flex-direction:column;gap:2px}
 </style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
@@ -341,22 +341,25 @@ function woundText(w,d){
 const FO={fech:["Pontos (fio)","Grampos","Pontos retirados"],pontos:["Íntegros","Soltos / rompidos"],
   deisc:["Sem deiscência","Deiscência"],flog:["Sem sinais flogísticos","Hiperemia perincisional","Calor local","Edema perincisional","Induração","Flutuação"],
   secr:["Sem secreção","Serosa","Serossanguinolenta","Sanguinolenta","Purulenta"],modo:["Ativa","À expressão"],
-  extra:["Necrose de bordas","Curativo limpo e seco","Curativo com exsudato"]};
+  extra:["Necrose de bordas","Curativo limpo e seco","Curativo com sujidade serosa"]};   // v94: frase do Evoluir (antes "curativo com exsudato")
 const newFO=()=>({pod:"",fech:"",pontos:"",deisc:"",deiscCm:"",flog:[],secr:"",modo:"",extra:[],faces:[],levels:[]});
 const goodFO=f=>Object.assign(f,{fech:f.fech&&f.fech!=="Pontos retirados"?f.fech:"Pontos (fio)",pontos:"Íntegros",deisc:"Sem deiscência",deiscCm:"",flog:["Sem sinais flogísticos"],secr:"Sem secreção",modo:""});
 function foText(f,d,idx){
-  let t="ferida operatória"+(idx?" "+idx:"")+(f.pod?" (PO "+f.pod+")":"");
+  /* v94 (29/11, opção B): frases do banco do Evoluir — o Evoluir troca no dia seguinte
+     "ferida operatória limpa e seca / com secreção serosa…", "pontos íntegros sem deiscências", "deiscência parcial de pontos", "pontos retirados" */
+  const sec=f.secr==="Sem secreção"?" limpa e seca":f.secr?" com secreção "+({"Serossanguinolenta":"sero-hemática"}[f.secr]||f.secr.toLowerCase()):"";
+  let t="ferida operatória"+(idx?" "+idx:"")+sec+(f.pod?" (PO "+f.pod+")":"");
   const cfg=d.loc&&LOC[d.loc];
   if(cfg&&(f.faces.length||f.levels.length)){const fs=cfg.lvOnly?[]:f.faces.map(i=>cfg.faces[i]&&cfg.faces[i][1]).filter(Boolean),lv=f.levels.map(i=>cfg.levels[i]&&cfg.levels[i][1]).filter(Boolean);
     if(fs.length)t+=" em "+facesPhrase(fs);if(lv.length)t+=" "+joinE(lv)}
-  const p=[],obj=f.fech==="Grampos"?"grampos":"pontos de sutura";
-  if(f.fech==="Pontos retirados")p.push("pontos já retirados");
-  else if(f.pontos)p.push("com "+obj+" "+(f.pontos==="Íntegros"?"íntegros":"soltos/rompidos"));
+  const p=[],obj=f.fech==="Grampos"?"grampos":"pontos";
+  if(f.fech==="Pontos retirados")p.push("pontos retirados");
+  else if(f.pontos==="Íntegros")p.push(obj+" íntegros"+(f.deisc==="Sem deiscência"?" sem deiscências":""));
+  else if(f.pontos)p.push("deiscência parcial de "+obj);
   else if(f.fech)p.push("com "+obj);
-  if(f.deisc==="Sem deiscência")p.push("sem deiscências");else if(f.deisc==="Deiscência")p.push("com deiscência"+(f.deiscCm?" de "+num(f.deiscCm)+" cm":""));
+  if(f.deisc==="Deiscência")p.push("com deiscência"+(f.deiscCm?" de "+num(f.deiscCm)+" cm":""));
+  else if(f.deisc==="Sem deiscência"&&f.pontos!=="Íntegros")p.push("sem deiscências");
   if(f.flog.includes("Sem sinais flogísticos"))p.push("sem sinais flogísticos");else if(f.flog.length)p.push("com "+joinE(f.flog.map(x=>x.toLowerCase())));
-  if(f.secr==="Sem secreção")p.push("sem saída de secreção ativa ou à expressão");
-  else if(f.secr)p.push("com saída de secreção "+f.secr.toLowerCase()+(f.modo==="Ativa"?" ativa":f.modo==="À expressão"?" à expressão":""));
   f.extra.forEach(x=>p.push(x.toLowerCase()));
   return cap(t+(p.length?", "+p.join(", "):""))+"."}
 /* ADM por articulação da mão: CMC só no polegar; IF do polegar na coluna IFP */
@@ -377,6 +380,7 @@ function jromText(j,kind){JKIND=kind||"hand";
   if(ok.length)out.push(miss.length?"ADM preservada: "+ok.map(jName).join(", ")+".":"Demais articulações com ADM preservada.");
   if(miss.length)out.push("ADM não avaliada: "+miss.map(jName).join(", ")+".");
   return out}
+const EDEMA_CRUZES=["+/4","++/4","+++/4","++++/4"];   // v94: edema em cruzes
 const LOC_F=["Dor à palpação","Edema","Equimose","Hematoma","Hiperemia","Calor local","Aumento de volume","Deformidade","Escoriação","Flictena","Cicatriz","Atrofia","Crepitação"];
 const F4=[["Anterior","face anterior"],["Medial","face medial"],["Lateral","face lateral"],["Posterior","face posterior"]];
 const LV3=[["Proximal","no terço proximal"],["Médio","no terço médio"],["Distal","no terço distal"]];
@@ -673,8 +677,8 @@ function boneLabel(z,r){if(!R[r].bi)return zName(z);return z.base==="Costela"?z.
 let S={idade:"",fmt:"caps",mode:"exame",entries:{},cur:null,side:"D",handTab:"exame",vView:"flex",lastPe:"pe_ante",lastByGrp:{},locF:null,
   bones:{},zSeg:"tronco",zSide:"D",zActive:null,example:false};
 const key=(r,s)=>r+"|"+s;
-function blank(){return{jrom:{},fos:[],idig:{},sela:"",colar:"",wounds:[],roots:{},insp:[],mob:[],loc:{},palp:[],adm:{},forca:{},testes:{},neuro:[],refl:{},extra:[],obs:"",verdan:{flex:[],ext:[]},mat:[]}}
-function entry(r,s){const k=key(r,s);if(!S.entries[k])S.entries[k]=blank();const e=S.entries[k];if(!e.verdan)e.verdan={flex:[],ext:[]};if(!e.loc)e.loc={};if(!e.mob)e.mob=[];if(!e.roots)e.roots={};if(!e.wounds)e.wounds=[];if(!e.idig)e.idig={};if(!e.fos)e.fos=[];if(!e.jrom)e.jrom={};if(!e.mat)e.mat=[];return e}
+function blank(){return{jrom:{},fos:[],idig:{},sela:"",colar:"",wounds:[],roots:{},insp:[],mob:[],loc:{},palp:[],adm:{},forca:{},testes:{},neuro:[],refl:{},extra:[],obs:"",verdan:{flex:[],ext:[]},mat:[],edema:""}}
+function entry(r,s){const k=key(r,s);if(!S.entries[k])S.entries[k]=blank();const e=S.entries[k];if(!e.verdan)e.verdan={flex:[],ext:[]};if(!e.loc)e.loc={};if(!e.mob)e.mob=[];if(!e.roots)e.roots={};if(!e.wounds)e.wounds=[];if(!e.idig)e.idig={};if(!e.fos)e.fos=[];if(!e.jrom)e.jrom={};if(!e.mat)e.mat=[];if(e.edema==null)e.edema="";return e}
 function filled(e){return !!(e&&((e.mat&&e.mat.some(m=>m.tipo))||Object.keys(e.jrom||{}).length||(e.fos&&e.fos.length)||e.colar||e.sela||(e.wounds&&e.wounds.length)||Object.keys(e.roots||{}).length||e.insp.length||(e.mob&&e.mob.length)||Object.keys(e.loc||{}).length||e.palp.length||Object.values(e.adm).some(v=>v!==""&&v!=null)||Object.keys(e.forca).length||Object.keys(e.testes).length||e.neuro.length||Object.values(e.refl).some(Boolean)||e.extra.length||e.obs||(e.verdan&&(e.verdan.flex.length||e.verdan.ext.length))))}
 const sides=r=>R[r].bi?["D","E"]:["X"];
 const regHas=(r,s)=>filled(S.entries[key(r,s)])||bonesOf(r,s).some(z=>S.bones[z.id]);
@@ -796,7 +800,7 @@ const REGRAS=[
   [is(J("mob","Estável horizontalmente")),is(J("mob","Instabilidade horizontal (rotacional)"),J("mob","Instabilidade vertical"))],
   [is(J("mob","Estável verticalmente")),is(J("mob","Instabilidade vertical"))],
   [f=>(f.startsWith("insp"+SEP)&&f!==J("insp","Não deambula"))||MARCHA_TESTE.some(t=>f.startsWith(J("teste",t)+SEP)),is(J("insp","Não deambula"))],
-  [f=>/^fo¦\d+¦extra¦Curativo limpo e seco$/.test(f),f=>/^fo¦\d+¦extra¦Curativo com exsudato$/.test(f),true]
+  [f=>/^fo¦\d+¦extra¦Curativo limpo e seco$/.test(f),f=>/^fo¦\d+¦extra¦Curativo com sujidade serosa$/.test(f),true]
 ].concat(FRASE_OPOSTA.map(([re,B])=>[f=>f.startsWith("extra"+SEP)&&re.test(f.slice(6)),B]));
 function coerencia(r,s,e,antes,modoNormal){
   const d=R[r];let avisoPele=false;
@@ -924,7 +928,7 @@ function regionText(r,s,e){
   const dorFrase=()=>{const g=e.loc["Dor à palpação"]?(d.loc?locFull(d,e.loc["Dor à palpação"]):"").replace(/^(no|na|nos|nas|em) /,""):"";
     const partes=[g].concat(pDor.map(lc),ossoDor.map(z=>lc(ossoNome(z)))).filter(Boolean);return "Dor à palpação"+(partes.length?": "+partes.join("; "):"")+"."};
   const temDor=!!e.loc["Dor à palpação"]||pDor.length>0||ossoDor.length>0;let dorFeita=false;
-  locList(d).filter(f=>e.loc[f]).forEach(f=>{if(f==="Dor à palpação"){L.push(dorFrase());dorFeita=true;return}const t=d.loc?locFull(d,e.loc[f]):"";L.push(f+(t?": "+t:"")+".")});
+  locList(d).filter(f=>e.loc[f]).forEach(f=>{if(f==="Dor à palpação"){L.push(dorFrase());dorFeita=true;return}const t=d.loc?locFull(d,e.loc[f]):"";L.push(f+(f==="Edema"&&e.edema?" "+e.edema:"")+(t?": "+t:"")+".")});
   const pAch=e.palp.filter(x=>PALP_ACHADO.includes(x));if(pAch.length)L.push("À palpação: "+pAch.map(lc).join(", ")+".");
   if(temDor&&!dorFeita)L.push(dorFrase());
   else if(!temDor&&e.palp.includes("Sem dor à palpação"))L.push(d.loc&&LOC[d.loc].vert?"Indolor à palpação de proeminências ósseas e musculatura paravertebral.":"Indolor à palpação.");
@@ -947,10 +951,10 @@ function regionText(r,s,e){
   if(e.verdan.flex.length)L.push("Zonas flexoras (Verdan): "+zoneList(e.verdan.flex)+".");
   if(e.verdan.ext.length)L.push("Zonas extensoras (Kleinert–Verdan): "+zoneList(e.verdan.ext)+".");
   bonesOf(r,s).filter(z=>S.bones[z.id]).forEach(z=>{const v=S.bones[z.id],f=v.f.filter(x=>x!=="Dor à palpação"),ob=v.obs&&v.obs.trim()?" "+fimPonto(v.obs.trim()):"";
-    if(!f.length&&!ob)return;L.push(ossoNome(z)+": "+(f.length?f.map(lc).join(", "):"ver observação")+"."+ob)});
+    if(!f.length&&!ob)return;L.push(ossoNome(z)+": "+(f.length?f.map(x=>lc(x)+(x==="Edema"&&e.edema?" "+e.edema:"")).join(", "):"ver observação")+"."+ob)});
   if(e.neuro.length&&!d.noNV&&!(d.loc&&LOC[d.loc]&&LOC[d.loc].vert)){const NV=["Pulsos distais presentes","Sensibilidade preservada","Motricidade preservada"].filter(x=>!(d.nvExcl||[]).includes(x)),nvOk=NV.every(x=>e.neuro.includes(x));
     const rest=e.neuro.filter(x=>!(nvOk&&NV.includes(x))&&x!=="TEC < 3 s"&&x!=="Sem déficits neurológicos");if(e.neuro.includes("Sem déficits neurológicos"))L.push("Sem déficits neurológicos.");
-    if(nvOk)L.push((d.nvExcl||[]).includes("Pulsos distais presentes")?"Sensibilidade e motricidade preservadas.":"Neurovascular preservado.");if(e.neuro.includes("TEC < 3 s"))L.push("TEC < 3 s.");
+    if(nvOk)L.push((d.nvExcl||[]).includes("Pulsos distais presentes")?"Sensibilidade e motricidade preservadas.":"Neurovascular preservado.");if(e.neuro.includes("TEC < 3 s"))L.push("TEC < 3 segundos.");   // v94: igual ao Evoluir e ao molde
     if(rest.length)L.push((nvOk?"":"Neurovascular: ")+(nvOk?cap(rest.map(lc).join(", ")):rest.map(lc).join(", "))+".")}
   L.push(...stabText(e.mob||[]));
   if(e.extra.length)L.push("Outros: "+e.extra.map(x=>x.replace(/[.;]+$/,"")).join("; ")+".");
@@ -1037,6 +1041,8 @@ function locBlock(r,e){
   const dorChip=chips.children[locList(d).indexOf("Dor à palpação")];
   if(d.palp.length){if(dorChip)dorChip.after(sd);else chips.prepend(sd)}
   const kids=[chips];
+  /* v94 (29/11): edema em cruzes, como no Evoluir (EDEMA +/4 … ++++/4) */
+  if(e.loc["Edema"])kids.push(h("div",{class:"chips edgr"},h("span",{class:"hint",text:"Edema:"}),EDEMA_CRUZES.map(g=>h("button",{type:"button",class:"chip","aria-pressed":String(e.edema===g),text:g,on:{click:()=>{e.edema=e.edema===g?"":g;update()}}}))));
   if(S.locF){
     const f=S.locF,cells=e.loc[f],has=c=>cells.includes(c);
     const setCells=list=>{e.loc[f]=list;update()};

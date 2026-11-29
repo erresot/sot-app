@@ -30,7 +30,16 @@ const IMOB_MMII_TEV=IMOB.MMII.filter(x=>!/ESPARADRAPAGEM|ENFAIXAMENTO/.test(x));
 // abreviações usadas nas evoluções → nome por extenso
 const ABREV = { 'TALA AP': 'TALA AXILOPALMAR', 'GESSO AP': 'GESSO AXILOPALMAR', 'TALA ABP': 'TALA ANTEBRAQUIOPALMAR', 'GESSO ABP': 'GESSO ANTEBRAQUIOPALMAR',
   'TALA IM': 'TALA INGUINOMALEOLAR', 'TALA BOTA': 'TALA SUROPODÁLICA', 'BOTA GESSADA': 'GESSO SUROPODÁLICO (BOTA GESSADA)', 'TIPOIA': 'TIPOIA SIMPLES' };
+// v93: reconhecer a imobilização num texto (ficha do PS → molde do retorno). Primeiro os nomes de sempre (mesmo resultado de antes),
+// depois os da lista das Condutas que antes passavam batido (luva gessada, spica, tala metálica, esparadrapagem, colar, colete…).
+const ANTIGOS = 'GESSO (?:AXILOPALMAR|ANTEBRAQUIOPALMAR|LUVA(?: COM INCLUS[AÃ]O DO POLEGAR)?|SUROPOD[AÁ]LICO|INGUINOPOD[AÁ]LICO|INGUINOMALEOLAR|PELVIPOD[AÁ]LICO|TIPO SARMIENTO)|BOTA GESSADA|TALA (?:AXILOPALMAR|ANTEBRAQUIOPALMAR|LUVA|SUROPOD[AÁ]LICA|INGUINOPOD[AÁ]LICA|INGUINOMALEOLAR|BOTA|DIGITAL|DE STACK|GESSADA)|PIN[CÇ]A DE CONFEITEIRO|BOTA IMOBILIZADORA|BRACE(?: ARTICULADO)?(?: DE JOELHO)?|TIPOIA(?: AMERICANA)?|VELPEAU|IMOBILIZADOR DE (?:OMBRO|JOELHO)';
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const NOVOS = [].concat(IMOB.MMSS, IMOB.MMII, IMOB.COLUNA).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => b.length - a.length).map(escRe).join('|');
+const RE = new RegExp('\\b(' + ANTIGOS + '|' + NOVOS + ')');
+function achar(txt) { return (String(txt || '').match(RE) || [])[1] || ''; }
+// tipo: 'tala' · 'gesso' · 'outra' (para "cuidado com a tala / o gesso / a imobilização")
+function tipo(n) { return /^TALA|PIN[CÇ]A/.test(n) ? 'tala' : /^GESSO|^BOTA GESSADA|^LUVA GESSADA/.test(n) ? 'gesso' : n ? 'outra' : ''; }
 function nome(t) { const u = String(t || '').trim().toUpperCase(); return ABREV[u] || u; }
-G.SOTIMOB = { IMOB: IMOB, IMOB_REG: IMOB_REG, TEV: IMOB_MMII_TEV, ABREV: ABREV, nome: nome };
+G.SOTIMOB = { IMOB: IMOB, IMOB_REG: IMOB_REG, TEV: IMOB_MMII_TEV, ABREV: ABREV, nome: nome, achar: achar, tipo: tipo, RE: RE };
 if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTIMOB;
 })(typeof window !== 'undefined' ? window : globalThis);

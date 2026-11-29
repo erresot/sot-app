@@ -240,8 +240,12 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `sot-preop.js` | **Motor** · checklists do pré-op (AMB e visita) e cirurgia de grande porte — v92 |
 | `sot-corpo3d.js` | **Motor** · cena e toque do corpo 3D (Anamnese, Condutas e Pós-op) — v92 |
 | `sot-trava.js` | Trava de senha dos programas (1º script do head) — v92 |
+| `sot-icones.js` | **Motor** · emojis coloridos → ícones de traço na tela (app e programas) — v94 |
+| `sot-barra.js` | Barra de baixo padrão "Ver texto · Copiar" (`<html data-barra-copiar>`) — v94 |
 | `sot-mecanismo.js` | **Motor** · mecanismo do trauma (lista da Anamnese + reconhecimento no texto) — v93 |
 | `hub/3d/` | three.js guardado no app (r128: Anamnese e Condutas; r160: Pós-op) — v93 |
+
+**Edema em cruzes (29/11):** +/4 … ++++/4 no Exame do PS, no Evoluir, no Montar evolução e no molde. **Exame do PS (29/11):** FO, pontos, curativo e TEC com as frases do banco do Evoluir.
 
 **Assinatura padrão (28/11):** ASS DR X · ASS DRA X (Dra. na escala) · ASS EQUIPE X — `SOTESCALA.assinatura`.
 | `sot-med.js` | **Motor** · medicamentos (anticoagulantes, condutas pré-op) |

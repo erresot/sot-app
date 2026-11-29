@@ -1,9 +1,11 @@
 /* SOT APP — funcionamento offline. O número da versão é carimbado pelo build (python3 build.py N). */
-var V = 'sot-v93';
+var V = 'sot-v94';
 var C_OCR = 'sot-ocr-1';        // leitor de fotos (12 MB): NÃO é apagado quando sai versão nova. Se trocar os arquivos do leitor, mude este nome.
+var C_3D = 'sot-3d-1';          // v94: three.js do boneco 3D (1,3 MB) — não muda entre versões, não baixa de novo
 var C_FONTES = 'sot-fontes-2';  // letras dos programas (arquivos locais em hub/fonts): não mudam entre versões
-var ESSENCIAL = ['./', 'index.html', 'evo.html', 'GUIA.html', 'sot-campos.js', 'sot-pessoa.js', 'sot-datas.js', 'sot-med.js', 'sot-exames.js', 'sot-escala.js', 'sot-linha.js', 'sot-contadores.js', 'sot-ficha.js', 'sot-moldes.js', 'sot-kanban.js', 'sot-base.js', 'sot-regioes.js', 'sot-frases.js', 'sot-imob.js', 'sot-preop.js', 'sot-corpo3d.js', 'sot-trava.js', 'sot-mecanismo.js', 'sot-enf.js', 'sot-mat.js', 'sync.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
-var RESTO = ['hub/3d/three-r128.min.js', 'hub/3d/three-r160.module.min.js', 'hub/atendimento.html', 'hub/kanban.html', 'hub/anamnese.html', 'hub/avaliacao.html', 'hub/condutas.html', 'hub/condutas-guia.html', 'hub/desccir.html', 'hub/evoamb.html', 'hub/exame.html', 'hub/exames.html', 'hub/mapa.html', 'hub/ambint.html', 'hub/novopac.html', 'hub/posop.html', 'hub/retornos.html', 'hub/cid10.txt', 'hub/ocr/sot-ocr.js', 'hub/sot-tema.css', 'hub/relatorio.html', 'hub/atualizador.html',   // v64: relatório (870 KB) também vai em segundo plano — abre sem internet desde a 1ª vez
+var ESSENCIAL = ['./', 'index.html', 'evo.html', 'GUIA.html', 'sot-campos.js', 'sot-pessoa.js', 'sot-datas.js', 'sot-med.js', 'sot-exames.js', 'sot-escala.js', 'sot-linha.js', 'sot-contadores.js', 'sot-ficha.js', 'sot-moldes.js', 'sot-kanban.js', 'sot-base.js', 'sot-regioes.js', 'sot-frases.js', 'sot-imob.js', 'sot-preop.js', 'sot-corpo3d.js', 'sot-trava.js', 'sot-mecanismo.js', 'sot-icones.js', 'sot-barra.js', 'sot-enf.js', 'sot-mat.js', 'sync.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+var TRES = ['hub/3d/three-r128.min.js', 'hub/3d/three-r160.module.min.js'];
+var RESTO = ['hub/atendimento.html', 'hub/kanban.html', 'hub/anamnese.html', 'hub/avaliacao.html', 'hub/condutas.html', 'hub/condutas-guia.html', 'hub/desccir.html', 'hub/evoamb.html', 'hub/exame.html', 'hub/exames.html', 'hub/mapa.html', 'hub/ambint.html', 'hub/novopac.html', 'hub/posop.html', 'hub/retornos.html', 'hub/cid10.txt', 'hub/ocr/sot-ocr.js', 'hub/sot-tema.css', 'hub/relatorio.html', 'hub/atualizador.html',   // v64: relatório (870 KB) também vai em segundo plano — abre sem internet desde a 1ª vez
 
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'];
 var modoLento = 0;
@@ -19,17 +21,18 @@ function guardarTodos(nome, lista) {
 self.addEventListener('install', function (e) { e.waitUntil(guardarTodos(V, ESSENCIAL).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (k) {
-    return Promise.all(k.filter(function (x) { return x !== V && x !== C_OCR && x !== C_FONTES; }).map(function (x) { return caches.delete(x); }));
+    return Promise.all(k.filter(function (x) { return x !== V && x !== C_OCR && x !== C_FONTES && x !== C_3D; }).map(function (x) { return caches.delete(x); }));
   }).then(function () { return self.clients.claim(); }));
 });
 // a página pede o resto (programas do OrthoHub) depois de abrir, para não atrasar a troca de versão
 var FONTES = ['400', '500', '600', '700'].map(function (w) { return 'hub/fonts/plex-sans-' + w + '.woff2'; }).concat(['400', '500', '600', '700'].map(function (w) { return 'hub/fonts/plex-cond-' + w + '.woff2'; }), ['400', '500', '600'].map(function (w) { return 'hub/fonts/plex-mono-' + w + '.woff2'; }));
 self.addEventListener('message', function (e) {
-  if (e.data && e.data.t === 'resto') e.waitUntil(guardarTodos(V, RESTO).then(function () { return guardarTodos(C_FONTES, FONTES); }));
+  if (e.data && e.data.t === 'resto') e.waitUntil(guardarTodos(V, RESTO).then(function () { return guardarTodos(C_FONTES, FONTES); }).then(function () { return guardarTodos(C_3D, TRES); }));
   if (e.data && e.data.t === 'versao' && e.ports && e.ports[0]) e.ports[0].postMessage(V);
 });
 
 function ehLeitor(u) { return u.origin === location.origin && /\/hub\/ocr\//.test(u.pathname) && !/sot-ocr\.js$/.test(u.pathname); }
+function eh3d(u) { return u.origin === location.origin && /\/hub\/3d\//.test(u.pathname); }
 function ehFonte(u) { return u.origin === location.origin && /\/hub\/fonts\//.test(u.pathname); }
 
 // guardado primeiro; se não tiver, busca e guarda (arquivos que não mudam)
@@ -70,6 +73,7 @@ function redePrimeiro(e, u) {
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
+  if (eh3d(u)) { e.respondWith(guardadoPrimeiro(C_3D, e.request, false).catch(function () { return Response.error(); })); return; }
   if (ehFonte(u)) { e.respondWith(guardadoPrimeiro(C_FONTES, e.request, false).catch(function () { return Response.error(); })); return; }
   if (/googleapis\.com|accounts\.google\.com|gstatic\.com/.test(u.host)) return;   // Google (Drive, Agenda, login): sempre rede
   if (ehLeitor(u)) { e.respondWith(guardadoPrimeiro(C_OCR, e.request, false)); return; }

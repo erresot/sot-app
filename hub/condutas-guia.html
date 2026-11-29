@@ -117,7 +117,7 @@ TC EXTERNA DE OMBRO DIREITO 20/11/2026 LAUDO: …   (marque "Exame externo")</pr
 <ul>
 <li>Toque em <span class="k">+ Redução de luxação</span>, <span class="k">+ Sutura de FCC</span> etc. Só os escolhidos abrem; o × tira.</li>
 <li>Campos obrigatórios têm um ponto laranja e ficam amarelos enquanto vazios. Números têm a unidade ao lado (mL, kg, horas) e abrem o teclado numérico.</li>
-<li><b>Luxação</b>: a articulação vem do achado marcado; sem achado correspondente fica em branco. Para luxações fora da lista (acromioclavicular, esternoclavicular…), use "OUTRA (ESCREVER)". Dedos já vêm com bloqueio digital.</li>
+<li><b>Luxação</b>: a articulação vem do achado marcado; sem achado correspondente fica em branco. A lista tem também talocrural, subtalar, Lisfranc, metatarsofalangeana, esternoclavicular, pronação dolorosa, radioulnar distal e carpometacarpal (a acromioclavicular não: não se reduz no PS). Fora da lista: "OUTRA (ESCREVER)". Manobra pode ser "não descrever". Sem sucesso: "REALIZADA TENTATIVA DE REDUÇÃO… SEM SUCESSO" e a conduta "REDUÇÃO DE LUXAÇÃO … EM CENTRO CIRÚRGICO NA URGÊNCIA". Dedos já vêm com bloqueio digital.</li>
 <li><b>Redução de fratura</b>: bloqueio de hematoma só vem pronto em punho/antebraço. O controle pós-redução sai "AGUARDA" quando a conduta intermediária aguarda o RX pós-redução.</li>
 <li><b>Neurovascular pré/pós</b>: obrigatório em redução e tração; opcional (fácil de preencher, não cobra) em imobilização e ajuste de gesso.</li>
 <li><b>Amputação / regularização de coto</b>: VAT e antibioticoterapia já entram marcados no começo da conduta (no completo, na parte inicial).</li>
@@ -209,4 +209,36 @@ ASS DR AMILTON</pre>
 <li>Opções do texto abaixo do prontuário: hífen nos itens e separadores "---".</li>
 <li>Funciona no claro e no escuro, no celular e no computador.</li>
 </ul></section>
+<section id="exemplos"><h2>14. Exemplos gerados agora</h2>
+<p>Estes textos <b>não são copiados à mão</b>: o Guia abre as Condutas escondidas, toca em cada modelo e mostra o que sai hoje. Se uma regra mudar, o exemplo muda junto.</p>
+<div id="exStatus" class="hint">Gerando os exemplos…</div>
+<div id="exLista"></div>
+<iframe id="exQuadro" src="condutas.html" title="Condutas (escondidas, para gerar os exemplos)" style="position:absolute;width:420px;height:900px;left:-9999px;top:0;border:0" aria-hidden="true" tabindex="-1"></iframe>
+<script>
+/* v94 (29/11): exemplos gerados pelo próprio programa das Condutas (antes: texto fixo, que ficava desatualizado) */
+(function(){
+  var q=document.getElementById('exQuadro'),lista=document.getElementById('exLista'),st=document.getElementById('exStatus');
+  function esc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  q.addEventListener('load',function(){
+    var w=q.contentWindow,d=q.contentDocument;
+    setTimeout(function(){
+      try{
+        var guard=null;try{guard=localStorage.getItem('cd_plantao');}catch(e){}   // o assistente do plantão salvo não muda
+        var bts=[].slice.call(d.querySelectorAll('[data-preset]')).filter(function(b){return b.dataset.preset!=='limpar';}),n=0;
+        bts.forEach(function(b){
+          var lim=d.querySelector('[data-preset="limpar"]'); if(lim)lim.click();
+          b.click();
+          var t=(d.getElementById('saida')||{}).textContent||'';
+          if(!t.trim())return; n++;
+          var h=document.createElement('div');h.innerHTML='<h3>'+esc(b.textContent.trim())+'</h3><pre>'+esc(t.trim())+'</pre>';lista.appendChild(h);
+        });
+        var lim=d.querySelector('[data-preset="limpar"]'); if(lim)lim.click();
+        try{if(guard==null)localStorage.removeItem('cd_plantao');else localStorage.setItem('cd_plantao',guard);}catch(e){}
+        st.textContent=n+' exemplos, gerados agora pelas Condutas (sem paciente; o assistente fica em branco).';
+      }catch(e){st.textContent='Não consegui gerar os exemplos aqui ('+(e&&e.message||e)+'). Abra as Condutas e toque nos modelos.';}
+    },1500);
+  });
+})();
+</script>
+</section>
 </main></body></html>

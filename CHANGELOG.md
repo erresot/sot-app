@@ -1,6 +1,24 @@
 # CHANGELOG — SOT APP
 
-## v93 (em preparo, não publicada) — Sobras de código da auditoria (28/11)
+## v94 (publicada 29/11) — Última sobra: imobilização do molde (29/11)
+- O molde do retorno reconhece a imobilização da ficha do PS pelo motor `sot-imob.js` (`achar`, `tipo`), não mais por uma lista própria. As que já eram reconhecidas saem iguais. Passam a ser reconhecidas as que as Condutas escrevem e antes passavam batido: luva gessada, gesso com inclusão do polegar (spica), tala em goteira ulnar, tala metálica, tala intrinsic plus, esparadrapagem, enfaixamento compressivo, colar Philadelphia, coletes. Luva gessada conta como gesso ("cuidado adequado com o gesso", "gesso íntegro", mobilidade dos dedos).
+- `t_unif92` +1; `t_cond82`/`t_cond83` carregam o motor de imobilização junto da ficha.
+- **Edema em cruzes (29/11)**: `EDEMA +/4 … ++++/4` no banco de frases do Evoluir (o antigo "edema leve/moderado/importante" continua reconhecido para trocar pelas cruzes, mas não é mais oferecido), no Montar evolução de enfermaria e no molde do retorno (`EDEMA +/4`, antes `EDEMA LEVE`). Teste `t_edema94` (4).
+- **Exame do PS no padrão do Evoluir (opção B, aprovada 29/11)** — só as partes que o Evoluir troca no dia seguinte:
+  - edema localizado com cruzes (botões +/4 … ++++/4): `Edema ++/4: …` (também no osso marcado com edema);
+  - ferida operatória: `ferida operatória limpa e seca` / `com secreção serosa | sero-hemática | sanguinolenta | purulenta` (sai "sem saída de secreção ativa ou à expressão" e o "ativa/à expressão");
+  - pontos: `pontos íntegros sem deiscências` · `deiscência parcial de pontos` · `pontos retirados` (grampos: "grampos íntegros…");
+  - curativo: `curativo com sujidade serosa` (antes "curativo com exsudato");
+  - perfusão: `TEC < 3 segundos.` (antes "TEC < 3 s.").
+  Palpação, testes, mobilidade, força, reflexos e ferimentos não mudaram. Textos fixos (`esperado_atend_textos.json`) regravados: a única diferença foi o TEC. Teste novo `t_exame94` (6, inclui o Evoluir reconhecendo o texto do PS).
+- **Anamnese só PS / interconsulta (29/11)**: saiu o botão "Evolução enfermaria"; a evolução de enfermaria fica só no Evoluir (Montar evolução). Quem tinha a Anamnese aberta no modo enfermaria volta para o PS. O texto da evolução de enfermaria é o mesmo motor (`sot-enf.js`) e foi conferido letra por letra (`t_enf89`, agora pelo motor).
+- **Guia das Condutas com exemplos gerados (29/11)**: seção "Exemplos gerados agora" — o Guia abre as Condutas escondidas, toca em cada um dos 12 modelos e mostra o texto que sai hoje (não desatualiza). Não mexe no assistente salvo no aparelho. Corrigida a frase antiga da luxação (acromioclavicular "fora da lista"). Teste novo `t_guia94` (5).
+- **Ícones no lugar dos emojis (29/11)**: motor `sot-icones.js` troca os emojis coloridos (📅 🏥 📎 📄 🚩 📷 🧪 📋 🔪 🛏 …, 47 tipos) por ícones de traço na tela — app, Evoluir e todos os programas. Não mexe no texto copiado, em campos de digitação, listas de opção nem títulos. ✓ e ⚠ ficam. Teste `t_icones94` (7).
+- **Padrão comum das telas (29/11)**: barra de baixo "Ver texto · Copiar" igual (`sot-barra.js`) no Exame, Descrição cirúrgica, Pós-op, Retornos, Avaliações e Relatório (usa o botão de copiar de cada um; dentro do Atendimento não aparece); Anamnese: "Copiar texto" → "Copiar"; botões de ação com 44 px e cantos de 12 px em todos os programas.
+- **Limpeza**: o modo enfermaria que ficou sem uso na Anamnese saiu (telas, estado, avisos, texto); a Anamnese continua usando só a concordância do `sot-enf.js`.
+- **Otimização**: o three.js do boneco 3D ganhou cache próprio no aparelho (como as letras e o leitor de fotos): não baixa de novo a cada versão (1,3 MB a menos por atualização).
+
+## v93 (publicada 28/11) — Sobras de código da auditoria (28/11)
 Nenhum texto do prontuário mudou.
 - **Boneco 3D sem internet**: o three.js passa a ficar dentro do app (`hub/3d/`): Anamnese e Condutas (mesma versão de antes, r128) e Pós-op (r160). Antes vinham de cdnjs/jsdelivr na primeira vez.
 - **Assistentes no Pós-op**: quem opera qual região e o antibiótico de costume de cada um saíram do posop.html para o motor da escala (`SOTESCALA.POSOP`). Mudou um assistente: só a escala. Sem a escala, o Pós-op continua abrindo e avisa.
