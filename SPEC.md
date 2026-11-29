@@ -190,7 +190,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 - **Drive (pasta `config.js → PASTA`):** subpastas `pacientes/` (um JSON por paciente), `fotos/`, `folhas/`, `backups/`; arquivos `mapa-AAAA-MM-DD.json`, `amb-<prontuário>.json`, `internograma-hist.json`, `folha-<id>.json`. Cada arquivo é achado pelo nome; o mais novo vale.
 - **Rede:** cada pedido tem tempo-limite (30 s; envio 120 s) e nova tentativa em erro temporário; envios em paralelo e em fila.
 - **Segurança:** senha só como hash; programas do hub só abrem depois da senha; nenhum dado de paciente no código.
-- **Fontes:** IBM Plex (local, `hub/fonts/`). Ícones: SVG próprios (`ico()`).
+- **Fontes:** IBM Plex (local, `hub/fonts/`). Ícones: família própria do SOT no motor `sot-icones.js` (traço 1,75 + um detalhe na cor de destaque, que segue claro/escuro); `ico()` do app usa o motor.
 - **Cores (paleta A):** marinho #13365C (cabeçalho), azul #1F6FCE (ações), ciano #2CB5DC, fundo #EDF1F6; Evolução em ciano; verde = visitado/normal, laranja/vermelho = alerta. No app: bloco "PALETA A" no fim do `css/app.css`; no OrthoHub: fim do `hub/sot-tema.css` (troca a cor de destaque de todos os programas).
 
 ### 7.1 Código-fonte, geração e testes
@@ -240,7 +240,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `sot-preop.js` | **Motor** · checklists do pré-op (AMB e visita) e cirurgia de grande porte — v92 |
 | `sot-corpo3d.js` | **Motor** · cena e toque do corpo 3D (Anamnese, Condutas e Pós-op) — v92 |
 | `sot-trava.js` | Trava de senha dos programas (1º script do head) — v92 |
-| `sot-icones.js` | **Motor** · emojis coloridos → ícones de traço na tela (app e programas) — v94 |
+| `sot-icones.js` | **Motor** · família única de ícones do SOT; emojis coloridos → ícones na tela (app e programas); detalhe na cor do tema — v94/v95 |
 | `sot-barra.js` | Barra de baixo padrão "Ver texto · Copiar" (`<html data-barra-copiar>`) — v94 |
 | `sot-mecanismo.js` | **Motor** · mecanismo do trauma (lista da Anamnese + reconhecimento no texto) — v93 |
 | `hub/3d/` | three.js guardado no app (r128: Anamnese e Condutas; r160: Pós-op) — v93 |

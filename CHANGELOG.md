@@ -1,5 +1,12 @@
 # CHANGELOG — SOT APP
 
+## v95 (publicada 29/11) — Família própria de ícones (29/11)
+- Todos os ícones passam a ser a **família desenhada para o SOT** (aprovada 29/11): traço 1,75, pontas arredondadas e **um detalhe na cor de destaque** (classes `a`/`af`). Um conjunto só, no motor `sot-icones.js` (58 ícones, com os de ortopedia: osso, gesso, fixador, raio-x, bisturi, muleta, joelho, coluna, curativo, prótese…).
+- `ico()` do app (`09-topo.js`) usa o motor; a lista própria `ICONES` saiu (nomes antigos `pend`, `evo`, `enf`, `reler` continuam valendo).
+- **Modo noturno:** o detalhe segue o tema (azul #1f6fce no claro, #5aa2ff no escuro); dentro de botão azul / aba ativa vira a cor do texto; no cabeçalho azul, azul-claro.
+- Títulos das Condutas (Região, Solicitações, Visto, Realizado, Coluna, Discussão) e do Exame (Material externo) ganham ícone de ortopedia. Texto gerado não muda.
+- Teste novo `t_icones95` (6). Suíte completa 89/89.
+
 ## v94 (publicada 29/11) — Última sobra: imobilização do molde (29/11)
 - O molde do retorno reconhece a imobilização da ficha do PS pelo motor `sot-imob.js` (`achar`, `tipo`), não mais por uma lista própria. As que já eram reconhecidas saem iguais. Passam a ser reconhecidas as que as Condutas escrevem e antes passavam batido: luva gessada, gesso com inclusão do polegar (spica), tala em goteira ulnar, tala metálica, tala intrinsic plus, esparadrapagem, enfaixamento compressivo, colar Philadelphia, coletes. Luva gessada conta como gesso ("cuidado adequado com o gesso", "gesso íntegro", mobilidade dos dedos).
 - `t_unif92` +1; `t_cond82`/`t_cond83` carregam o motor de imobilização junto da ficha.
