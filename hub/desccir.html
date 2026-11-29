@@ -1,4 +1,4 @@
-<!doctype html><html><head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('../index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
+<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -711,9 +711,9 @@ const BLANK=new Set(["class","med","dedo","qual","niveis","zona","nivel"]);
 const SKEY="orthohub_descricao_v3";
 let S=null,manual=false;
 const $=i=>document.getElementById(i);
-const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const esc=SOTBASE.esc;   // v92: motor base
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
-const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const norm=SOTBASE.low;
 const isBlank=v=>v===undefined||v===null||String(v).trim()===""||(Array.isArray(v)&&!v.length);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const ALL=[];Object.entries(DB).forEach(([sg,l])=>l.forEach(p=>ALL.push({...p,seg:sg})));

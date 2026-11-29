@@ -76,3 +76,13 @@ html:root:not([data-theme="dark"]){--accent:#1f6fce;--accent-soft:#e6effb;--acce
 @media (prefers-color-scheme:dark){html:root:not([data-theme="light"]):not(.sot-inverte){--accent:#5aa2ff;--accent-soft:#16294a;--accent-ink:#07142a;--acc:#5aa2ff;--acc2:#16294a;--ac:#5aa2ff;--ac2:#16294a}}
 html:root[data-theme="dark"]{--accent:#5aa2ff;--accent-soft:#16294a;--accent-ink:#07142a;--accent-dim:#16294a;--accent-light:#16294a;
   --acc:#5aa2ff;--acc2:#16294a;--ac:#5aa2ff;--ac2:#16294a;--acento:#5aa2ff;--acento-claro:#16294a}
+
+/* ===== v92 · PALETA B — fundo, cartão, texto, linhas e cinza do APP (enfermaria) em todos os programas (padrão decidido 28/11) =====
+   Cada programa tem os seus nomes (--bg/--fundo, --surface/--card, --ink/--text/--tinta, --muted/--mut, --line/--border/--linha);
+   aqui todos recebem as cores do app (css/app.css, Paleta A). Programas que imprimem folha (Mapa cirúrgico: nomes próprios; Relatório: html.sot-folha) ficam com as cores deles. */
+html:root:not([data-theme="dark"]):not(.sot-folha){--bg:#edf1f6;--surface:#fff;--card:#fff;--surface-2:#f5f7fb;--surface2:#f5f7fb;--bg2:#f5f7fb;
+  --ink:#12304f;--text:#12304f;--muted:#56677d;--mut:#56677d;--line:#d7dfea;--border:#d7dfea}
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]):not(.sot-inverte):not(.sot-folha){--bg:#0b1422;--surface:#142136;--card:#142136;--surface-2:#0f1a2b;--surface2:#0f1a2b;--bg2:#0f1a2b;
+  --ink:#e2e9f3;--text:#e2e9f3;--muted:#93a3b8;--mut:#93a3b8;--line:#25354f;--border:#25354f}}
+html:root[data-theme="dark"]:not(.sot-folha){--bg:#0b1422;--surface:#142136;--card:#142136;--surface-2:#0f1a2b;--surface2:#0f1a2b;--bg2:#0f1a2b;
+  --ink:#e2e9f3;--text:#e2e9f3;--muted:#93a3b8;--mut:#93a3b8;--line:#25354f;--border:#25354f}

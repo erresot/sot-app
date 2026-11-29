@@ -17,10 +17,8 @@
     return (L || []).filter(function (x) { return x && x.id && (x.apagado ? t - (x.em || 0) < (DIAS + 15) * MS : t - (x.criado || x.em || 0) < DIAS * MS); });
   }
   // junta duas listas pelo id: vale a mudança mais nova (apagar é uma mudança)
-  function juntar(a, b) {
-    var M = {};
-    [].concat(a || [], b || []).forEach(function (x) { if (!x || !x.id) return; var y = M[x.id]; if (!y || (x.em || 0) > (y.em || 0)) M[x.id] = x; });
-    return limpar(Object.keys(M).map(function (k) { return M[k]; })).sort(function (x, y) { return (y.criado || 0) - (x.criado || 0); });
+  function juntar(a, b) {   // v92: a junção é do motor base (a mesma do mini-kanban)
+    return limpar((G.SOTBASE || require('./sot-base.js')).juntarPorId(a, b)).sort(function (x, y) { return (y.criado || 0) - (x.criado || 0); });
   }
   function listar() { return limpar(ler()).filter(function (x) { return !x.apagado; }); }
   function salvar(m) {

@@ -654,7 +654,7 @@ html.escuro{--presc:#c7a2ff;--presc2:#2a2142}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v90</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v92</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -680,6 +680,27 @@ html.escuro{--presc:#c7a2ff;--presc2:#2a2142}
 <input type="file" id="file" accept="application/pdf" hidden>
 
 <script src="sync.js"></script>
+<script>/* SOT — BASE: funções pequenas usadas por todos os programas, num lugar só (v92).
+   Antes: "tirar acento" escrito em ~30 lugares e a proteção de HTML em 16 (duas cópias não protegiam as aspas).
+   SOTBASE.semAcento(s) · SOTBASE.A(s) (sem acento, MAIÚSCULAS) · SOTBASE.low(s) (sem acento, minúsculas) · SOTBASE.esc(s) (HTML).
+   Datas ficam no sot-datas.js (SOTDATA). Carregar ANTES dos outros motores. */
+(function (G) {
+'use strict';
+function semAcento(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function A(s) { return semAcento(s).toUpperCase(); }
+function low(s) { return semAcento(s).toLowerCase(); }
+var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ESC[c]; }); }
+// junta duas listas pelo id: vale a mudança mais nova (campo em; apagar é uma mudança). Usado por moldes e mini-kanban.
+function juntarPorId(a, b) {
+  var M = {};
+  [].concat(a || [], b || []).forEach(function (x) { if (!x || !x.id) return; var y = M[x.id]; if (!y || (x.em || 0) > (y.em || 0)) M[x.id] = x; });
+  return Object.keys(M).map(function (k) { return M[k]; });
+}
+G.SOTBASE = { semAcento: semAcento, A: A, low: low, esc: esc, juntarPorId: juntarPorId };
+if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTBASE;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>/* SOT — CONTADORES PELA DATA (v66). Um motor só para "N PO", "POI", "N d" (fratura, queda, déficit…), usado em:
    (1) conferência do internograma (o número escrito à mão bate com a data?),
    (2) mapa cirúrgico / linha de dados (texto já sai com o número do DIA DA CIRURGIA),
@@ -881,7 +902,6 @@ G.SOTCONT = { contarIG: contarIG, atualizarTexto: atualizarTexto, atualizarLinha
 var COL_EDGES = [39, 142, 221, 356, 516, 669, 802];
 // cabeçalho "(23/11/2026 - 19 Hc / 4 Ic / 1 Hm / 3 Altas)" — a parte das altas às vezes não vem escrita
 var RE_CAB = /\(?(\d{1,2}\/\d{1,2}\/\d{2,4})\s*-\s*(\d+)\s*hc\s*\/\s*(\d+)\s*ic\s*\/\s*(\d+)\s*hm(?:\s*\/\s*(\d+)\s*altas?)?/i;
-function cabDe(m) { return { hc: +m[2], ic: +m[3], hm: +m[4], alta: m[5] != null ? +m[5] : null }; }
 // v73: cabeçalho pelo motor (tolerante a "1711/2026", "20hc", "Alta"…); referência = hoje
 function lerCab(t) { var ch = SOTCONT.cabecalho(t, typeof hojeDate === 'function' ? hojeDate() : new Date()); return ch && { data: ch.data, cab: { hc: ch.hc, ic: ch.ic, hm: ch.hm, alta: ch.alta }, avisos: ch.avisos, txt: ch.txt }; }
 // v72: rótulo da data de internação mora no motor (sot-contadores.js), carregado antes deste arquivo
@@ -1291,7 +1311,7 @@ function verificar(p, hj, refDoc) {   // v73: refDoc = data do internograma lido
    Uso: SOTCAMPOS.ap(texto) → {cmb, muc, alergia}   (strings; '' quando não achou) */
 (function (G) {
   'use strict';
-  var A = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); };
+  var A = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
   // rótulos (sobre o texto sem acento, em maiúsculas)
   var ROT = [
     ['cmbx', /^(?:CMB|COMORBIDADES?|COMORB\.?|HPP|DOENCAS? (?:PREVIAS|DE BASE))\b/],
@@ -1378,7 +1398,8 @@ function verificar(p, hj, refDoc) {   // v73: refDoc = data do internograma lido
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof self !== 'undefined' ? self : this);
 </script>
-<script>/* SOT — DATAS: leitura e formatação de data num lugar só (dd/mm[/aa[aa]] ⇄ aaaa-mm-dd). */
+<script>/* SOT — DATAS: leitura e formatação de data num lugar só (dd/mm[/aa[aa]] ⇄ aaaa-mm-dd).
+   v92: + p2, hojeBR, brDe(Date) e isoDe(Date) — antes cada programa tinha a sua cópia. */
 (function (G) {
 'use strict';
 function p2(n) { return ('0' + n).slice(-2); }
@@ -1389,11 +1410,15 @@ function isoDeBR(s, ref) {
   var y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : String(ref || hojeISO()).slice(0, 4);
   return y + '-' + p2(m[2]) + '-' + p2(m[1]);
 }
+function isoDe(d) { d = d || new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }   // Date → aaaa-mm-dd (dia local)
+function brDe(d) { d = d || new Date(); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); }   // Date → dd/mm/aaaa
+function hojeBR() { return brDe(new Date()); }
 function br(iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
 function brCurto(iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1]; }
 function addDia(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
 function diasEntre(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); }
-G.SOTDATA = { hojeISO: hojeISO, isoDeBR: isoDeBR, br: br, brCurto: brCurto, addDia: addDia, diasEntre: diasEntre };
+G.SOTDATA = { p2: p2, hojeISO: hojeISO, hojeBR: hojeBR, isoDe: isoDe, brDe: brDe, isoDeBR: isoDeBR, br: br, brCurto: brCurto, addDia: addDia, diasEntre: diasEntre };
+if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTDATA;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* SOT — MEDICAMENTOS: UMA lista para o app todo (AMB Internação/checklist, avaliação pré-op, mapa, Novo Paciente, Anamnese).
@@ -1402,7 +1427,7 @@ G.SOTDATA = { hojeISO: hojeISO, isoDeBR: isoDeBR, br: br, brCurto: brCurto, addD
    dias = suspender N dias antes da cirurgia (o Condutas calcula a data; sem dias → a data fica para o médico). */
 (function (G) {
 'use strict';
-var A = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); };
+var A = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
 var R = [
   { k: 'varfarina', nome: 'Varfarina', re: /VARFARINA|MAREVAN|COUMADIN|WARFARIN/, dias: 5, anticoag: 1, mapa: 1, orient: 'suspender ~5 dias antes e conferir INR no pré-op (ponte com heparina se alto risco trombótico).' },
   { k: 'doac', nome: 'DOAC (rivaroxabana/apixabana/edoxabana)', re: /RIVAROXABAN|XARELTO|APIXABAN|ELIQUIS|EDOXABAN|LIXIANA/, anticoag: 1, mapa: 1, orient: 'suspender 48–72 h antes conforme função renal e risco de sangramento.' },
@@ -1438,8 +1463,27 @@ function alertaMapa(txt) { var s = String(txt || ''), u = A(s), r = R.filter(fun
 // v87: cardiopatia (CMB/MUC) e ECG pré-operatório — regra do serviço: ECG para todo paciente que vai operar com > 45 anos OU condição cardíaca
 var CARD = /CARDIOPAT|\bICC\b|INSUFICIENCIA CARD|\bFA\b|FIBRILA|ARRITM|MARCAPASSO|\bIAM\b|INFARTO|STENT|REVASCULAR|VALVULOPAT|CORONARI|\bDAC\b|ANGINA|\bCRM\b|PONTE DE SAFENA/;
 function cardiaco(txt) { return CARD.test(A(txt)); }
-function ecg(idade, txt) { return (parseInt(idade, 10) || 0) > 45 || cardiaco(txt); }
-G.SOTMED = { regras: R, achar: achar, anticoag: anticoag, alertaMapa: alertaMapa, A: A, cardiaco: cardiaco, ecg: ecg };
+var IDADE_ECG = 45;   // v92: a idade fica só aqui
+function maior45(idade) { return (parseInt(idade, 10) || 0) > IDADE_ECG; }
+function ecg(idade, txt) { return maior45(idade) || cardiaco(txt); }
+G.SOTMED = { regras: R, achar: achar, anticoag: anticoag, alertaMapa: alertaMapa, A: A, cardiaco: cardiaco, ecg: ecg, maior45: maior45, IDADE_ECG: IDADE_ECG };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* SOT — PRÉ-OPERATÓRIO (v92): checklists e regras do pré-op num lugar só.
+   Antes: o checklist do AMB Internação e o da visita (Internados) eram listas separadas, cada uma com o seu texto do ECG;
+   a "cirurgia de grande porte" (UTI/RCH) ficava só no AMB. A regra do ECG (> 45 anos ou cardiopatia) é do sot-med.js.
+   SOTPREOP.AMB (checklist do AMB Internação) · SOTPREOP.VISITA (checklist da visita) · SOTPREOP.GRANDE (regex de grande porte) */
+(function (G) {
+'use strict';
+var ECG = 'ECG (todo paciente cirúrgico > 45 anos ou com condição cardíaca)';
+var AMB=[['pele','Pele no sítio cirúrgico íntegra, sem LPP/feridas/infecção ativa'],['gripe','Sem febre, sintomas gripais ou infecção em curso (urinária, dentária…)'],['jejum','Jejum e data/hora de internação orientados (e entendidos)'],['meds','Medicações a suspender/manter orientadas (ver acima)'],
+  ['adornos','Sem piercings, unhas/cabelos/cílios postiços (ou orientado a retirar)'],['acomp','Acompanhante garantido (idoso, menor ou dependente)'],['preops','Pré-ops dentro da validade e sem alteração que impeça a cirurgia'],['apa','APA feita / liberado (ou agendada antes da data)'],
+  ['ecg',ECG],['cardio','Avaliação cardiológica quando indicada (idade, cardiopatia, porte)'],['rch','Reserva de sangue (RCH) e UTI conforme porte'],['aviso','Aviso CC / material / OPME conferidos'],['imagem','Exames de imagem disponíveis (RX, TC, RM na pasta ou no sistema)'],['lado','Lado e procedimento conferidos com o paciente']];
+var VISITA=[['jejum','Jejum prescrito (checado)'],['hep','Heparina / anticoagulante suspenso (checado)'],['hb','Hb > 10 / reserva de sangue'],
+  ['ecg','ECG (> 45 anos ou condição cardíaca)'],['aval','Avaliações pré-operatórias (anestésica / cardiológica)'],['lado','Lado marcado / termo de consentimento']];
+var GRANDE=/(ARTROPL|\bPT[JQOC]\b|\bAT[JQOC]\b|ENDOPR|HEMIARTR|REVIS[AÃ]O DE (ARTROPL|PR[OÓ]TESE|ATQ|ATJ|PTJ|PTQ)|ESPA[CÇ]ADOR|TUMOR|RESSEC[CÇ][AÃ]O (ONCOL|TUMORAL|DE (SARCOMA|TUMOR))|SARCOMA|PELVE|PELVIC|ACET[AÁ]BUL|F[EÊ]MUR|COLO FEMORAL|TROCANT|\bDHS\b|\bPFN\b|\bTFN\b|HASTE (INTRAMEDULAR )?DE F[EÊ]MUR|ARTRODESE (DE )?(COLUNA|LOMBAR|CERVICAL|TORAC|VERTEBRAL)|ESCOLIOSE|DESCOMPRESS[AÃ]O (LOMBAR|CERVICAL|MEDULAR)|\bTLIF\b|\bPLIF\b|\bALIF\b|AMPUTA[CÇ][AÃ]O (DE |TRANS)?(COXA|PERNA|TRANSFEMORAL|TRANSTIBIAL)|DESARTICULA|OSTEOMIELITE|DESBRIDAMENTO EXTENSO|RETALHO|TRANSFER[EÊ]NCIA (LIVRE|MICROCIR)|OSTEOTOMIA (PELVICA|PERIACETABULAR|DE (QUADRIL|FEMUR))|POLITRAUMA)/;
+G.SOTPREOP = { AMB: AMB, VISITA: VISITA, GRANDE: GRANDE, ECG: ECG };
+if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTPREOP;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* SOT — MOLDES DO EVOLUIDOR (v86): um motor só para guardar, listar, apagar e juntar os moldes.
@@ -1461,10 +1505,8 @@ G.SOTMED = { regras: R, achar: achar, anticoag: anticoag, alertaMapa: alertaMapa
     return (L || []).filter(function (x) { return x && x.id && (x.apagado ? t - (x.em || 0) < (DIAS + 15) * MS : t - (x.criado || x.em || 0) < DIAS * MS); });
   }
   // junta duas listas pelo id: vale a mudança mais nova (apagar é uma mudança)
-  function juntar(a, b) {
-    var M = {};
-    [].concat(a || [], b || []).forEach(function (x) { if (!x || !x.id) return; var y = M[x.id]; if (!y || (x.em || 0) > (y.em || 0)) M[x.id] = x; });
-    return limpar(Object.keys(M).map(function (k) { return M[k]; })).sort(function (x, y) { return (y.criado || 0) - (x.criado || 0); });
+  function juntar(a, b) {   // v92: a junção é do motor base (a mesma do mini-kanban)
+    return limpar((G.SOTBASE || require('./sot-base.js')).juntarPorId(a, b)).sort(function (x, y) { return (y.criado || 0) - (x.criado || 0); });
   }
   function listar() { return limpar(ler()).filter(function (x) { return !x.apagado; }); }
   function salvar(m) {
@@ -1545,10 +1587,8 @@ G.SOTMED = { regras: R, achar: achar, anticoag: anticoag, alertaMapa: alertaMapa
       return true;
     });
   }
-  function juntar(a, b) {
-    var M = {};
-    [].concat(a || [], b || []).forEach(function (x) { if (!x || !x.id) return; var y = M[x.id]; if (!y || (x.em || 0) > (y.em || 0)) M[x.id] = x; });
-    return limpar(Object.keys(M).map(function (k) { return M[k]; }));
+  function juntar(a, b) {   // v92: a junção é do motor base (a mesma dos moldes)
+    return limpar((G.SOTBASE || require('./sot-base.js')).juntarPorId(a, b));
   }
   function abertos(L) { return limpar(L || ler()).filter(function (x) { return !x.apagado && !x.fora; }); }
   function historico(L) { return limpar(L || ler()).filter(function (x) { return !x.apagado && x.fora; }); }
@@ -2226,7 +2266,7 @@ const ALIAS = [
 const MAPA_AB = { HB: 'Hb', HT: 'Ht', LEUCO: 'Leuco', PLAQ: 'Plaq', TP: 'TP', INR: 'INR', TTPA: 'TTPA', FIBRI: 'Fib', CR: 'Cr', UR: 'Ur', NA: 'Na', K: 'K', GLIC: 'Glic' };
 const MAPA_ORDEM = ['HB', 'HT', 'LEUCO', 'PLAQ', 'TP', 'INR', 'TTPA', 'FIBRI', 'CR', 'UR', 'NA', 'K', 'GLIC'];
 const NOME_EXTRA = { HBA1C: 'HbA1c', ALB: 'Alb', BHCG: 'β-hCG', 'AC LAT': 'Ac Lat', FIBRI: 'Fib', CAT: 'Cat', LDH: 'LDH' };
-const SEMACENTO = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+const SEMACENTO = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
 function abDe(nome) {
   const u = SEMACENTO(nome).replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   for (const [ab, re] of ALIAS) if (re.test(u)) return ab;
@@ -2367,12 +2407,12 @@ if (typeof module !== 'undefined') module.exports = G.SOTEXAMES;
 'use strict';
 var pad = n => String(n).padStart(2, '0');
 var cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-var deacc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+var deacc = (G.SOTBASE || require('./sot-base.js')).semAcento;   // v92: motor base
 var todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 var br = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return d + '/' + m + '/' + y; };
 var toD = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
 var diff = (a, b) => Math.round((toD(b) - toD(a)) / 864e5);
-var norm0 = s => String(s || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+var norm0 = (G.SOTBASE || require('./sot-base.js')).A;
 var temDadosMapa = x => !!(x && (x.dx || x.cmb || x.muc || x.alergia || x.mec || x.cirPrev || (x.labs && Object.keys(x.labs).some(k => x.labs[k]))));
 const KEEP=new Set('RCH UTI CC AO OTA TC RM RX OK ATB EV VO HAS DM DM2 DPOC IRA ITU TCE MSD MSE MID MIE MMII MMSS CME GMR LPP PCR CCIH AVC IAM FA ICC DRC HIV DLP SUS TQT IOT VM DVA PTQ ATQ ATJ PTJ LCA LCP SOR APA TEP TVP RAFI DHS DCS PFN TFN HIM PS SNC ECG ECO CROSS UBS UPA SAMU P+E AINE QDE QDD PDE PDD TCG RNM APA ADM FO BEG REG MEG'.split(' '));
 const ACC={femur:'fêmur',anatomopatologico:'anatomopatológico',anatomopatologica:'anatomopatológica',umero:'úmero',radio:'rádio',tibia:'tíbia',fibula:'fíbula',clavicula:'clavícula',acetabulo:'acetábulo',calcaneo:'calcâneo',maleolo:'maléolo',olecrano:'olécrano',escapula:'escápula',osteossintese:'osteossíntese',osteosintese:'osteossíntese',propria:'própria',pre:'pré',ate:'até',transtrocanterica:'transtrocantérica',subtrocanterica:'subtrocantérica',diafise:'diáfise',diafisaria:'diafisária',metafise:'metáfise',toracica:'torácica',luxacao:'luxação',internacao:'internação',orientacoes:'orientações',cirurgico:'cirúrgico',cirurgica:'cirúrgica',avaliacao:'avaliação',anestesica:'anestésica',nao:'não',hipertensao:'hipertensão',atraumatica:'atraumática',atraumatico:'atraumático',automobilistico:'automobilístico',agressao:'agressão',pelvico:'pélvico',iliaco:'ilíaco',pubis:'púbis',plato:'platô',pilao:'pilão',cabeca:'cabeça',fisioterapia:'fisioterapia',reducao:'redução',infeccao:'infecção',revisao:'revisão',descompressao:'descompressão',tracao:'tração',profilatica:'profilática',heparina:'heparina',sitio:'sítio',biopsia:'biópsia',vertebra:'vértebra',patelar:'patelar',umeral:'umeral',transfusao:'transfusão',ortopedica:'ortopédica',diagnostico:'diagnóstico',cronica:'crônica',necrose:'necrose',fisaria:'fisária',ulcera:'úlcera',ombro:'ombro',mao:'mão',pe:'pé',tendao:'tendão',lesao:'lesão',solicitacao:'solicitação',equipe:'equipe',medico:'médico',clinica:'clínica',sindrome:'síndrome'};
@@ -2480,7 +2520,7 @@ G.SOTLINHA = { build, HEAD, PEND, blank, estado, fixAcc, fmtCase, titleTok, KEEP
      curto têm de estar no outro (mínimo 2 nomes de cada lado). */
 (function (G) {
   'use strict';
-  var A = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); };
+  var A = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
   var PART = /^(DE|DA|DO|DOS|DAS|E|DI|DU|DEL|VAN|VON|JR|JUNIOR|FILHO|NETO|SOBRINHO)$/;
   function tokens(nome) {
     return A(nome).replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 2 && !PART.test(w); });
@@ -2907,7 +2947,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '90';
+var VERSAO = '92';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -2998,7 +3038,7 @@ setInterval(conferirVirada, 60000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) conferirVirada(); });
 window.addEventListener('focus', conferirVirada);
 S.evo = S.evo || {}; S.conf = S.conf || {};
-function hojeISO() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function hojeISO() { return SOTDATA.hojeISO(); }   // v92: motor de datas
 function hojeDate() { return isoDate(S.hoje); }
 function isoDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
 function isoAdd(s, n) { var d = isoDate(s); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -3039,7 +3079,7 @@ function save() {
   saveLocal(); if (window.SYNC) SYNC.agendar();
 }
 function $(s, el) { return (el || document).querySelector(s); }
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function esc(s) { return SOTBASE.esc(s); }   // v92: motor base
 function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(function () { e.classList.remove('on'); }, 2200); }
 
 // ===================== evoluções por paciente =====================
@@ -3089,7 +3129,7 @@ var LPP_LOCAL = ['Região sacral', 'Região glútea D', 'Região glútea E', 'Re
 var LPP_EST = ['1', '2', '3', '4', 'Tissular profunda', 'Não classificável'];
 var LPP_ASP = ['Hiperemia', 'Flictena', 'Esfacelo', 'Necrose', 'Granulação', 'Secreção', 'Odor'];
 function U(s) { return String(s).toUpperCase(); }
-function semAc(s) { return String(s || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function semAc(s) { return SOTBASE.A(s); }   // v92: motor base
 // graus de ontem (lidos da evolução salva) para mostrar ao lado do menu neurológico
 function grausOntem(id) {
   var b = evoBase(id) || evoHoje(id); if (!b) return {};
@@ -3298,7 +3338,7 @@ function bannerContagem() {   // v73: a faixa mostra a CONFERÊNCIA DO INTERNOGR
 }
 /* ---------- busca + modo de exibição (normal / compacto), um para cada aba ---------- */
 var BUSCA = '';
-function normBusca(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); }
+function normBusca(s) { return SOTBASE.low(s).replace(/\s+/g, ' '); }   // v92: motor base
 function compacto(tab) { return ((S.dens || {})[tab || S.tab]) === 'c'; }
 function ferramentas(tab, ph) {
   var c = compacto(tab);
@@ -3869,7 +3909,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 /* ===== v15: solicitar avaliação (anestésica / cardiológica) + checklist pré-operatório ===== */
 // v75: + siglas e terminações do serviço (ATQ/ATJ/ATO, PTQ/PTJ, PPQ, RMS, manipulação, biópsia, -ECTOMIA, -PLASTIA, -OTOMIA, LCA…)
 var RE_CX = /\bAT[QJO]\b|\bPT[QJ]\b|\bPPQ\b|\bRMS\b|MANIPULA|BI[OÓ]PSIA|ECTOMIA|PLASTIA|\w+OTOMIA|CURETAG|FIXADOR|\bHASTE\b|RECONSTRU|\bREPARO\b|\bLCA\b|CIRURG|OSTEOSS|ARTROPLAST|ARTRODES|DESCOMPRESS|FIXA[CÇ]|\bRAFI\b|AMPUTA|DESBRID|LIMPEZA|REDU[CÇ][AÃ]O|ARTROSCOP|TENORRAF|ENXERT|\bCX\b|\bCC\b|PROCEDIMENTO|TRATAMENTO CIR|RETIRADA DE|FASCIOTOM|OSTEOTOM|PROTESE|PRÓTESE/i;
-function norm0(s) { return String(s || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function norm0(s) { return SOTBASE.A(s); }   // v92: motor base
 function proximaCx(p) {
   var hoje = new Date(S.hoje + 'T12:00:00'), best = null;
   (p.agenda || []).forEach(function (a) {
@@ -3931,12 +3971,13 @@ function blocoPreOp(p) {
     var forte = c && c.dias <= 1;
     h += '<div class="q" style="border-color:' + (forte ? 'var(--bad,#c0392b)' : 'var(--warn)') + '"><div class="lb">🔪 Vai operar — ' + quando + '</div>' + (c ? '<div class="hint">' + esc(c.txt) + '</div>' : '');
     var it = function (k, txt, extra) { return '<button class="op' + (po[k] ? ' on' : '') + '" data-preop="' + k + '" style="display:block;width:100%;text-align:left;margin:6px 0">' + (po[k] ? '✓ ' : '☐ ') + txt + (extra ? '<br><span class="hint" style="font-weight:600">' + extra + '</span>' : '') + '</button>'; };
-    h += it('jejum', 'Jejum prescrito (checado)');
-    h += it('hep', 'Heparina / anticoagulante suspenso (checado)', ac.length ? '⚠ Em uso: ' + esc(ac.join(', ')) + ' — conferir prazo de suspensão com a anestesia' : 'Nenhum anticoagulante encontrado no MUC/condutas — confirmar na prescrição');
-    h += it('hb', 'Hb > 10 / reserva de sangue', hb ? 'Último Hb: ' + esc(hb.txt) + (hb.v <= 10 ? ' ⚠ abaixo de 10' : '') : 'Sem Hb no internograma');
-    h += it('ecg', 'ECG (> 45 anos ou condição cardíaca)');
-    h += it('aval', 'Avaliações pré-operatórias (anestésica / cardiológica)');
-    h += it('lado', 'Lado marcado / termo de consentimento');
+    var TX = {}; SOTPREOP.VISITA.forEach(function (x) { TX[x[0]] = x[1]; });   // v92: textos do checklist no motor sot-preop.js
+    h += it('jejum', TX.jejum);
+    h += it('hep', TX.hep, ac.length ? '⚠ Em uso: ' + esc(ac.join(', ')) + ' — conferir prazo de suspensão com a anestesia' : 'Nenhum anticoagulante encontrado no MUC/condutas — confirmar na prescrição');
+    h += it('hb', TX.hb, hb ? 'Último Hb: ' + esc(hb.txt) + (hb.v <= 10 ? ' ⚠ abaixo de 10' : '') : 'Sem Hb no internograma');
+    h += it('ecg', TX.ecg);
+    h += it('aval', TX.aval);
+    h += it('lado', TX.lado);
     h += '</div>';
   }
   h += '<div class="row" style="margin:0 0 12px"><button class="btn sec sm" data-aval="' + esc(p.id) + '" style="width:100%">📝 Solicitar avaliação (anestésica / cardiológica)</button></div>';
@@ -4330,7 +4371,7 @@ function matchEvento0(ev) {
   // registro do evento (P: …, ou número solto de 5 a 8 dígitos): se o internado tem outro registro, não é a mesma pessoa
   var regEv = [ev.P].map(function (n) { return String(n || '').replace(/\D/g, ''); }).filter(function (n) { return n.length >= 4 && n.length <= 9; })
     .concat([ev.Pchute].concat(nums).map(function (n) { return String(n || '').replace(/\D/g, ''); }).filter(function (n) { return n.length >= 5 && n.length <= 8; }));
-  // pelo nome: regra única (pessoa.js). Só aceita "mesmo" (nome completo, 1º nome igual, idade e registro compatíveis)
+  // pelo nome: regra única (sot-pessoa.js). Só aceita "mesmo" (nome completo, 1º nome igual, idade e registro compatíveis)
   // ou "conflito" (nome e idade iguais, registro diferente — aceita e avisa). Mais de um candidato = não liga.
   var quem = { nome: fonteNome, regs: regEv, idade: ev.idade || '' }, cands = [];
   S.pacientes.forEach(function (x) {

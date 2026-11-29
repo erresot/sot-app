@@ -615,45 +615,30 @@ var SYNC = (function () {
     }).then(function () { return mudou; });
   }
   // v86: moldes do evoluidor (um arquivo moldes.json para a equipe; junta pelo id, vale a mudança mais nova)
-  function moldesArquivo() {
+  // v92: moldes e mini-kanban usam o MESMO caminho (antes eram duas cópias iguais): <nome>.json na pasta do app;
+  // baixa, junta com o do aparelho (juntar devolve {obj, mudou}) e regrava só se mudou
+  function listaArquivo(nome) {
     return raiz().then(function (pid) {
-      return req(API + '/files?q=' + q("name='moldes.json' and '" + pid + "' in parents and trashed=false") + '&fields=files(id,modifiedTime)').then(function (r) { return r.json(); }).then(function (j) { return { pai: pid, f: maisNovo(j) || (idsArq.moldes ? { id: idsArq.moldes } : null) }; });
+      return req(API + '/files?q=' + q("name='" + nome + ".json' and '" + pid + "' in parents and trashed=false") + '&fields=files(id,modifiedTime)').then(function (r) { return r.json(); }).then(function (j) { return { pai: pid, f: maisNovo(j) || (idsArq[nome] ? { id: idsArq[nome] } : null) }; });
     });
   }
-  function moldesTrocar(juntar) {   // baixa, junta com o do aparelho (juntar devolve {obj, mudou}) e regrava se mudou
+  function listaTrocar(nome, juntar) {
     var res = null;
-    return enfileirar('moldes', function () {
-      return moldesArquivo().then(function (o) {
+    return enfileirar(nome, function () {
+      return listaArquivo(nome).then(function (o) {
         return (o.f ? baixarJSON(o.f.id) : Promise.resolve(null)).then(function (rem) {
           var r = juntar(rem); res = r.obj;
           if (!r.mudou || (!o.f && !(r.obj && r.obj.length))) return;   // nada novo: não envia nada
           var b = new Blob([JSON.stringify(r.obj)], { type: 'application/json' });
-          if (o.f) { idsArq.moldes = o.f.id; return atualizarArquivo(o.f.id, b, 'application/json'); }
-          return criarArquivo('moldes.json', o.pai, b, 'application/json').then(function (x) { if (x && x.id) idsArq.moldes = x.id; });
+          if (o.f) { idsArq[nome] = o.f.id; return atualizarArquivo(o.f.id, b, 'application/json'); }
+          return criarArquivo(nome + '.json', o.pai, b, 'application/json').then(function (x) { if (x && x.id) idsArq[nome] = x.id; });
         });
       });
     }).then(function () { return res; });
   }
-  // v88: mini-kanban do PS (kanban.json na pasta do app; junta pelo id, vale a mudança mais nova) — mesmo caminho dos moldes
-  function kanbanArquivo() {
-    return raiz().then(function (pid) {
-      return req(API + '/files?q=' + q("name='kanban.json' and '" + pid + "' in parents and trashed=false") + '&fields=files(id,modifiedTime)').then(function (r) { return r.json(); }).then(function (j) { return { pai: pid, f: maisNovo(j) || (idsArq.kanban ? { id: idsArq.kanban } : null) }; });
-    });
-  }
-  function kanbanTrocar(juntar) {
-    var res = null;
-    return enfileirar('kanban', function () {
-      return kanbanArquivo().then(function (o) {
-        return (o.f ? baixarJSON(o.f.id) : Promise.resolve(null)).then(function (rem) {
-          var r = juntar(rem); res = r.obj;
-          if (!r.mudou || (!o.f && !(r.obj && r.obj.length))) return;
-          var b = new Blob([JSON.stringify(r.obj)], { type: 'application/json' });
-          if (o.f) { idsArq.kanban = o.f.id; return atualizarArquivo(o.f.id, b, 'application/json'); }
-          return criarArquivo('kanban.json', o.pai, b, 'application/json').then(function (x) { if (x && x.id) idsArq.kanban = x.id; });
-        });
-      });
-    }).then(function () { return res; });
-  }
+  function moldesTrocar(juntar) { return listaTrocar('moldes', juntar); }
+  // v88: mini-kanban do PS (kanban.json; junta pelo id, vale a mudança mais nova)
+  function kanbanTrocar(juntar) { return listaTrocar('kanban', juntar); }
   // mapa das caixinhas de cada folha de visita impressa (para ler a foto em qualquer aparelho)
   function folhaArquivo(id) {
     return sub('folhas').then(function (pid) {

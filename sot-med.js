@@ -4,7 +4,7 @@
    dias = suspender N dias antes da cirurgia (o Condutas calcula a data; sem dias → a data fica para o médico). */
 (function (G) {
 'use strict';
-var A = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); };
+var A = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
 var R = [
   { k: 'varfarina', nome: 'Varfarina', re: /VARFARINA|MAREVAN|COUMADIN|WARFARIN/, dias: 5, anticoag: 1, mapa: 1, orient: 'suspender ~5 dias antes e conferir INR no pré-op (ponte com heparina se alto risco trombótico).' },
   { k: 'doac', nome: 'DOAC (rivaroxabana/apixabana/edoxabana)', re: /RIVAROXABAN|XARELTO|APIXABAN|ELIQUIS|EDOXABAN|LIXIANA/, anticoag: 1, mapa: 1, orient: 'suspender 48–72 h antes conforme função renal e risco de sangramento.' },
@@ -40,6 +40,8 @@ function alertaMapa(txt) { var s = String(txt || ''), u = A(s), r = R.filter(fun
 // v87: cardiopatia (CMB/MUC) e ECG pré-operatório — regra do serviço: ECG para todo paciente que vai operar com > 45 anos OU condição cardíaca
 var CARD = /CARDIOPAT|\bICC\b|INSUFICIENCIA CARD|\bFA\b|FIBRILA|ARRITM|MARCAPASSO|\bIAM\b|INFARTO|STENT|REVASCULAR|VALVULOPAT|CORONARI|\bDAC\b|ANGINA|\bCRM\b|PONTE DE SAFENA/;
 function cardiaco(txt) { return CARD.test(A(txt)); }
-function ecg(idade, txt) { return (parseInt(idade, 10) || 0) > 45 || cardiaco(txt); }
-G.SOTMED = { regras: R, achar: achar, anticoag: anticoag, alertaMapa: alertaMapa, A: A, cardiaco: cardiaco, ecg: ecg };
+var IDADE_ECG = 45;   // v92: a idade fica só aqui
+function maior45(idade) { return (parseInt(idade, 10) || 0) > IDADE_ECG; }
+function ecg(idade, txt) { return maior45(idade) || cardiaco(txt); }
+G.SOTMED = { regras: R, achar: achar, anticoag: anticoag, alertaMapa: alertaMapa, A: A, cardiaco: cardiaco, ecg: ecg, maior45: maior45, IDADE_ECG: IDADE_ECG };
 })(typeof window !== 'undefined' ? window : globalThis);

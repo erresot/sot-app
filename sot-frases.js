@@ -1,0 +1,165 @@
+/* SOT — FRASES DO EXAME / EVOLUÇÃO (v92): o banco de frases que o Evoluir troca no dia a dia. Num lugar só.
+   Antes ficava dentro do evo.html; o Montar evolução de enfermaria, o material externo (sot-mat.js) e o molde do retorno
+   liam ou copiavam daqui. Cada grupo: [nome, [frases…], {opções}] — as opções (before/tail…) são as do Evoluir.
+   SOTFRASES.GRUPOS (a lista do Evoluir) · SOTFRASES.IMOB (imobilizações conhecidas) · SOTFRASES.grupo(nome) → frases. */
+(function (G) {
+'use strict';
+const BUILTIN = [
+  // estado geral / consciência
+  ["Acompanhante (masc.)", ["acompanhado","desacompanhado"]],
+  ["Acompanhante (fem.)", ["acompanhada","desacompanhada"]],
+  ["Estado geral", ["BEG","REG","MEG"]],
+  ["Estado geral (extenso)", ["bom estado geral","regular estado geral","mau estado geral"]],
+  ["Despertar (masc.)", ["acordado","sonolento","sedado"]],
+  ["Despertar (fem.)", ["acordada","sonolenta","sedada"]],
+  ["Consciência (masc.)", ["lúcido e orientado em tempo e espaço","lúcido e desorientado em tempo e espaço","desorientado em tempo e espaço","lúcido e orientado","lúcido e desorientado","confuso","agitado"]],
+  ["Consciência (fem.)", ["lúcida e orientada em tempo e espaço","lúcida e desorientada em tempo e espaço","desorientada em tempo e espaço","lúcida e orientada","lúcida e desorientada","confusa","agitada"]],
+  ["Delirium", ["sem sinais de delirium","com sinais de delirium","desorientado no período noturno","desorientada no período noturno","agitado no período noturno","agitada no período noturno"]],
+  ["Queixas", ["sem queixas agudas no momento","queixando-se de dor leve","queixando-se de dor moderada","queixando-se de dor intensa","queixando-se de náuseas","sem queixas"]],
+  ["Hemodinâmica", ["hemodinamicamente estável","hemodinamicamente estável sem drogas vasoativas","hemodinamicamente estável sem DVA","hemodinamicamente estável com DVA","hemodinamicamente instável","hemodinamicamente instável com DVA"],
+    {tail:"(?:\\s+(?:com|sem)\\s+(?:DVA|droga\\s+vasoativa|drogas\\s+vasoativas))?"}],
+  ["Via aérea / ventilação", ["em IOT+VM","em IOT+VM+sedação","em TQT+VM","em TQT em ar ambiente","em ventilação espontânea","extubado","extubada"]],
+  ["Respiratório", ["eupneico em ar ambiente","eupneica em ar ambiente","dispneico","dispneica","em cateter nasal de O2","em uso de O2 suplementar","em IOT","em IOT em ventilação mecânica"]],
+  ["Hidratação / coloração", ["corado e hidratado","corada e hidratada","hipocorado","hipocorada","desidratado","desidratada"]],
+  ["Febre", ["afebril","febril","nega febre","refere febre"]],
+  ["Dor", ["nega queixas álgicas","sem queixas álgicas","nega dor","refere dor leve","refere dor moderada","refere dor intensa"]],
+  ["Controle da dor", ["controlada com analgesia","parcialmente controlada com analgesia","refratária à analgesia"]],
+  ["Dieta", ["boa aceitação da dieta","aceitando bem a dieta","aceitação regular da dieta","aceitação parcial da dieta","baixa aceitação da dieta","recusando a dieta","em jejum","estar em jejum","dieta zero","dieta por sonda nasogástrica","dieta por sonda nasoenteral","dieta por SNG","dieta por SNE","dieta por gastrostomia","nutrição parenteral"],
+    {tail:"(?:\\s+(?:por\\s+)?(?:via\\s+oral|VO))?(?:\\s+prescrita)?"}],
+  ["Urina", ["urina clara","urina concentrada","urina turva","urina de aspecto turvo","piúria","hematúria"]],
+  ["Placa de hidrocoloide", ["com placa de hidrocoloide","em uso de placa de hidrocoloide","placa de hidrocoloide íntegra","placa de hidrocoloide descolada","sem placa de hidrocoloide"]],
+  ["Mudança de decúbito", ["mudança de decúbito de 2/2h","mantendo mudança de decúbito","sem mudança de decúbito"]],
+  ["Sono", ["noite tranquila","noite agitada","sono preservado","insônia"]],
+  ["Eliminações", ["eliminações presentes","eliminações ausentes","eliminações parcialmente presentes"]],
+  ["Diurese", ["diurese presente","diurese ausente","diurese espontânea","diurese reduzida","diurese por SVD","diurese presente em SVD","diurese reduzida em SVD","diurese em fralda","diurese presente em fralda"],
+    {tail:"(?:\\s+(?:em|por|via)\\s+(?:SVD|SVA|sonda\\s+vesical(?:\\s+de\\s+demora)?|fralda|coletor|dispositivo\\s+urin[áa]rio))?"}],
+  ["Evacuação", ["evacuações preservadas","evacuações presentes","evacuações ausentes","evacuação presente","evacuação ausente","hábito intestinal preservado"]],
+  ["Sonda vesical", ["em uso de sonda vesical de demora","sonda vesical de demora retirada","em uso de SVD","SVD mantida","SVD retirada","sem SVD"]],
+  ["Acesso venoso", ["acesso venoso periférico pérvio","acesso venoso periférico sem sinais flogísticos","acesso venoso periférico com sinais flogísticos","acesso venoso periférico retirado","AVP pérvio","AVP retirado"]],
+  ["Decúbito / posição", ["decúbito dorsal horizontal (DDH)","decúbito lateral direito (DLD)","decúbito lateral esquerdo (DLE)","decúbito dorsal horizontal","decúbito lateral direito","decúbito lateral esquerdo","decúbito elevado","sentado no leito","sentada no leito","sentado em poltrona","sentada em poltrona"]],
+  ["Decúbito (sigla)", ["DDH","DLD","DLE"]],
+  ["Mobilidade / chegada", ["deambulando","deambulando com auxílio","deambulando sem auxílio","deambulando com muletas","deambulando com andador","em cadeira de rodas","em maca","restrito ao leito","restrita ao leito"]],
+  ["Lesão por pressão", ["sem lesões por pressão","sem lesão por pressão","lesão por pressão em região sacral","lesão por pressão em calcâneo direito","lesão por pressão em calcâneo esquerdo","lesão por pressão em calcâneo","lesão por pressão em região trocantérica","lesão por pressão em região glútea","lesão por pressão em região occipital"]],
+
+  // exame geral curto
+  ["Aparelho respiratório", ["MV presente bilateralmente sem RA","MV presente bilateralmente com roncos","MV presente bilateralmente com crepitações","MV diminuído em bases"]],
+  ["Aparelho cardiovascular", ["BRNF 2T sem sopros","BRNF 2T","BRNF 2T com sopro","BRIF 2T"]],
+  ["Abdome", ["abdome flácido, indolor, RHA presentes","abdome flácido, indolor à palpação","abdome distendido","abdome doloroso à palpação"]],
+
+  // relato / ambulatório
+  ["Local da avaliação", ["avalio paciente em amb ortopedia gesso","avalio paciente em amb ortopedia pé e tornozelo","avalio paciente em amb ortopedia mão","avalio paciente em amb ortopedia ombro e cotovelo","avalio paciente em amb ortopedia quadril","avalio paciente em amb ortopedia joelho","avalio paciente em amb ortopedia coluna","avalio paciente em amb ortopedia pediátrica","avalio paciente em amb ortopedia tumor","avalio paciente em amb ortopedia trauma","avalio paciente em leito de UTI","avalio paciente em leito UTI","avalio paciente em sala vermelha","avalio paciente em sala amarela","avalio paciente em amb ortopedia curativo","avalio paciente em amb ortopedia","avalio paciente em ambulatório de ortopedia","avalio paciente em ambulatório","avalio paciente em leito de enfermaria","avalio paciente em pronto-socorro","avalio paciente em sala de gesso","avalio paciente em sala de curativo","avalio paciente em internação"]],
+  ["Secreção (relato)", ["nega saída de secreção","refere saída de secreção serosa","refere saída de secreção sero-hemática","refere saída de secreção purulenta"]],
+  ["Fisioterapia", ["em realização de fisioterapia conforme orientado","refere realização de fisioterapia conforme orientado","refere realização parcial de fisioterapia","nega realização de fisioterapia","ainda não iniciou fisioterapia","aguardando fila de fisioterapia"]],
+  // v86 (27/11): frases do retorno no ambulatório (molde do evoluidor)
+  ["Progresso com fisioterapia", ["refere progresso de amplitude de movimento com fisioterapia","refere pouco progresso de amplitude de movimento com fisioterapia","sem progresso de amplitude de movimento com fisioterapia"]],
+  ["Deambulação", ["deambulando sem auxílio","deambulando com auxílio","deambulando em uso de muletas","deambulando em uso de andador","em cadeira de rodas","em maca"]],
+  ["Resposta à analgesia", ["com melhora completa ao uso de analgesia","com melhora parcial ao uso de analgesia","sem melhora ao uso de analgesia"]],
+  ["Febre (relato)", ["nega febre","refere episódios de febre"]],
+  ["Ferida nas trocas (relato)", ["relata ferida operatória seca durante trocas de curativo","relata ferida operatória com saída de secreção serosa durante trocas de curativo","relata ferida operatória com saída de secreção sero-hemática durante trocas de curativo","relata ferida operatória com saída de secreção sanguinolenta durante trocas de curativo","relata ferida operatória com saída de secreção purulenta durante trocas de curativo","relata ferida operatória com hiperemia durante trocas de curativo","relata ferida operatória com deiscência durante trocas de curativo"]],
+  ["Ferida nas trocas (relato, sem cirurgia)", ["relata ferida seca durante trocas de curativo","relata pontos íntegros durante trocas de curativo","relata hiperemia ao redor dos pontos durante trocas de curativo","relata ferida com saída de secreção serosa durante trocas de curativo","relata ferida com saída de secreção sero-hemática durante trocas de curativo","relata ferida com saída de secreção sanguinolenta durante trocas de curativo","relata ferida com saída de secreção purulenta durante trocas de curativo","relata ferida com hiperemia durante trocas de curativo","relata ferida com deiscência durante trocas de curativo"]],
+  ["Cuidado com a imobilização (relato)", ["refere cuidado adequado com o gesso","refere cuidado inadequado com o gesso","refere cuidado adequado com a tala","refere cuidado inadequado com a tala","refere cuidado adequado com a imobilização","refere cuidado inadequado com a imobilização"]],
+  ["Carga (relato)", ["mantendo-se sem carga","mantendo-se com carga proprioceptiva","mantendo-se com carga parcial","mantendo-se com carga conforme dor","mantendo-se com carga em retropé","mantendo-se com carga total"]],
+  ["Comparecimento", ["comparece acompanhado de familiar","comparece acompanhada de familiar","comparece desacompanhado","comparece desacompanhada","comparece em cadeira de rodas","comparece em maca"]],
+  ["Uso de analgesia", ["em uso de analgesia conforme orientado","em uso de analgesia de horário","em uso de analgesia esporádica","sem necessidade de analgesia","sem uso de analgesia"]],
+  ["Padrão da dor", ["nega dor noturna","refere dor noturna","refere dor aos esforços","refere dor em repouso","refere dor à mobilização","refere dor em melhora progressiva","refere piora da dor"]],
+  ["Parestesia (relato)", ["nega parestesias","refere parestesias em extremidade","refere parestesias em melhora","refere parestesias em piora"]],
+  ["Edema (relato)", ["refere melhora do edema","nega edema em extremidade","refere edema em extremidade","refere edema ao final do dia"]],
+  ["Intercorrências com a imobilização", ["nega intercorrências com a imobilização","nega intercorrências com o gesso","refere gesso apertado","refere gesso frouxo","refere gesso molhado","refere gesso danificado","refere tala frouxa","refere tala danificada","refere prurido sob a imobilização","refere lesão de pele sob a imobilização"]],
+  ["Sinais de TVP (relato)", ["nega dor em panturrilha","refere dor em panturrilha","nega edema assimétrico em membros inferiores","refere edema assimétrico em membros inferiores"]],
+  ["Atividades", ["ainda afastado das atividades laborais","ainda afastada das atividades laborais","retornou às atividades laborais","retornou às atividades habituais","retornou às atividades esportivas","ainda sem retorno às atividades esportivas","realizando atividades de vida diária sem limitações","realizando atividades de vida diária com limitações"]],
+  ["Ganho com fisioterapia", ["refere ganho de força com fisioterapia","refere melhora funcional com fisioterapia","refere melhora da dor com fisioterapia","sem melhora funcional com fisioterapia"]],
+  ["Uso da órtese", ["em uso de órtese conforme orientado","em uso irregular da órtese","sem uso da órtese"]],
+  ["Marcha", ["marcha sem claudicação","marcha claudicante","marcha com auxílio de muletas","marcha com auxílio de andador","marcha antálgica"]],
+  ["Cicatriz", ["cicatriz de bom aspecto","cicatriz hipertrófica","cicatriz com aderência","cicatriz com hiperemia","cicatriz com deiscência"]],
+  ["Ao retirar a imobilização", ["ao retirar a imobilização, pele íntegra","ao retirar a imobilização, pele com escoriações","ao retirar a imobilização, pele com lesão por pressão","ao retirar o gesso, pele íntegra","ao retirar o gesso, pele com escoriações"]],
+  ["Força muscular", ["força grau V","força grau IV","força grau III","força grau II","força preservada","força reduzida"]],
+  ["Dor à palpação do foco", ["sem dor à palpação do foco de fratura","leve dor à palpação do foco de fratura","dor à palpação do foco de fratura"]],
+  ["Mobilidade dos dedos", ["mobilidade dos dedos preservada","mobilidade dos dedos reduzida","mobilidade dos dedos reduzida devido ao edema"]],
+  ["Carga", ["nega manter carga em membro","refere manter carga em membro","mantendo carga parcial em membro","mantendo carga total em membro"]],
+  ["Demais segmentos", ["nega queixas em demais segmentos","refere queixas em demais segmentos"]],
+  ["Orientações", ["seguindo orientações médicas","seguindo parcialmente orientações médicas","não seguindo orientações médicas"]],
+  ["Antibiótico", ["realizou antibioticoterapia conforme orientado","realizou antibioticoterapia conforme","em uso de antibioticoterapia conforme orientado","em uso de antibioticoterapia","antibioticoterapia finalizada","sem uso de antibioticoterapia"]],
+  ["Heparina", ["em uso de heparina","sem uso de heparina","heparina suspensa"]],
+  ["Enoxaparina", ["em uso de enoxaparina","sem uso de enoxaparina","enoxaparina suspensa"]],
+  ["Anticoagulação", ["em uso de anticoagulante conforme orientado","sem uso de anticoagulante","anticoagulante suspenso","em uso de terapia anticoagulante","sem uso de terapia anticoagulante","terapia anticoagulante suspensa"]],
+  ["Troca de curativo", ["realizando troca de curativo em UBS","realizando troca de curativo em domicílio","realizando troca de curativos diários","realizando troca de curativos diária","realizando troca de curativos em dias alternados","realizando troca de curativo","não realizando troca de curativo"]],
+  ["Cuidados com imobilização", ["realizando cuidados com a tala","realizando cuidados com o gesso","realizando cuidados com o fixador","não realizando cuidados com a tala","não realizando cuidados com o gesso","não realizando cuidados com o fixador"]],
+  ["Sedestação", ["sedestando conforme orientado","sedestando com auxílio","ainda não sedestando"]],
+  ["Movimentação em bloco", ["mantendo-se em movimentação em bloco conforme orientado","não mantendo movimentação em bloco"]],
+
+  // ferida / curativo
+  ["Ferida operatória", ["ferida operatória limpa e seca","ferida operatória com secreção serosa","ferida operatória com secreção sero-hemática","ferida operatória com secreção sanguinolenta","ferida operatória com secreção purulenta","ferida operatória com hiperemia","ferida operatória com deiscência"]],
+  ["FO (sigla)", ["FO limpa e seca","FO com secreção serosa","FO com secreção sero-hemática","FO com secreção sanguinolenta","FO com secreção purulenta","FO com hiperemia","FO com deiscência"]],
+  ["Bordas", ["bordas coaptadas","bordas com hiperemia","bordas com deiscência parcial"]],
+  ["Curativo", ["curativo oclusivo","curativo oclusivo limpo e seco","curativo oclusivo com sujidade serosa","curativo oclusivo com sujidade sero-hemática","curativo oclusivo com sujidade sanguinolenta","curativo limpo e seco","curativo com sujidade serosa","curativo com sujidade sanguinolenta","curativo saturado"]],
+  ["Curativo a vácuo", ["curativo a vácuo funcionante","curativo a vácuo não funcionante","curativo a vácuo com vazamento","terapia por pressão negativa funcionante","terapia por pressão negativa não funcionante"]],
+  ["Enxerto", ["enxerto viável","enxerto com boa integração","enxerto com perda parcial","enxerto com sofrimento"]],
+  ["Retalho", ["retalho viável","retalho com sofrimento","retalho com congestão venosa","retalho com sinais de isquemia"]],
+  ["Aspecto ao retirar curativo", ["ao retirar, bom estado","ao retirar, com hiperemia local","ao retirar, com edema local","ao retirar, com sujidade"]],
+  ["Pontos", ["pontos íntegros sem deiscências","pontos íntegros","deiscência parcial de pontos","pontos retirados"]],
+  ["Secreção", ["sem saída de secreção ativa ou passiva","com saída de secreção serosa","com saída de secreção sero-hemática","com saída de secreção sanguinolenta","com saída de secreção purulenta","com saída de secreção serosa à expressão"]],
+  ["Sinais flogísticos", ["sem sinais flogísticos","com sinais flogísticos","com hiperemia perincisional","com calor local"]],
+  ["Dor à palpação", ["leve dor à palpação","moderada dor à palpação","intensa dor à palpação","sem dor à palpação"]],
+  ["Dreno", ["dreno sem débito","dreno com débito seroso","dreno com débito sero-hemático","dreno com débito sanguinolento","dreno retirado"]],
+  ["Dreno de Portovac", ["dreno de Portovac sem débito","dreno de Portovac com débito seroso","dreno de Portovac com débito sero-hemático","dreno de Portovac com débito sanguinolento","dreno de Portovac retirado"]],
+
+  // membro
+  ["ADM e mobilidade", ["preservadas e indolor","preservadas","reduzidas devido à imobilização","reduzidas devido à dor","levemente reduzidas devido ao PO","moderadamente reduzidas devido ao PO","importantemente reduzidas devido ao PO","levemente reduzidas","moderadamente reduzidas","importantemente reduzidas"],
+    {before:"ADM\\s+E\\s+MOBI\\p{L}*\\s+", tail:"(?:\\s+devido\\s+[^,.;\\n]*)?"}],
+  ["ADM / mobilidade", ["levemente reduzidas","moderadamente reduzidas","importantemente reduzidas"]],
+  ["Edema", ["sem edema","edema leve","edema moderado","edema importante","edema em regressão","edema mantido","edema em piora"]],
+  ["Flictenas", ["sem flictenas","com flictenas","flictenas íntegras","flictenas rotas"]],
+  ["Equimose", ["sem equimose","equimose em resolução","equimose extensa"]],
+  ["Hematoma", ["sem hematoma","hematoma em resolução","hematoma tenso"]],
+  ["Compartimentos", ["compartimentos livres","compartimentos tensos","compartimentos com tensão aumentada"]],
+  ["Extensão passiva", ["sem dor à extensão passiva dos dedos","dor à extensão passiva dos dedos"]],
+  ["Perfusão", ["perfusão periférica preservada","perfusão periférica lentificada"]],
+  ["Pulsos", ["pulsos presentes e simétricos","pulsos palpáveis","pulsos diminuídos","pulsos ausentes"]],
+  ["Sensibilidade", ["sensibilidade preservada","sensibilidade alterada","hipoestesia"]],
+  ["Motricidade", ["motricidade preservada","motricidade alterada","déficit motor"]],
+  ["Neurovascular", ["sem déficits neurovasculares","sem déficit neurovascular","com déficit neurovascular"]],
+  ["Neurovascular (curto)", ["neurovascular preservado","neurovascular alterado"]],
+  ["TEC", ["TEC < 3 segundos","TEC > 3 segundos"]],
+  ["Panturrilhas", ["panturrilhas livres","panturrilhas empastadas"]],
+  ["Imobilização (estado)", ["tala gessada bem posicionada","tala íntegra","gesso íntegro","imobilização íntegra","imobilização frouxa","imobilização danificada"]],
+
+  // dispositivos
+  ["Posicionamento (masc.)", ["bem posicionado","posicionado corretamente","normoposicionado","normo posicionado","mal posicionado"]],
+  ["Posicionamento (fem.)", ["bem posicionada","posicionada corretamente","normoposicionada","normo posicionada","mal posicionada"]],
+  ["Posicionamento e fixação (plural)", ["normoposicionados e firmes","normoposicionados, fixos e firmes","normoposicionados e frouxos","mal posicionados e firmes","mal posicionados e frouxos"]],
+  ["Posicionamento e fixação (singular)", ["normoposicionado e firme","normoposicionado e frouxo","mal posicionado e firme","mal posicionado e frouxo"]],
+  ["Posicionamento (plural)", ["bem posicionados","posicionados corretamente","normoposicionados","normo posicionados","mal posicionados"]],
+  ["Conservação", ["bom estado de conservação","regular estado de conservação","mau estado de conservação","péssimo estado de conservação"]],
+  ["Fixação (plural)", ["fixos e firmes","fixos, firmes","frouxos","soltos","com mobilidade"]],
+  ["Fixação (singular)", ["fixo e firme","fixo, firme","frouxo","solto"]],
+  ["Secreção em pertuitos", ["sem saída de secreção ativa ou passiva em seus pertuitos","com saída de secreção serosa em seus pertuitos","com saída de secreção sero-hemática em seus pertuitos","com saída de secreção purulenta em seus pertuitos","com hiperemia em seus pertuitos"]],
+  ["Secreção em fios / pinos", ["sem saída de secreção em seus pontos","sem saída de secreção em seus orifícios","com saída de secreção serosa em seus pontos","com saída de secreção sero-hemática em seus pontos","com saída de secreção purulenta em seus pontos","com hiperemia em seus pontos","sem saída de secreção","com saída de secreção serosa","com saída de secreção purulenta"]],
+  ["Fixador externo", ["fixador externo estável","fixador externo instável","fixador externo com conexões firmes","fixador externo com conexões frouxas"]],
+  // v90: frases do material externo (motor sot-mat.js) — reconhece também "FIXADOR EXTERNO TRANSARTICULAR … ESTÁVEL, COM CONEXÕES FIRMES"
+  ["Fixador (estabilidade)", ["estável","instável"], {before:"(?:FIXADOR|ILIZAROV)[^.;\\n]*\\s"}],
+  ["Fixador (conexões)", ["com conexões firmes","com conexões frouxas"]],
+  ["Tração esquelética (fio)", ["fio firme","fio frouxo"]],
+  ["Tração cutânea (pele)", ["sem lesões de pele","com lesões de pele"]],
+];
+for(const a of ["radial","ulnar","braquial","femoral","poplíteo","pedioso","tibial posterior"])
+  BUILTIN.push(["Pulso "+a, [`pulso ${a} palpável`,`pulso ${a} presente`,`pulso ${a} diminuído`,`pulso ${a} ausente`]]);
+for(const n of ["radial","mediano","ulnar","axilar","musculocutâneo","fibular","fibular comum","fibular profundo","fibular superficial","tibial","sural","safeno"])
+  BUILTIN.push(["Nervo "+n, [`sensibilidade preservada em território do nervo ${n}`,`hipoestesia em território do nervo ${n}`,`parestesia em território do nervo ${n}`,`anestesia em território do nervo ${n}`]]);
+
+const IMOB = [
+  "tala axilopalmar","tala AP","tala antebraquiopalmar","tala ABP","tala luva","tala luva com inclusão do polegar",
+  "tala em pinça de confeiteiro","pinça de confeiteiro","tala inguinomaleolar","tala IM","tala inguinopodálica",
+  "tala suropodálica","tala bota","tala metálica","tala digital","tala de Stack",
+  "gesso axilopalmar","gesso AP","gesso antebraquiopalmar","gesso ABP","gesso luva","gesso luva com inclusão do polegar",
+  "gesso suropodálico","bota gessada","gesso inguinopodálico","gesso inguinomaleolar","gesso pelvipodálico","gesso tipo Sarmiento",
+  "brace","brace de joelho","brace de Sarmiento","bota imobilizadora","robofoot","tipoia","tipoia americana","Velpeau","imobilizador de ombro",
+  "imobilizador em oito","imobilizador de joelho","brace articulado de joelho","órtese de punho",
+  "colar cervical","colar Philadelphia","colete Jewett","colete TLSO","colete de Putti","colete de Boston","halo-colete",
+  "tração cutânea","tração esquelética","fixador externo"
+];
+BUILTIN.push(["Imobilização em uso", [...IMOB.map(x=>"em uso de "+x),"em uso de brace em membro inferior direito","em uso de brace em membro inferior esquerdo","em uso de tala","em uso de gesso","em uso de imobilizador","sem uso de imobilização"]]);
+BUILTIN.push(["Tipo de imobilização", IMOB]);
+function grupo(nome) { for (var i = 0; i < BUILTIN.length; i++) if (BUILTIN[i][0] === nome) return BUILTIN[i][1]; return null; }
+G.SOTFRASES = { GRUPOS: BUILTIN, IMOB: IMOB, grupo: grupo };
+if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTFRASES;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -5,12 +5,12 @@
 'use strict';
 var pad = n => String(n).padStart(2, '0');
 var cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-var deacc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+var deacc = (G.SOTBASE || require('./sot-base.js')).semAcento;   // v92: motor base
 var todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 var br = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return d + '/' + m + '/' + y; };
 var toD = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
 var diff = (a, b) => Math.round((toD(b) - toD(a)) / 864e5);
-var norm0 = s => String(s || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+var norm0 = (G.SOTBASE || require('./sot-base.js')).A;
 var temDadosMapa = x => !!(x && (x.dx || x.cmb || x.muc || x.alergia || x.mec || x.cirPrev || (x.labs && Object.keys(x.labs).some(k => x.labs[k]))));
 const KEEP=new Set('RCH UTI CC AO OTA TC RM RX OK ATB EV VO HAS DM DM2 DPOC IRA ITU TCE MSD MSE MID MIE MMII MMSS CME GMR LPP PCR CCIH AVC IAM FA ICC DRC HIV DLP SUS TQT IOT VM DVA PTQ ATQ ATJ PTJ LCA LCP SOR APA TEP TVP RAFI DHS DCS PFN TFN HIM PS SNC ECG ECO CROSS UBS UPA SAMU P+E AINE QDE QDD PDE PDD TCG RNM APA ADM FO BEG REG MEG'.split(' '));
 const ACC={femur:'fêmur',anatomopatologico:'anatomopatológico',anatomopatologica:'anatomopatológica',umero:'úmero',radio:'rádio',tibia:'tíbia',fibula:'fíbula',clavicula:'clavícula',acetabulo:'acetábulo',calcaneo:'calcâneo',maleolo:'maléolo',olecrano:'olécrano',escapula:'escápula',osteossintese:'osteossíntese',osteosintese:'osteossíntese',propria:'própria',pre:'pré',ate:'até',transtrocanterica:'transtrocantérica',subtrocanterica:'subtrocantérica',diafise:'diáfise',diafisaria:'diafisária',metafise:'metáfise',toracica:'torácica',luxacao:'luxação',internacao:'internação',orientacoes:'orientações',cirurgico:'cirúrgico',cirurgica:'cirúrgica',avaliacao:'avaliação',anestesica:'anestésica',nao:'não',hipertensao:'hipertensão',atraumatica:'atraumática',atraumatico:'atraumático',automobilistico:'automobilístico',agressao:'agressão',pelvico:'pélvico',iliaco:'ilíaco',pubis:'púbis',plato:'platô',pilao:'pilão',cabeca:'cabeça',fisioterapia:'fisioterapia',reducao:'redução',infeccao:'infecção',revisao:'revisão',descompressao:'descompressão',tracao:'tração',profilatica:'profilática',heparina:'heparina',sitio:'sítio',biopsia:'biópsia',vertebra:'vértebra',patelar:'patelar',umeral:'umeral',transfusao:'transfusão',ortopedica:'ortopédica',diagnostico:'diagnóstico',cronica:'crônica',necrose:'necrose',fisaria:'fisária',ulcera:'úlcera',ombro:'ombro',mao:'mão',pe:'pé',tendao:'tendão',lesao:'lesão',solicitacao:'solicitação',equipe:'equipe',medico:'médico',clinica:'clínica',sindrome:'síndrome'};

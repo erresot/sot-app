@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script><script>window.__EMBED=true;window.__AMBMODO=/[?&]modo=amb\b/.test(location.search)</script><script src="campos.js"></script>
+<head><script src="sot-trava.js"></script><script src="sot-frases.js"></script><script src="sot-base.js"></script><script src="sot-datas.js"></script><script>window.__EMBED=true;window.__AMBMODO=/[?&]modo=amb\b/.test(location.search)</script><script src="sot-campos.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evolução Diária — Atualizador</title>
@@ -420,161 +420,8 @@ input.date.naohoje{background:#c92a2a!important;color:#fff!important;font-weight
 /* =====================================================================
    GLOSSÁRIO
    ===================================================================== */
-const BUILTIN = [
-  // estado geral / consciência
-  ["Acompanhante (masc.)", ["acompanhado","desacompanhado"]],
-  ["Acompanhante (fem.)", ["acompanhada","desacompanhada"]],
-  ["Estado geral", ["BEG","REG","MEG"]],
-  ["Estado geral (extenso)", ["bom estado geral","regular estado geral","mau estado geral"]],
-  ["Despertar (masc.)", ["acordado","sonolento","sedado"]],
-  ["Despertar (fem.)", ["acordada","sonolenta","sedada"]],
-  ["Consciência (masc.)", ["lúcido e orientado em tempo e espaço","lúcido e desorientado em tempo e espaço","desorientado em tempo e espaço","lúcido e orientado","lúcido e desorientado","confuso","agitado"]],
-  ["Consciência (fem.)", ["lúcida e orientada em tempo e espaço","lúcida e desorientada em tempo e espaço","desorientada em tempo e espaço","lúcida e orientada","lúcida e desorientada","confusa","agitada"]],
-  ["Delirium", ["sem sinais de delirium","com sinais de delirium","desorientado no período noturno","desorientada no período noturno","agitado no período noturno","agitada no período noturno"]],
-  ["Queixas", ["sem queixas agudas no momento","queixando-se de dor leve","queixando-se de dor moderada","queixando-se de dor intensa","queixando-se de náuseas","sem queixas"]],
-  ["Hemodinâmica", ["hemodinamicamente estável","hemodinamicamente estável sem drogas vasoativas","hemodinamicamente estável sem DVA","hemodinamicamente estável com DVA","hemodinamicamente instável","hemodinamicamente instável com DVA"],
-    {tail:"(?:\\s+(?:com|sem)\\s+(?:DVA|droga\\s+vasoativa|drogas\\s+vasoativas))?"}],
-  ["Via aérea / ventilação", ["em IOT+VM","em IOT+VM+sedação","em TQT+VM","em TQT em ar ambiente","em ventilação espontânea","extubado","extubada"]],
-  ["Respiratório", ["eupneico em ar ambiente","eupneica em ar ambiente","dispneico","dispneica","em cateter nasal de O2","em uso de O2 suplementar","em IOT","em IOT em ventilação mecânica"]],
-  ["Hidratação / coloração", ["corado e hidratado","corada e hidratada","hipocorado","hipocorada","desidratado","desidratada"]],
-  ["Febre", ["afebril","febril","nega febre","refere febre"]],
-  ["Dor", ["nega queixas álgicas","sem queixas álgicas","nega dor","refere dor leve","refere dor moderada","refere dor intensa"]],
-  ["Controle da dor", ["controlada com analgesia","parcialmente controlada com analgesia","refratária à analgesia"]],
-  ["Dieta", ["boa aceitação da dieta","aceitando bem a dieta","aceitação regular da dieta","aceitação parcial da dieta","baixa aceitação da dieta","recusando a dieta","em jejum","estar em jejum","dieta zero","dieta por sonda nasogástrica","dieta por sonda nasoenteral","dieta por SNG","dieta por SNE","dieta por gastrostomia","nutrição parenteral"],
-    {tail:"(?:\\s+(?:por\\s+)?(?:via\\s+oral|VO))?(?:\\s+prescrita)?"}],
-  ["Urina", ["urina clara","urina concentrada","urina turva","urina de aspecto turvo","piúria","hematúria"]],
-  ["Placa de hidrocoloide", ["com placa de hidrocoloide","em uso de placa de hidrocoloide","placa de hidrocoloide íntegra","placa de hidrocoloide descolada","sem placa de hidrocoloide"]],
-  ["Mudança de decúbito", ["mudança de decúbito de 2/2h","mantendo mudança de decúbito","sem mudança de decúbito"]],
-  ["Sono", ["noite tranquila","noite agitada","sono preservado","insônia"]],
-  ["Eliminações", ["eliminações presentes","eliminações ausentes","eliminações parcialmente presentes"]],
-  ["Diurese", ["diurese presente","diurese ausente","diurese espontânea","diurese reduzida","diurese por SVD","diurese presente em SVD","diurese reduzida em SVD","diurese em fralda","diurese presente em fralda"],
-    {tail:"(?:\\s+(?:em|por|via)\\s+(?:SVD|SVA|sonda\\s+vesical(?:\\s+de\\s+demora)?|fralda|coletor|dispositivo\\s+urin[áa]rio))?"}],
-  ["Evacuação", ["evacuações preservadas","evacuações presentes","evacuações ausentes","evacuação presente","evacuação ausente","hábito intestinal preservado"]],
-  ["Sonda vesical", ["em uso de sonda vesical de demora","sonda vesical de demora retirada","em uso de SVD","SVD mantida","SVD retirada","sem SVD"]],
-  ["Acesso venoso", ["acesso venoso periférico pérvio","acesso venoso periférico sem sinais flogísticos","acesso venoso periférico com sinais flogísticos","acesso venoso periférico retirado","AVP pérvio","AVP retirado"]],
-  ["Decúbito / posição", ["decúbito dorsal horizontal (DDH)","decúbito lateral direito (DLD)","decúbito lateral esquerdo (DLE)","decúbito dorsal horizontal","decúbito lateral direito","decúbito lateral esquerdo","decúbito elevado","sentado no leito","sentada no leito","sentado em poltrona","sentada em poltrona"]],
-  ["Decúbito (sigla)", ["DDH","DLD","DLE"]],
-  ["Mobilidade / chegada", ["deambulando","deambulando com auxílio","deambulando sem auxílio","deambulando com muletas","deambulando com andador","em cadeira de rodas","em maca","restrito ao leito","restrita ao leito"]],
-  ["Lesão por pressão", ["sem lesões por pressão","sem lesão por pressão","lesão por pressão em região sacral","lesão por pressão em calcâneo direito","lesão por pressão em calcâneo esquerdo","lesão por pressão em calcâneo","lesão por pressão em região trocantérica","lesão por pressão em região glútea","lesão por pressão em região occipital"]],
-
-  // exame geral curto
-  ["Aparelho respiratório", ["MV presente bilateralmente sem RA","MV presente bilateralmente com roncos","MV presente bilateralmente com crepitações","MV diminuído em bases"]],
-  ["Aparelho cardiovascular", ["BRNF 2T sem sopros","BRNF 2T","BRNF 2T com sopro","BRIF 2T"]],
-  ["Abdome", ["abdome flácido, indolor, RHA presentes","abdome flácido, indolor à palpação","abdome distendido","abdome doloroso à palpação"]],
-
-  // relato / ambulatório
-  ["Local da avaliação", ["avalio paciente em amb ortopedia gesso","avalio paciente em amb ortopedia pé e tornozelo","avalio paciente em amb ortopedia mão","avalio paciente em amb ortopedia ombro e cotovelo","avalio paciente em amb ortopedia quadril","avalio paciente em amb ortopedia joelho","avalio paciente em amb ortopedia coluna","avalio paciente em amb ortopedia pediátrica","avalio paciente em amb ortopedia tumor","avalio paciente em amb ortopedia trauma","avalio paciente em leito de UTI","avalio paciente em leito UTI","avalio paciente em sala vermelha","avalio paciente em sala amarela","avalio paciente em amb ortopedia curativo","avalio paciente em amb ortopedia","avalio paciente em ambulatório de ortopedia","avalio paciente em ambulatório","avalio paciente em leito de enfermaria","avalio paciente em pronto-socorro","avalio paciente em sala de gesso","avalio paciente em sala de curativo","avalio paciente em internação"]],
-  ["Secreção (relato)", ["nega saída de secreção","refere saída de secreção serosa","refere saída de secreção sero-hemática","refere saída de secreção purulenta"]],
-  ["Fisioterapia", ["em realização de fisioterapia conforme orientado","refere realização de fisioterapia conforme orientado","refere realização parcial de fisioterapia","nega realização de fisioterapia","ainda não iniciou fisioterapia","aguardando fila de fisioterapia"]],
-  // v86 (27/11): frases do retorno no ambulatório (molde do evoluidor)
-  ["Progresso com fisioterapia", ["refere progresso de amplitude de movimento com fisioterapia","refere pouco progresso de amplitude de movimento com fisioterapia","sem progresso de amplitude de movimento com fisioterapia"]],
-  ["Deambulação", ["deambulando sem auxílio","deambulando com auxílio","deambulando em uso de muletas","deambulando em uso de andador","em cadeira de rodas","em maca"]],
-  ["Resposta à analgesia", ["com melhora completa ao uso de analgesia","com melhora parcial ao uso de analgesia","sem melhora ao uso de analgesia"]],
-  ["Febre (relato)", ["nega febre","refere episódios de febre"]],
-  ["Ferida nas trocas (relato)", ["relata ferida operatória seca durante trocas de curativo","relata ferida operatória com saída de secreção serosa durante trocas de curativo","relata ferida operatória com saída de secreção sero-hemática durante trocas de curativo","relata ferida operatória com saída de secreção sanguinolenta durante trocas de curativo","relata ferida operatória com saída de secreção purulenta durante trocas de curativo","relata ferida operatória com hiperemia durante trocas de curativo","relata ferida operatória com deiscência durante trocas de curativo"]],
-  ["Ferida nas trocas (relato, sem cirurgia)", ["relata ferida seca durante trocas de curativo","relata pontos íntegros durante trocas de curativo","relata hiperemia ao redor dos pontos durante trocas de curativo","relata ferida com saída de secreção serosa durante trocas de curativo","relata ferida com saída de secreção sero-hemática durante trocas de curativo","relata ferida com saída de secreção sanguinolenta durante trocas de curativo","relata ferida com saída de secreção purulenta durante trocas de curativo","relata ferida com hiperemia durante trocas de curativo","relata ferida com deiscência durante trocas de curativo"]],
-  ["Cuidado com a imobilização (relato)", ["refere cuidado adequado com o gesso","refere cuidado inadequado com o gesso","refere cuidado adequado com a tala","refere cuidado inadequado com a tala","refere cuidado adequado com a imobilização","refere cuidado inadequado com a imobilização"]],
-  ["Carga (relato)", ["mantendo-se sem carga","mantendo-se com carga proprioceptiva","mantendo-se com carga parcial","mantendo-se com carga conforme dor","mantendo-se com carga em retropé","mantendo-se com carga total"]],
-  ["Comparecimento", ["comparece acompanhado de familiar","comparece acompanhada de familiar","comparece desacompanhado","comparece desacompanhada","comparece em cadeira de rodas","comparece em maca"]],
-  ["Uso de analgesia", ["em uso de analgesia conforme orientado","em uso de analgesia de horário","em uso de analgesia esporádica","sem necessidade de analgesia","sem uso de analgesia"]],
-  ["Padrão da dor", ["nega dor noturna","refere dor noturna","refere dor aos esforços","refere dor em repouso","refere dor à mobilização","refere dor em melhora progressiva","refere piora da dor"]],
-  ["Parestesia (relato)", ["nega parestesias","refere parestesias em extremidade","refere parestesias em melhora","refere parestesias em piora"]],
-  ["Edema (relato)", ["refere melhora do edema","nega edema em extremidade","refere edema em extremidade","refere edema ao final do dia"]],
-  ["Intercorrências com a imobilização", ["nega intercorrências com a imobilização","nega intercorrências com o gesso","refere gesso apertado","refere gesso frouxo","refere gesso molhado","refere gesso danificado","refere tala frouxa","refere tala danificada","refere prurido sob a imobilização","refere lesão de pele sob a imobilização"]],
-  ["Sinais de TVP (relato)", ["nega dor em panturrilha","refere dor em panturrilha","nega edema assimétrico em membros inferiores","refere edema assimétrico em membros inferiores"]],
-  ["Atividades", ["ainda afastado das atividades laborais","ainda afastada das atividades laborais","retornou às atividades laborais","retornou às atividades habituais","retornou às atividades esportivas","ainda sem retorno às atividades esportivas","realizando atividades de vida diária sem limitações","realizando atividades de vida diária com limitações"]],
-  ["Ganho com fisioterapia", ["refere ganho de força com fisioterapia","refere melhora funcional com fisioterapia","refere melhora da dor com fisioterapia","sem melhora funcional com fisioterapia"]],
-  ["Uso da órtese", ["em uso de órtese conforme orientado","em uso irregular da órtese","sem uso da órtese"]],
-  ["Marcha", ["marcha sem claudicação","marcha claudicante","marcha com auxílio de muletas","marcha com auxílio de andador","marcha antálgica"]],
-  ["Cicatriz", ["cicatriz de bom aspecto","cicatriz hipertrófica","cicatriz com aderência","cicatriz com hiperemia","cicatriz com deiscência"]],
-  ["Ao retirar a imobilização", ["ao retirar a imobilização, pele íntegra","ao retirar a imobilização, pele com escoriações","ao retirar a imobilização, pele com lesão por pressão","ao retirar o gesso, pele íntegra","ao retirar o gesso, pele com escoriações"]],
-  ["Força muscular", ["força grau V","força grau IV","força grau III","força grau II","força preservada","força reduzida"]],
-  ["Dor à palpação do foco", ["sem dor à palpação do foco de fratura","leve dor à palpação do foco de fratura","dor à palpação do foco de fratura"]],
-  ["Mobilidade dos dedos", ["mobilidade dos dedos preservada","mobilidade dos dedos reduzida","mobilidade dos dedos reduzida devido ao edema"]],
-  ["Carga", ["nega manter carga em membro","refere manter carga em membro","mantendo carga parcial em membro","mantendo carga total em membro"]],
-  ["Demais segmentos", ["nega queixas em demais segmentos","refere queixas em demais segmentos"]],
-  ["Orientações", ["seguindo orientações médicas","seguindo parcialmente orientações médicas","não seguindo orientações médicas"]],
-  ["Antibiótico", ["realizou antibioticoterapia conforme orientado","realizou antibioticoterapia conforme","em uso de antibioticoterapia conforme orientado","em uso de antibioticoterapia","antibioticoterapia finalizada","sem uso de antibioticoterapia"]],
-  ["Heparina", ["em uso de heparina","sem uso de heparina","heparina suspensa"]],
-  ["Enoxaparina", ["em uso de enoxaparina","sem uso de enoxaparina","enoxaparina suspensa"]],
-  ["Anticoagulação", ["em uso de anticoagulante conforme orientado","sem uso de anticoagulante","anticoagulante suspenso","em uso de terapia anticoagulante","sem uso de terapia anticoagulante","terapia anticoagulante suspensa"]],
-  ["Troca de curativo", ["realizando troca de curativo em UBS","realizando troca de curativo em domicílio","realizando troca de curativos diários","realizando troca de curativos diária","realizando troca de curativos em dias alternados","realizando troca de curativo","não realizando troca de curativo"]],
-  ["Cuidados com imobilização", ["realizando cuidados com a tala","realizando cuidados com o gesso","realizando cuidados com o fixador","não realizando cuidados com a tala","não realizando cuidados com o gesso","não realizando cuidados com o fixador"]],
-  ["Sedestação", ["sedestando conforme orientado","sedestando com auxílio","ainda não sedestando"]],
-  ["Movimentação em bloco", ["mantendo-se em movimentação em bloco conforme orientado","não mantendo movimentação em bloco"]],
-
-  // ferida / curativo
-  ["Ferida operatória", ["ferida operatória limpa e seca","ferida operatória com secreção serosa","ferida operatória com secreção sero-hemática","ferida operatória com secreção sanguinolenta","ferida operatória com secreção purulenta","ferida operatória com hiperemia","ferida operatória com deiscência"]],
-  ["FO (sigla)", ["FO limpa e seca","FO com secreção serosa","FO com secreção sero-hemática","FO com secreção sanguinolenta","FO com secreção purulenta","FO com hiperemia","FO com deiscência"]],
-  ["Bordas", ["bordas coaptadas","bordas com hiperemia","bordas com deiscência parcial"]],
-  ["Curativo", ["curativo oclusivo","curativo oclusivo limpo e seco","curativo oclusivo com sujidade serosa","curativo oclusivo com sujidade sero-hemática","curativo oclusivo com sujidade sanguinolenta","curativo limpo e seco","curativo com sujidade serosa","curativo com sujidade sanguinolenta","curativo saturado"]],
-  ["Curativo a vácuo", ["curativo a vácuo funcionante","curativo a vácuo não funcionante","curativo a vácuo com vazamento","terapia por pressão negativa funcionante","terapia por pressão negativa não funcionante"]],
-  ["Enxerto", ["enxerto viável","enxerto com boa integração","enxerto com perda parcial","enxerto com sofrimento"]],
-  ["Retalho", ["retalho viável","retalho com sofrimento","retalho com congestão venosa","retalho com sinais de isquemia"]],
-  ["Aspecto ao retirar curativo", ["ao retirar, bom estado","ao retirar, com hiperemia local","ao retirar, com edema local","ao retirar, com sujidade"]],
-  ["Pontos", ["pontos íntegros sem deiscências","pontos íntegros","deiscência parcial de pontos","pontos retirados"]],
-  ["Secreção", ["sem saída de secreção ativa ou passiva","com saída de secreção serosa","com saída de secreção sero-hemática","com saída de secreção sanguinolenta","com saída de secreção purulenta","com saída de secreção serosa à expressão"]],
-  ["Sinais flogísticos", ["sem sinais flogísticos","com sinais flogísticos","com hiperemia perincisional","com calor local"]],
-  ["Dor à palpação", ["leve dor à palpação","moderada dor à palpação","intensa dor à palpação","sem dor à palpação"]],
-  ["Dreno", ["dreno sem débito","dreno com débito seroso","dreno com débito sero-hemático","dreno com débito sanguinolento","dreno retirado"]],
-  ["Dreno de Portovac", ["dreno de Portovac sem débito","dreno de Portovac com débito seroso","dreno de Portovac com débito sero-hemático","dreno de Portovac com débito sanguinolento","dreno de Portovac retirado"]],
-
-  // membro
-  ["ADM e mobilidade", ["preservadas e indolor","preservadas","reduzidas devido à imobilização","reduzidas devido à dor","levemente reduzidas devido ao PO","moderadamente reduzidas devido ao PO","importantemente reduzidas devido ao PO","levemente reduzidas","moderadamente reduzidas","importantemente reduzidas"],
-    {before:"ADM\\s+E\\s+MOBI\\p{L}*\\s+", tail:"(?:\\s+devido\\s+[^,.;\\n]*)?"}],
-  ["ADM / mobilidade", ["levemente reduzidas","moderadamente reduzidas","importantemente reduzidas"]],
-  ["Edema", ["sem edema","edema leve","edema moderado","edema importante","edema em regressão","edema mantido","edema em piora"]],
-  ["Flictenas", ["sem flictenas","com flictenas","flictenas íntegras","flictenas rotas"]],
-  ["Equimose", ["sem equimose","equimose em resolução","equimose extensa"]],
-  ["Hematoma", ["sem hematoma","hematoma em resolução","hematoma tenso"]],
-  ["Compartimentos", ["compartimentos livres","compartimentos tensos","compartimentos com tensão aumentada"]],
-  ["Extensão passiva", ["sem dor à extensão passiva dos dedos","dor à extensão passiva dos dedos"]],
-  ["Perfusão", ["perfusão periférica preservada","perfusão periférica lentificada"]],
-  ["Pulsos", ["pulsos presentes e simétricos","pulsos palpáveis","pulsos diminuídos","pulsos ausentes"]],
-  ["Sensibilidade", ["sensibilidade preservada","sensibilidade alterada","hipoestesia"]],
-  ["Motricidade", ["motricidade preservada","motricidade alterada","déficit motor"]],
-  ["Neurovascular", ["sem déficits neurovasculares","sem déficit neurovascular","com déficit neurovascular"]],
-  ["Neurovascular (curto)", ["neurovascular preservado","neurovascular alterado"]],
-  ["TEC", ["TEC < 3 segundos","TEC > 3 segundos"]],
-  ["Panturrilhas", ["panturrilhas livres","panturrilhas empastadas"]],
-  ["Imobilização (estado)", ["tala gessada bem posicionada","tala íntegra","gesso íntegro","imobilização íntegra","imobilização frouxa","imobilização danificada"]],
-
-  // dispositivos
-  ["Posicionamento (masc.)", ["bem posicionado","posicionado corretamente","normoposicionado","normo posicionado","mal posicionado"]],
-  ["Posicionamento (fem.)", ["bem posicionada","posicionada corretamente","normoposicionada","normo posicionada","mal posicionada"]],
-  ["Posicionamento e fixação (plural)", ["normoposicionados e firmes","normoposicionados, fixos e firmes","normoposicionados e frouxos","mal posicionados e firmes","mal posicionados e frouxos"]],
-  ["Posicionamento e fixação (singular)", ["normoposicionado e firme","normoposicionado e frouxo","mal posicionado e firme","mal posicionado e frouxo"]],
-  ["Posicionamento (plural)", ["bem posicionados","posicionados corretamente","normoposicionados","normo posicionados","mal posicionados"]],
-  ["Conservação", ["bom estado de conservação","regular estado de conservação","mau estado de conservação","péssimo estado de conservação"]],
-  ["Fixação (plural)", ["fixos e firmes","fixos, firmes","frouxos","soltos","com mobilidade"]],
-  ["Fixação (singular)", ["fixo e firme","fixo, firme","frouxo","solto"]],
-  ["Secreção em pertuitos", ["sem saída de secreção ativa ou passiva em seus pertuitos","com saída de secreção serosa em seus pertuitos","com saída de secreção sero-hemática em seus pertuitos","com saída de secreção purulenta em seus pertuitos","com hiperemia em seus pertuitos"]],
-  ["Secreção em fios / pinos", ["sem saída de secreção em seus pontos","sem saída de secreção em seus orifícios","com saída de secreção serosa em seus pontos","com saída de secreção sero-hemática em seus pontos","com saída de secreção purulenta em seus pontos","com hiperemia em seus pontos","sem saída de secreção","com saída de secreção serosa","com saída de secreção purulenta"]],
-  ["Fixador externo", ["fixador externo estável","fixador externo instável","fixador externo com conexões firmes","fixador externo com conexões frouxas"]],
-  // v90: frases do material externo (motor sot-mat.js) — reconhece também "FIXADOR EXTERNO TRANSARTICULAR … ESTÁVEL, COM CONEXÕES FIRMES"
-  ["Fixador (estabilidade)", ["estável","instável"], {before:"(?:FIXADOR|ILIZAROV)[^.;\\n]*\\s"}],
-  ["Fixador (conexões)", ["com conexões firmes","com conexões frouxas"]],
-  ["Tração esquelética (fio)", ["fio firme","fio frouxo"]],
-  ["Tração cutânea (pele)", ["sem lesões de pele","com lesões de pele"]],
-];
-for(const a of ["radial","ulnar","braquial","femoral","poplíteo","pedioso","tibial posterior"])
-  BUILTIN.push(["Pulso "+a, [`pulso ${a} palpável`,`pulso ${a} presente`,`pulso ${a} diminuído`,`pulso ${a} ausente`]]);
-for(const n of ["radial","mediano","ulnar","axilar","musculocutâneo","fibular","fibular comum","fibular profundo","fibular superficial","tibial","sural","safeno"])
-  BUILTIN.push(["Nervo "+n, [`sensibilidade preservada em território do nervo ${n}`,`hipoestesia em território do nervo ${n}`,`parestesia em território do nervo ${n}`,`anestesia em território do nervo ${n}`]]);
-
-const IMOB = [
-  "tala axilopalmar","tala AP","tala antebraquiopalmar","tala ABP","tala luva","tala luva com inclusão do polegar",
-  "tala em pinça de confeiteiro","pinça de confeiteiro","tala inguinomaleolar","tala IM","tala inguinopodálica",
-  "tala suropodálica","tala bota","tala metálica","tala digital","tala de Stack",
-  "gesso axilopalmar","gesso AP","gesso antebraquiopalmar","gesso ABP","gesso luva","gesso luva com inclusão do polegar",
-  "gesso suropodálico","bota gessada","gesso inguinopodálico","gesso inguinomaleolar","gesso pelvipodálico","gesso tipo Sarmiento",
-  "brace","brace de joelho","brace de Sarmiento","bota imobilizadora","robofoot","tipoia","tipoia americana","Velpeau","imobilizador de ombro",
-  "imobilizador em oito","imobilizador de joelho","brace articulado de joelho","órtese de punho",
-  "colar cervical","colar Philadelphia","colete Jewett","colete TLSO","colete de Putti","colete de Boston","halo-colete",
-  "tração cutânea","tração esquelética","fixador externo"
-];
-BUILTIN.push(["Imobilização em uso", [...IMOB.map(x=>"em uso de "+x),"em uso de brace em membro inferior direito","em uso de brace em membro inferior esquerdo","em uso de tala","em uso de gesso","em uso de imobilizador","sem uso de imobilização"]]);
-BUILTIN.push(["Tipo de imobilização", IMOB]);
+// v92: o banco de frases mora no motor sot-frases.js (SOTFRASES)
+const BUILTIN = SOTFRASES.GRUPOS, IMOB = SOTFRASES.IMOB;
 
 const VITALS = [
   ["PA (mmHg)", /\bPA\s*[:=]?\s*(\d{2,3}\s*[x×\/]\s*\d{2,3})/gid],
@@ -671,7 +518,7 @@ const $ = id=>document.getElementById(id);
 const CLASSES = {a:"[aáàâã]",e:"[eéê]",i:"[ií]",o:"[oóôõ]",u:"[uúü]",c:"[cç]"};
 const strip = s => s.normalize("NFD").replace(/\p{M}/gu,"").normalize("NFC");
 const norm = s => strip(s).toLowerCase().replace(/[\s\-]+/g,"");
-const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = SOTBASE.esc;   // v92: motor base
 const isUpper = s => s===s.toUpperCase() && s!==s.toLowerCase();
 function toPattern(s){
   let out="";
@@ -714,7 +561,7 @@ function parseBR(s){
   const d=new Date(Date.UTC(y,+m[2]-1,+m[1]));
   return d.getUTCMonth()===+m[2]-1 && d.getUTCDate()===+m[1] ? d : null;
 }
-const p2 = v=>String(v).padStart(2,"0");
+const p2 = SOTDATA.p2;   // v92: motor de datas
 const fmtBR = d => `${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${d.getUTCFullYear()}`;
 function todayUTC(){ const n=new Date(); return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())); }
 const diffDays = (a,b) => Math.round((b-a)/864e5);
@@ -1552,7 +1399,7 @@ let MOLDE_USADO=null;
 function moldesDesenhar(){
   const box=$("moldesBox"); if(!box||typeof SOTMOLDES==="undefined") return;
   const L=SOTMOLDES.listar(); box.hidden=!L.length;
-  const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
   $("moldesLista").innerHTML=L.map(x=>`<div class="ml"><div class="i"><b>${esc(x.pac)}</b> · ${x.tipo==="amb"?"retorno no ambulatório":"enfermaria"}<small>${esc(x.titulo||"")} · ${new Date(x.criado).toLocaleDateString("pt-BR")} · some em ${SOTMOLDES.diasRestantes(x)} dia(s)</small></div><button data-molde="${esc(x.id)}">Usar</button></div>`).join("");
 }
 function moldeUsar(id){
@@ -2283,9 +2130,9 @@ $("drFechar").onclick=()=>$("drenoBox").classList.add("hidden");
 $("drCopy").onclick=async()=>{ const f=drenoFrase(); if(!f) return; try{ await navigator.clipboard.writeText(f); }catch(e){} $("drRes").textContent+=" · copiado"; };
 $("drIns").onclick=()=>{ const f=drenoFrase(); if(!f) return; manualOn(); const ta=$("manualTxt"), p=ta.selectionStart||ta.value.length; ta.value=ta.value.slice(0,p)+(p&&!/\s$/.test(ta.value.slice(0,p))?" ":"")+f+ta.value.slice(p); MANUAL=ta.value; ta.focus(); manualSpell(); manualChanged(); };
 </script>
-<script src="sot-moldes.js"></script><script src="sot-datas.js"></script><script src="sot-exames.js"></script><script src="sot-med.js"></script><script src="pessoa.js"></script><script src="hub/ocr/sot-ocr.js"></script>
+<script src="sot-moldes.js"></script><script src="sot-exames.js"></script><script src="sot-med.js"></script><script src="sot-pessoa.js"></script><script src="hub/ocr/sot-ocr.js"></script>
 <!-- v89: montar evolução de enfermaria (1ª evolução do internado) -->
-<script src="sot-enf.js"></script><script src="sot-mat.js"></script><script src="sot-ficha.js"></script><script src="sot-kanban.js"></script>
+<script src="sot-enf.js"></script><script src="sot-mat.js"></script><script src="sot-regioes.js"></script><script src="sot-preop.js"></script><script src="sot-escala.js"></script><script src="sot-ficha.js"></script><script src="sot-kanban.js"></script>
 <script>
 /* ===== v89: MONTAR EVOLUÇÃO DE ENFERMARIA (1ª evolução do internado) — dentro do Evoluir =====
    Decisões de 27/11 (protótipos v1–v4 aprovados):
@@ -2301,7 +2148,7 @@ $("drIns").onclick=()=>{ const f=drenoFrase(); if(!f) return; manualOn(); const 
 'use strict';
 if (typeof SOTENF === 'undefined') return;
 const $e = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = SOTBASE.esc;   // v92: motor base
 const UP = s => String(s || '').toUpperCase();
 const st = { e: SOTENF.ENF_EMPTY(), sexo: '', cab: '', poi: '', prog: '', ass: '', hma: '', ap: '', demais: '', conduta: '', seg: '', ef: [], mat: [] };
 const EF_GRUPOS = ['Curativo', 'Ferida operatória', 'Pontos', 'Sinais flogísticos', 'Dreno', 'Edema', 'Mobilidade dos dedos', 'Perfusão', 'Neurovascular (curto)'];
@@ -2317,8 +2164,7 @@ const MAT_CIR = [[/ILIZAROV/, 'iliz'], [/FIXADOR (EXTERNO )?CIRCULAR/, 'fec'], [
 function ctxCir() { return UP(String(st.e.eproc || '') + ' ' + String(st.e.diag || '') + ' ' + String(st.seg || '') + ' ' + String(st.poi || '')).normalize('NFC'); }
 function gruposCir() { const u = ctxCir(), o = []; EF_CIR.forEach(r => { if (r[0].test(u)) r[1].forEach(g => { if (EF_GRUPOS.indexOf(g) < 0 && o.indexOf(g) < 0) o.push(g); }); }); return o; }
 function materialCir() { const u = UP(String(st.e.eproc || '') + ' ' + String(st.poi || '')); const r = MAT_CIR.find(x => x[0].test(u)); return r ? r[1] : ''; }
-const FEM = { mao: 1, pelve: 1, clavicula: 1, escapula: 1, perna: 1, coxa: 1, cervical: 1, toracica: 1, lombar: 1 };   // região feminina: "mão esquerda"
-const REGN = { pe: 'pé', mao: 'mão', cervical: 'coluna cervical', toracica: 'coluna torácica', lombar: 'coluna lombar', antebraco: 'antebraço', braco: 'braço', pelve: 'pelve', clavicula: 'clavícula', escapula: 'escápula' };
+// v92: nome e gênero das regiões vêm do motor sot-regioes.js (SOTREG.nome)
 
 /* ---- reconhecer a evolução do POI colada ---- */
 function lerPOI(txt) {
@@ -2348,7 +2194,7 @@ function daFichaPS(reg) {
   try {
     if (!reg || typeof SOTKANBAN === 'undefined' || typeof SOTFICHA === 'undefined') return null;
     const F = SOTKANBAN.fichasDoReg(reg)[0]; if (!F || !F.texto) return null;
-    const d = (F.ps || F.em) ? new Date(F.ps || F.em) : null, dPS = d ? ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear() : '';   // v90: data do atendimento no PS (quando a ficha foi copiada)
+    const d = (F.ps || F.em) ? new Date(F.ps || F.em) : null, dPS = d ? SOTDATA.brDe(d) : '';   // v90: data do atendimento no PS (quando a ficha foi copiada)
     const ficha = SOTFICHA.ler(F.texto), m = SOTFICHA.molde(ficha, { tipo: 'enf', hoje: dPS }), B = m.split(/\n---\n/);
     const hma = (B.find(b => /^HMA\b/.test(b)) || '').trim();
     const ap = (B.find(b => /^(CMB|MUC|ALERGIAS)\b/m.test(b) && !/^HMA\b/.test(b)) || '').trim();
@@ -2442,7 +2288,7 @@ function abrir(poi) {
   if (poi) { st.poi = poi.cab; st.prog = poi.prog; st.ass = poi.ass; }
   const f = daFichaPS(d.reg); st.origemPS = !!f;
   if (f) { st.hma = f.hma; st.ap = f.ap; if (!st.demais) st.demais = f.rx; }
-  if (!st.seg) { try { const R = SOTFICHA.regioes((d.proc || '') + ' ' + (d.diag || '')); if (R[0]) { const f = FEM[R[0].k]; st.seg = (REGN[R[0].k] || R[0].k) + (R[0].side === 'D' ? (f ? ' direita' : ' direito') : R[0].side === 'E' ? (f ? ' esquerda' : ' esquerdo') : ''); } } catch (e) {} }
+  if (!st.seg) { try { const R = SOTFICHA.regioes((d.proc || '') + ' ' + (d.diag || '')); if (R[0]) { st.seg = SOTREG.nome(R[0].k, R[0].side, 'enf'); } } catch (e) {} }
   if (typeof SOTMAT !== 'undefined' && !st.mat.length) { const k = materialCir(); if (k) st.mat.push(SOTMAT.novo(k)); }   // v90: cirurgia com fixador/FK/tração → material externo já aberto
   if (poi && poi.ass) try { (window.parent || window).postMessage({ src: 'evo', type: 'evo-dono', nome: poi.ass }, '*'); } catch (e) {}
   $e('enfBox').hidden = false; desenhar(); $e('enfBox').scrollIntoView({ block: 'start' });
@@ -2519,8 +2365,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 (function(){
 'use strict';
 var P=document.getElementById('ambPainel'); var $=function(id){return document.getElementById('amb_'+id);};
-var A=function(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();};
-var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var A=SOTBASE.A;   // v92: motor base
+var esc=SOTBASE.esc;
 var UP=function(s){return String(s||'').toUpperCase();};
 var EVS=[], FICHAS={}, HOJE=new Date().toISOString().slice(0,10), EU='', SEL=null;
 var NOAPP=window.top===window;
@@ -2529,7 +2375,7 @@ var NOAPP=window.top===window;
 function br(iso){ if(!iso) return '__/__/____'; var p=iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
 function brCurto(iso){ if(!iso) return ''; var p=iso.split('-'); return p[2]+'/'+p[1]; }
 function addDia(iso,n){ var d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
-function isoDe(txt,ref){ var m=String(txt||'').match(/(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?/); if(!m) return ''; var y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):(ref||HOJE).slice(0,4); return y+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2); }
+function isoDe(txt,ref){ return SOTDATA.isoDeBR(txt,ref||HOJE); }   // v92: motor de datas (mesma regra)
 
 /* ---------------- segmentos (botões) ---------------- */
 function seg(id,ops,def){ var el=$(id); el.dataset.v=def; el.innerHTML=ops.map(function(o){return '<button type="button" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>';}).join('');
@@ -2835,7 +2681,7 @@ function gerar(){
   T.push('ORIENTO RETORNO AO PRONTO-SOCORRO PARA INTERNAÇÃO NA DATA DE '+br($('dataInt').value)+', EM JEJUM ABSOLUTO (LÍQUIDOS E SÓLIDOS) A PARTIR DAS 23H59 DO DIA '+br($('dataJejum').value)+', CONFORME ORIENTAÇÃO PRÉ-OPERATÓRIA. '+(menor?'PACIENTE E RESPONSÁVEL CIENTES':'PACIENTE CIENTE')+' DAS ORIENTAÇÕES, NEGA DÚVIDAS.');
   T.push('ORIENTAÇÕES GERAIS');
   T.push((menor?'PACIENTE E RESPONSÁVEL CIENTES':'PACIENTE CIENTE')+' DO QUADRO E SUAS POSSÍVEIS COMPLICAÇÕES');
-  var as0=UP($('ass').value.trim()).replace(/^DR[A]?\.?\s+/,''); T.push(/^EQUIPE\b/.test(as0)?'ASS '+as0:'ASS DR '+(as0||'________'));
+  T.push(SOTESCALA.assinatura($('ass').value));   // v92: assinatura padrão (DR · DRA · EQUIPE), motor da escala
   checklist(P); alertas(P); resumo(); desenharSug();
   return T.join('\n');
 }
@@ -2844,32 +2690,10 @@ function gerar(){
 P.querySelectorAll('.seg').forEach(function(s){ s.addEventListener('click',function(){ setTimeout(gerar,0); }); });
 
 /* ---------------- checklist ---------------- */
-var MEDS=[
-  [/VARFARINA|MAREVAN|COUMADIN|WARFARIN/, 'Varfarina', 'suspender ~5 dias antes e conferir INR no pré-op (ponte com heparina se alto risco trombótico).'],
-  [/RIVAROXABAN|XARELTO|APIXABAN|ELIQUIS|EDOXABAN|LIXIANA/, 'DOAC (rivaroxabana/apixabana/edoxabana)', 'suspender 48–72 h antes conforme função renal e risco de sangramento.'],
-  [/DABIGATRAN|PRADAXA/, 'Dabigatrana', 'suspender 48–96 h antes conforme função renal.'],
-  [/CLOPIDOGREL|PLAVIX/, 'Clopidogrel', 'suspender ~5 dias antes (avaliar indicação — stent recente: discutir com cardiologia).'],
-  [/TICAGRELOR|BRILINTA/, 'Ticagrelor', 'suspender 3–5 dias antes (discutir com cardiologia).'],
-  [/PRASUGREL|EFFIENT/, 'Prasugrel', 'suspender ~7 dias antes (discutir com cardiologia).'],
-  [/\bAAS\b|ACIDO ACETILSALICILICO|ASPIRINA|SOMALGIN|ECASIL/, 'AAS', 'em geral mantido (prevenção secundária); suspensão só se orientado pela equipe/anestesia.'],
-  [/ENOXAPARINA|CLEXANE|HEPARINA/, 'Heparina/enoxaparina', 'última dose profilática ≥12 h antes; terapêutica ≥24 h antes (bloqueio neuroaxial).'],
-  [/METFORMINA|GLIFAGE|GLUCOFORMIN/, 'Metformina', 'suspender no dia da cirurgia (24–48 h se contraste ou disfunção renal).'],
-  [/DAPAGLIFLOZINA|FORXIGA|EMPAGLIFLOZINA|JARDIANCE|CANAGLIFLOZINA|XIGDUO|SYNJARDY/, 'iSGLT2 (dapagliflozina/empagliflozina)', 'suspender 3 dias antes (risco de cetoacidose euglicêmica).'],
-  [/SEMAGLUTIDA|OZEMPIC|WEGOVY|RYBELSUS|DULAGLUTIDA|TRULICITY|TIRZEPATIDA|MOUNJARO|LIRAGLUTIDA|VICTOZA|SAXENDA/, 'Agonista GLP-1', 'semanal: suspender 7 dias antes; diário: 1 dia antes (esvaziamento gástrico/aspiração).'],
-  [/INSULINA|NPH|GLARGINA|LANTUS|DEGLUDEC|TRESIBA/, 'Insulina', 'ajustar dose da noite anterior/manhã conforme protocolo; glicemia capilar na internação.'],
-  [/GLIBENCLAMIDA|GLICLAZIDA|GLIMEPIRIDA|DAONIL|DIAMICRON|AMARYL/, 'Sulfonilureia', 'não tomar no dia da cirurgia (hipoglicemia em jejum).'],
-  [/LOSARTANA|VALSARTANA|OLMESARTANA|IRBESARTANA|CANDESARTANA|TELMISARTANA|ENALAPRIL|CAPTOPRIL|RAMIPRIL|LISINOPRIL|PERINDOPRIL|ARADOIS/, 'IECA/BRA', 'muitos serviços suspendem no dia da cirurgia (hipotensão na indução) — conforme anestesia.'],
-  [/ANTICONCEPCIONAL|ETINILESTRADIOL|ESTRADIOL|TERAPIA HORMONAL|\bTRH\b|DIANE|YASMIN|SELENE|CICLO 21/, 'Estrogênio (ACO/TRH)', 'risco de TEV: discutir suspensão (~4 semanas) em cirurgia de grande porte/imobilização de MMII.'],
-  [/GINKGO|GINSENG|ALHO|OMEGA ?3|CASTANHA DA INDIA/, 'Fitoterápico', 'suspender ~7 dias antes (efeito antiplaquetário).'],
-  [/METOTREXATO|LEFLUNOMIDA|UPADACITINIBE|TOFACITINIBE|ADALIMUMABE|ETANERCEPT|INFLIXIMABE|BARICITINIBE/, 'Imunossupressor/DMARD', 'conduta individual (risco de infecção × atividade da doença) — reumatologia/anestesia.'],
-  [/PREDNISONA|PREDNISOLONA|DEXAMETASONA|HIDROCORTISONA|CORTICOIDE/, 'Corticoide crônico', 'não suspender; avaliar dose de estresse peroperatória.']
-];
-var CHK=[['pele','Pele no sítio cirúrgico íntegra, sem LPP/feridas/infecção ativa'],['gripe','Sem febre, sintomas gripais ou infecção em curso (urinária, dentária…)'],['jejum','Jejum e data/hora de internação orientados (e entendidos)'],['meds','Medicações a suspender/manter orientadas (ver acima)'],
-  ['adornos','Sem piercings, unhas/cabelos/cílios postiços (ou orientado a retirar)'],['acomp','Acompanhante garantido (idoso, menor ou dependente)'],['preops','Pré-ops dentro da validade e sem alteração que impeça a cirurgia'],['apa','APA feita / liberado (ou agendada antes da data)'],
-  ['ecg','ECG (todo paciente cirúrgico > 45 anos ou com condição cardíaca)'],['cardio','Avaliação cardiológica quando indicada (idade, cardiopatia, porte)'],['rch','Reserva de sangue (RCH) e UTI conforme porte'],['aviso','Aviso CC / material / OPME conferidos'],['imagem','Exames de imagem disponíveis (RX, TC, RM na pasta ou no sistema)'],['lado','Lado e procedimento conferidos com o paciente']];
+var CHK=SOTPREOP.AMB;   // v92: checklist no motor sot-preop.js
 var MARC={};
 /* ---------------- painel de alertas (só o que exige decisão) ---------------- */
-var RE_GRANDE=/(ARTROPL|\bPT[JQOC]\b|\bAT[JQOC]\b|ENDOPR|HEMIARTR|REVIS[AÃ]O DE (ARTROPL|PR[OÓ]TESE|ATQ|ATJ|PTJ|PTQ)|ESPA[CÇ]ADOR|TUMOR|RESSEC[CÇ][AÃ]O (ONCOL|TUMORAL|DE (SARCOMA|TUMOR))|SARCOMA|PELVE|PELVIC|ACET[AÁ]BUL|F[EÊ]MUR|COLO FEMORAL|TROCANT|\bDHS\b|\bPFN\b|\bTFN\b|HASTE (INTRAMEDULAR )?DE F[EÊ]MUR|ARTRODESE (DE )?(COLUNA|LOMBAR|CERVICAL|TORAC|VERTEBRAL)|ESCOLIOSE|DESCOMPRESS[AÃ]O (LOMBAR|CERVICAL|MEDULAR)|\bTLIF\b|\bPLIF\b|\bALIF\b|AMPUTA[CÇ][AÃ]O (DE |TRANS)?(COXA|PERNA|TRANSFEMORAL|TRANSTIBIAL)|DESARTICULA|OSTEOMIELITE|DESBRIDAMENTO EXTENSO|RETALHO|TRANSFER[EÊ]NCIA (LIVRE|MICROCIR)|OSTEOTOMIA (PELVICA|PERIACETABULAR|DE (QUADRIL|FEMUR))|POLITRAUMA)/;
+var RE_GRANDE=SOTPREOP.GRANDE;   // v92: motor sot-preop.js
 function alertas(P){
   var r=[], w=[], i=[], u=A($('proc').value+' '+$('cab').value);
   var idA=$('idAviso').querySelector('.alerta'); if(idA) r.push(idA.textContent.replace(/^⚠\s*/,''));
@@ -3009,7 +2833,7 @@ function rascAviso(){ var reg=String($('reg').value||'').replace(/\D/g,''), r=ra
 document.addEventListener('click',function(ev){ if(ev.target&&ev.target.id==='amb_btRasc'){ var r=rascLer()[String($('reg').value||'').replace(/\D/g,'')]; if(r&&r.form) carregarForm(r.form); ev.target.parentNode.remove(); } });
 function checklist(P){
   var mu=A($('muc').value+' '+$('cmb').value+' '+$('apOutros').value), achou=[];
-  var LISTA=window.SOTMED?SOTMED.regras.map(function(r){ return [r.re,r.nome,r.orient]; }):MEDS;   // v87: lista única (sot-med.js); MEDS só se o motor não carregar
+  var LISTA=SOTMED.regras.map(function(r){ return [r.re,r.nome,r.orient]; });   // v92: só o motor (a cópia antiga MEDS saiu)   // v87: lista única (sot-med.js); MEDS só se o motor não carregar
   LISTA.forEach(function(m){ if(m[0].test(mu)) achou.push(m); });
   $('meds').innerHTML=(achou.length?achou.map(function(m){ return '<div class="med">💊 <b>'+esc(m[1])+'</b>: '+esc(m[2])+'</div>'; }).join('')+'<p class="mini">Referência geral — confirmar sempre com a anestesia e o protocolo do serviço.</p>':'<p class="mini">Nenhuma medicação de atenção encontrada no MUC.</p>');
   $('chk').innerHTML=CHK.map(function(c){ return '<label class="chk"><input type="checkbox" data-chk="'+c[0]+'"'+(MARC[c[0]]?' checked':'')+'><span>'+esc(c[1])+'</span></label>'; }).join('');

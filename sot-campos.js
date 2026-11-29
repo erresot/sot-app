@@ -4,7 +4,7 @@
    Uso: SOTCAMPOS.ap(texto) → {cmb, muc, alergia}   (strings; '' quando não achou) */
 (function (G) {
   'use strict';
-  var A = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); };
+  var A = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
   // rótulos (sobre o texto sem acento, em maiúsculas)
   var ROT = [
     ['cmbx', /^(?:CMB|COMORBIDADES?|COMORB\.?|HPP|DOENCAS? (?:PREVIAS|DE BASE))\b/],

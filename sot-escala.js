@@ -47,12 +47,22 @@ const CURTO  = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 const DIAS   = ['DOMINGO', 'SEGUNDA-FEIRA', 'TERÇA-FEIRA', 'QUARTA-FEIRA', 'QUINTA-FEIRA', 'SEXTA-FEIRA', 'SÁBADO'];
 
 const UP = s => (s || '').toLocaleUpperCase('pt-BR');
-const norm = s => (s || '').toString().normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
+const norm = s => (G.SOTBASE || require('./sot-base.js')).A(s)   // v92: motor base
   .replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const TIT = /^(DRA?|DOUTORA?|DR\s*A)\s+/;
 const semTitulo = s => norm(s).replace(TIT, '');
 const nomeSemTitulo = n => UP(n.replace(/^Dra?\.\s*/, ''));          // "FERNANDO SALGADO"
 const titulo = n => /^Equipe/i.test(n) ? '' : /^Dra\./.test(n) ? 'DRA' : 'DR';
+// v92 — ASSINATURA PADRÃO (decidida 28/11): "DR X", "DRA X" (Dra. na escala, ex.: Dra. Maysa) e "EQUIPE X" (equipes: quadril, joelho…).
+// quem(texto digitado, pessoa achada?) → {tit:'DR'|'DRA'|'EQUIPE', nome:'X'} ; o nome sai como foi digitado (sem o título).
+function quem(txt, p) {
+  const u = UP(String(txt || '').trim()); if (!u) return { tit: 'DR', nome: '' };
+  if (!p) { const a = achar(u); p = a.length === 1 ? a[0] : null; }
+  if (/^EQUIPE\b/.test(u) || (p && p.eq)) return { tit: 'EQUIPE', nome: u.replace(/^EQUIPE\s+/, '') };
+  const nome = u.replace(/^(DRA?\.?\s+)/, '');
+  return { tit: p ? titulo(p.n) : (/^DRA\b/.test(u) ? 'DRA' : 'DR'), nome };
+}
+const assinatura = (txt, p) => { const q = quem(txt, p); return 'ASS ' + q.tit + ' ' + (q.nome || '________'); };
 const areasTxt = a => a.areas.join(' / ');                            // "Coluna / Trauma"
 
 // visão por pessoa (formato usado pelo Condutas): dias [{d, e:'COLUNA / TRAUMA', areas:[...]}]
@@ -101,6 +111,6 @@ const fmt = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth(
 
 G.SOTESCALA = { PESSOAS, ESCALA, PLURAL, ORD, CURTO, DIAS,
   pessoas, porId, atendeNoDia, diasDe, pessoasDoDia, areasDoDia, areasTxt,
-  achar, proximaData, especialidades, diasDaEspecialidade, doDia, nomeSemTitulo, titulo, norm, fmt };
+  achar, proximaData, especialidades, diasDaEspecialidade, doDia, nomeSemTitulo, titulo, norm, fmt, quem, assinatura };
 if (typeof module !== 'undefined') module.exports = G.SOTESCALA;
 })(typeof window !== 'undefined' ? window : globalThis);

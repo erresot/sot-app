@@ -29,7 +29,7 @@
               discutido:{tit,nome,data}, ass:{tit,nome} }
         opc = { hifen:true }  (marcador "- " nas linhas de REALIZADO e CONDUTA)
      SOTFICHA.ler(texto)        → { momentos:[…], tipo, final, ass, discutido }
-        cada momento tem os mesmos campos de m (+ outros:[linhas sem bloco], apCampos quando campos.js está carregado).
+        cada momento tem os mesmos campos de m (+ outros:[linhas sem bloco], apCampos quando sot-campos.js está carregado).
         Lê também o formato antigo: "#CONDUTA", "CD:", anamnese sem "# HMA", "EXAME FÍSICO ORTOPÉDICO",
         "DISCUTIDO COM DR X EM …", "CD DISCUTIDA E ORIENTADA PELO ASS DR X".
      SOTFICHA.pendencias(m)     → etiquetas do que o paciente aguarda (mini-kanban), lidas da CONDUTA de um momento
@@ -40,7 +40,7 @@
    Nada aqui inventa texto clínico: o motor só arruma e reconhece blocos. */
 (function (G) {
   'use strict';
-  var A = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); };
+  var A = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
   var CAB = { ps: '# PS ORTOPEDIA #', ic: '# INTERCONSULTA ORTOPEDIA #', et: '# EM TEMPO #' };
   var SEP = '---';
 
@@ -127,13 +127,7 @@
   // v89: frases da reavaliação (Condutas e Atendimento usam estas — não copiar)
   var REAV = { plena: 'AO REAVALIAR, PACIENTE REFERE MELHORA PLENA DO QUADRO APÓS ANALGESIA', parcial: 'AO REAVALIAR, PACIENTE REFERE MELHORA PARCIAL DO QUADRO APÓS ANALGESIA', nega: 'AO REAVALIAR, PACIENTE NEGA MELHORA DO QUADRO APÓS ANALGESIA' };
   // v89: nomes das regiões: Anamnese (an) → Condutas (c) e → Exame (e). Sacro/cóccix → pelve/bacia (27/11). Região nova: pôr aqui (o teste confere que existe nos três).
-  var REGIOES = {
-    an2c: {ombro:'ombro',clavicula:'ombro',escapula:'ombro',braco:'braco',cotovelo:'cotovelo',antebraco:'antebraco',punho:'punho',mao:'mao',dedosmao:'mao',
-  quadril:'quadril',coxa:'coxa',joelho:'joelho',perna:'perna',tornozelo:'tornozelo',pe:'pe',halux:'pe',dedospe:'pe',cerv:'cervical',torac:'toracica',lomb:'lombar',pelve:'pelve',sacro:'pelve'},
-    an2e: {ombro:'ombro',clavicula:'clavicula',escapula:'escapula',braco:'braco',cotovelo:'cotovelo',antebraco:'antebraco',punho:'punho',mao:'mao',dedosmao:'mao',
-  quadril:'quadril',coxa:'coxa',joelho:'joelho',perna:'perna',tornozelo:'tornozelo',pe:'pe_medio',halux:'pe_ante',dedospe:'pe_ante',cerv:'cervical',torac:'toracica',lomb:'lombar',pelve:'bacia',sacro:'bacia'},
-    c2e: {pelve:'bacia',pe:'pe_medio'}
-  };
+  var REGIOES = (G.SOTREG || require('./sot-regioes.js')).mapas();   // v92: tabelas geradas pelo motor de regiões
   var RE_REAV = /^\s*(?:AO\s+REAVALIAR|REAVALIO\s+PACIENTE|PACIENTE\s+REFERE\s+MELHORA|PACIENTE\s+NEGA\s+MELHORA)/i;
   var RE_RESULT = /^\s*(?:RADIOGRAFIAS?|RX|TC|TOMOGRAFIA|USG|ULTRASSONOGRAFIA|RM|RESSONANCIA|LABS?|EXAMES?\s+LABORATORIAIS|ECG)\b/;
   function novoMomento(emTempo) {
@@ -215,12 +209,10 @@
   }
 
   /* ---------- regiões citadas no texto (chaves do Condutas) ---------- */
-  var REGS = [['cervical', /COLUNA CERVICAL|\bCERVICAL\b/], ['toracica', /COLUNA TORACICA|\bTORACICA\b/], ['lombar', /COLUNA LOMBAR|\bLOMBAR\b/],
-    ['pelve', /\bBACIA\b|\bPELVE\b/], ['ombro', /\bOMBRO\b|CLAVICULA|ESCAPULA/], ['braco', /\bBRACO\b|\bUMERO\b(?! PROXIMAL| DISTAL)/],
-    ['cotovelo', /\bCOTOVELO\b/], ['antebraco', /\bANTEBRACO\b/], ['punho', /\bPUNHO\b|RADIO DISTAL/], ['mao', /\bMAO\b|\bDEDOS? DA MAO\b|METACARP|FALANGE/],
-    ['quadril', /\bQUADRIL\b|FEMUR PROXIMAL|COLO DO FEMUR|TRANSTROCANT/], ['coxa', /\bCOXA\b|DIAFISE DO FEMUR/], ['joelho', /\bJOELHO\b|\bPATELA\b|PLATO TIBIAL/],
-    ['perna', /\bPERNA\b|DIAFISE DA TIBIA/], ['tornozelo', /\bTORNOZELO\b|MALEOL/], ['pe', /\bPES?\b|\bHALUX\b|CALCANEO|METATARS/]];
-  var LAT = { cervical: 0, toracica: 0, lombar: 0, pelve: 0 };
+  // v92: regiões vêm do motor sot-regioes.js (mesma ordem e mesmos padrões de antes)
+  var REG0 = G.SOTREG || require('./sot-regioes.js');
+  var REGS = REG0.C.map(function (r) { return [r.k, r.re]; });
+  var LAT = {}; REG0.C.forEach(function (r) { if (!r.lat) LAT[r.k] = 0; });
   function regioes(texto) {
     var R = [], u = A(texto);
     u.split(/\n|\.\s|;/).forEach(function (fr) {

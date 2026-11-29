@@ -1,4 +1,4 @@
-<!doctype html><html><head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('../index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
+<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <title>Programação Pós-Op SOT</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -274,7 +274,7 @@ footer{margin-top:18px;color:var(--muted);font-size:12px;max-width:80ch}
             <span class="hint">ciente do quadro e suas possíveis complicações</span>
           </div>
           <div class="inline">
-            <select id="sigPre"><option>ASS DR</option><option>ASS</option><option>ASS DRA</option><option>ASSISTENTE: DR</option><option>ASSISTENTE: DRA</option><option>EQUIPE</option></select>
+            <select id="sigPre"><option>ASS DR</option><option>ASS DRA</option><option>ASS EQUIPE</option></select>
             <input type="text" id="sigName" placeholder="Nome do assistente / equipe">
           </div>
           <div class="asst" id="asst" aria-label="Escala dos assistentes"></div>
@@ -600,7 +600,7 @@ window.APP={pickRegion:(k,s)=>pickRegion(k,s,false),regionName:k=>REGIONS[k]?REG
 /* ---------- UI: modelos ---------- */
 function renderTemplates(){
   const q=$("tplSearch").value.trim().toLowerCase();const list=$("tplList");list.innerHTML="";
-  const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  const norm=SOTBASE.low;   // v92: motor base
   const all=MINE.map(m=>Object.assign({mine:true},m)).concat(TEMPLATES);
   let items;
   if(q){items=all.filter(t=>norm(t.n+" "+t.d.proc+" "+(t.t||"")).includes(norm(q)))}
@@ -827,10 +827,9 @@ function asstDay(){const a=asstFirst();return a?a.d:0}
 function applyAsstSig(){
   if(!ASST.length)return;
   const L=ASST.map(id=>ESCALA.find(x=>x.id===id)).filter(Boolean);
-  const pref=$("sigPre").value.startsWith("ASSISTENTE")?"ASSISTENTE:":"ASS";
-  const a=L[0];
-  $("sigPre").value=a.eq?"ASS":(pref+" "+a.p);
-  $("sigName").value=[a.s].concat(L.slice(1).map(x=>(x.p?x.p+" ":"")+x.s)).join(" + ");
+  const a=L[0];   // v92: assinatura padrão (28/11): ASS DR · ASS DRA · ASS EQUIPE
+  $("sigPre").value=a.eq?"ASS EQUIPE":("ASS "+a.p);
+  $("sigName").value=[a.eq?a.s.replace(/^EQUIPE\s+/,""):a.s].concat(L.slice(1).map(x=>(x.p?x.p+" ":"")+x.s)).join(" + ");
 }
 function renderAsst(){
   const box=$("asst");if(!box)return;box.innerHTML="";
@@ -946,7 +945,7 @@ function renderAtb(){
 
 
 /* ---------- montadores: escolhe as peças, o app escreve a frase sempre do mesmo jeito ---------- */
-const U=s=>(s||"").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const U=SOTBASE.A;   // v92: motor base
 const DUR_SEL=[["n","Por tempo"],["ret","Até o retorno"],["2o","Até 2ª ordem"],["pontos","Até retirada de pontos"],["pm","Até melhora de partes moles"],["conf","Para conforto"]];
 function durTxt(st,unitDef){
   const n=(st.n||"").trim();const u=st.u||unitDef||"SEMANAS";
@@ -1142,7 +1141,7 @@ const ESP_G=[
 
 /* ---------- início ---------- */
 $("dt").value=todayISO();
-const sig=store.get("pos-op-sig",null);if(sig){$("sigPre").value=sig.pre||"ASS DR";$("sigName").value=sig.name||""}
+const sig=store.get("pos-op-sig",null);if(sig){const pre={"ASS":"ASS EQUIPE","EQUIPE":"ASS EQUIPE","ASSISTENTE: DR":"ASS DR","ASSISTENTE: DRA":"ASS DRA"}[sig.pre]||sig.pre;$("sigPre").value=["ASS DR","ASS DRA","ASS EQUIPE"].includes(pre)?pre:"ASS DR";$("sigName").value=sig.name||""}
 const op=store.get("pos-op-opts",null);if(op){$("oHyphen").checked=!!op.h;$("oDates").checked=!!op.d;$("oAscii").checked=!!op.a;$("oSot").checked=!!op.s;if(op.t)$("oHead").value=op.t}
 ASST=store.get("pos-op-asst",[]).map(id=>ID_ANTIGO[id]||id).filter(id=>ESCALA.some(x=>x.id===id));if(ASST.length)applyAsstSig();
 renderFields();renderRegions();
@@ -1151,29 +1150,26 @@ applyTpl(TEMPLATES.find(t=>t.id==="atq")); // exemplo inicial: ATQ esquerda
 })();
 </script>
 
+<script src="../sot-corpo3d.js"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-
+// v92: cena, luzes, câmera, girar e tocar vêm do motor sot-corpo3d.js (o mesmo da Anamnese e das Condutas); aqui fica o corpo do Pós-op
 const stage=document.getElementById("stage"), tip=document.getElementById("tip");
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-stage.prepend(renderer.domElement);
+let hoverKey=null, selKey=null, selRegion=null;
+const NAMES={D:" direito",E:" esquerdo"};
+const C3=window.SOTCORPO3D.criar(stage,{THREE,anexar:"prepend",cam:{fov:32,perto:0.1,longe:50,pos:[0,1.0,3.6],alvo:[0,0.92,0]},
+  luzes:{hemi:[0xffffff,0x8899aa,1.6],dl:[1.6,1.5,3,2.5],dl2:[0.6,-2,1,-2]},estilo:false,limiar:6,hoverSoMouse:false,laco:true,
+  aoPassar:(a,ev)=>{const u=a?a.obj.userData:null;const k=u?u.key:null;
+    if(k!==hoverKey){hoverKey=k;paint()}
+    if(u){const r=stage.getBoundingClientRect();tip.hidden=false;tip.style.left=(ev.clientX-r.left)+"px";tip.style.top=(ev.clientY-r.top)+"px";tip.textContent=window.APP.regionName(u.region)+(u.side?NAMES[u.side]:"")}
+    else tip.hidden=true},
+  aoSair:()=>{hoverKey=null;tip.hidden=true;paint()},
+  aoTocar:(a)=>{const u=a.obj.userData;window.APP.pickRegion(u.region,u.side)},
+  aoTema:()=>{readColors();paint()}});
 document.getElementById("stageFallback").remove();
-
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(32,1,0.1,50);
-camera.position.set(0,1.0,3.6);
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.set(0,0.92,0);controls.enablePan=false;controls.minDistance=1.6;controls.maxDistance=5;controls.enableDamping=true;
-controls.minPolarAngle=0.35;controls.maxPolarAngle=Math.PI-0.35;controls.update();
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,1.6));
-const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(1.5,3,2.5);scene.add(key);
-const rim=new THREE.DirectionalLight(0xffffff,0.6);rim.position.set(-2,1,-2);scene.add(rim);
 
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let COL={};
@@ -1184,11 +1180,11 @@ function readColors(){
 readColors();
 
 const parts=[]; // {mesh,region,side,key,joint}
-const body=new THREE.Group();scene.add(body);
+const body=C3.corpo;
 function mat(){return new THREE.MeshStandardMaterial({roughness:.62,metalness:.04})}
 function add(geom,region,side,pos,opts={}){
   const m=new THREE.Mesh(geom,mat());m.position.copy(pos);if(opts.q)m.quaternion.copy(opts.q);if(opts.s)m.scale.set(...opts.s);
-  m.userData={region,side,joint:!!opts.joint,key:region?region+"|"+(side||""):null};body.add(m);parts.push(m);return m;
+  m.userData={region,side,joint:!!opts.joint,key:region?region+"|"+(side||""):null};C3.add(m,!!region);parts.push(m);return m;
 }
 const V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
 function limb(a,b,r,region,side,shrink=0){
@@ -1219,38 +1215,18 @@ for(const [s,sx] of [["D",-1],["E",1]]){
   add(new THREE.BoxGeometry(.075,.045,.19),"pe",s,V(.112*sx,.03,.055));
 }
 
-let hoverKey=null, selKey=null, selRegion=null;
 function paint(){
   for(const m of parts){const u=m.userData;let c=u.region?(u.joint?COL.joint:COL.base):COL.inert;
     if(u.key&&(u.key===selKey||(selRegion&&u.region===selRegion&&selKey===selRegion+"|B")))c=COL.pick;
     else if(u.key&&u.key===hoverKey)c=COL.hover;
     m.material.color.copy(c);m.material.emissive.copy(c===COL.pick?COL.pick:new THREE.Color(0)).multiplyScalar(c===COL.pick?.18:0)}
+  C3.desenhar();
 }
-const NAMES={D:" direito",E:" esquerdo"};
 window.BODY3D={select(region,side){selRegion=region;selKey=region?region+"|"+(side||""):null;
   if(region&&!side){selKey=region+"|"}paint()}};
 
-const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
-function hit(ev){const r=renderer.domElement.getBoundingClientRect();ptr.x=((ev.clientX-r.left)/r.width)*2-1;ptr.y=-((ev.clientY-r.top)/r.height)*2+1;ray.setFromCamera(ptr,camera);
-  const h=ray.intersectObjects(parts,false).find(i=>i.object.userData.region);return h?h.object.userData:null}
-renderer.domElement.addEventListener("pointermove",ev=>{const u=hit(ev);const k=u?u.key:null;
-  if(k!==hoverKey){hoverKey=k;paint()}
-  if(u){const r=stage.getBoundingClientRect();tip.hidden=false;tip.style.left=(ev.clientX-r.left)+"px";tip.style.top=(ev.clientY-r.top)+"px";tip.textContent=window.APP.regionName(u.region)+(u.side?NAMES[u.side]:"")}
-  else tip.hidden=true});
-renderer.domElement.addEventListener("pointerleave",()=>{hoverKey=null;tip.hidden=true;paint()});
-let down=null;
-renderer.domElement.addEventListener("pointerdown",ev=>{down=[ev.clientX,ev.clientY]});
-renderer.domElement.addEventListener("pointerup",ev=>{if(!down)return;const moved=Math.hypot(ev.clientX-down[0],ev.clientY-down[1]);down=null;if(moved>6)return;
-  const u=hit(ev);if(u)window.APP.pickRegion(u.region,u.side)});
-
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-new ResizeObserver(resize).observe(stage);resize();
-const reThemed=()=>{readColors();paint()};
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",reThemed);
-new MutationObserver(reThemed).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 // sincroniza com a região já escolhida
 const st=window.APP.state();window.BODY3D.select(st.region,st.mid?null:st.side);
-(function loop(){controls.update();renderer.render(scene,camera);requestAnimationFrame(loop)})();
 </script>
 <script>
 // aviso se o módulo 3D não carregar

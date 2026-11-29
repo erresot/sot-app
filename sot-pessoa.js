@@ -8,7 +8,7 @@
      curto têm de estar no outro (mínimo 2 nomes de cada lado). */
 (function (G) {
   'use strict';
-  var A = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); };
+  var A = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
   var PART = /^(DE|DA|DO|DOS|DAS|E|DI|DU|DEL|VAN|VON|JR|JUNIOR|FILHO|NETO|SOBRINHO)$/;
   function tokens(nome) {
     return A(nome).replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 2 && !PART.test(w); });

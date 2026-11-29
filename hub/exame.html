@@ -1,4 +1,4 @@
-<!doctype html><html><head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('../index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* v90 material externo */
+<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* v90 material externo */
 .mt-box{display:flex;flex-direction:column;gap:2px}
 </style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
@@ -246,7 +246,7 @@ button.lhead:hover{color:var(--accent)}
 
 <div class="dock"><div class="dock-in"><span id="dockInfo">Nada marcado ainda</span><button class="copy" id="copyBtn" type="button">Copiar exame</button></div></div>
 
-<script src="../sot-mat.js"></script>
+<script src="../sot-frases.js"></script><script src="../sot-mat.js"></script>
 <script>if(typeof SOTMAT!=="undefined"){const st=document.createElement("style");st.textContent=SOTMAT.CSS;document.head.appendChild(st)}</script>
 <script>
 var MAP3D=null;
@@ -668,7 +668,6 @@ function zName(z){const sd=z.side==="X"?"":" "+z.side;
   return z.base+sd+(z.part?" — "+z.part:"")}
 function bonesOf(r,s){return BONES.filter(z=>z.region===r&&(!R[r].bi||z.side===s))}
 function boneLabel(z,r){if(!R[r].bi)return zName(z);return z.base==="Costela"?z.part+" costela":z.base+(z.part?" — "+z.part:"")}
-function zChipLabel(z){return z.base==="Vértebra"||z.base==="Costela"?z.part:(z.part||z.base)}
 
 /* ---------- estado ---------- */
 let S={idade:"",fmt:"caps",mode:"exame",entries:{},cur:null,side:"D",handTab:"exame",vView:"flex",lastPe:"pe_ante",lastByGrp:{},locF:null,
@@ -976,18 +975,8 @@ function go(r,s,focus){
   const e=S.entries[key(r,s)];S.locF=e&&e.loc&&Object.keys(e.loc)[0]||null;
   if(focus&&MAP3D)MAP3D.focus(r,s);render()}
 const zRowId=id=>"zr-"+btoa(unescape(encodeURIComponent(id))).replace(/=/g,"");
-function selectBone(id){
-  const z=BBYID[id];if(!z)return;const r=z.region,s=R[r].bi?z.side:"X";
-  if(R[r].bi)S.side=s;S.cur={r,s};S.lastByGrp[R[r].grp]=r;if(R[r].parent)S.lastPe=r;if(R[r].verdan)S.handTab="exame";
-  if(!S.bones[id])S.bones[id]={f:["Dor à palpação"],obs:""};
-  S.zActive=id;
-  render();const row=document.getElementById(zRowId(id));if(row&&row.scrollIntoView)row.scrollIntoView({block:"nearest",behavior:"smooth"});
-}
 
 /* ---------- navegação ---------- */
-function locTap(r,s,cell){
-  const f=S.locF;if(R[r].bi)S.side=s;S.cur={r,s};S.lastByGrp[R[r].grp]=r;if(R[r].parent)S.lastPe=r;if(R[r].verdan)S.handTab="exame";
-  const e=entry(r,s),a=e.loc[f]||[];e.loc[f]=a.includes(cell)?a.filter(x=>x!==cell):a.concat(cell);S.locF=f;render()}
 function renderNav(){
   const N=$("#nav");N.innerHTML="";
   const curG=S.cur?R[S.cur.r].grp:"axial";
@@ -1269,7 +1258,6 @@ function renderPanel(){
   const obsId="obs-"+r+"-"+s;
   P.append(blk("Observação livre",h("textarea",{class:"txt",id:obsId,rows:"2",placeholder:"Texto livre que entra no fim do segmento",on:{input:ev=>{e.obs=ev.target.value;update(false)}}},e.obs)));
 }
-function allTests(){return [...new Set(ORDER.flatMap(r=>R[r].testes))]}
 
 /* ---------- mão: zonas de Verdan ---------- */
 function handSVG(side,view,sel,toggle){

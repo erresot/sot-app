@@ -1,6 +1,33 @@
 # CHANGELOG — SOT APP
 
-## v90 (em preparo, não publicada) — Material externo no exame físico (28/11)
+## v92 (em preparo, não publicada; leva a v91) — Unificação dos motores (auditoria de 28/11)
+Nenhum texto do prontuário mudou: os testes que comparam letra por letra (Atendimento, enfermaria, molde, Condutas, luxações) passam iguais.
+- **Motor base `sot-base.js`** (novo): tirar acento, maiúsculas/minúsculas sem acento, proteção de HTML e junção de listas pelo id. Substitui as cópias locais em 30 lugares (Condutas, Anamnese, Atendimento, Exame, Exames, Mapa, Pós-op, Retornos, Atualizador, Descrição cirúrgica, Kanban, Novo Paciente, Relatório, Evoluir, AMB, app e os motores). Atendimento e Retornos protegiam o HTML sem as aspas: agora protegem.
+- **Datas (`sot-datas.js`)** ganhou `p2`, `hojeBR`, `isoDe(Date)`, `brDe(Date)`. Passam a usar o motor: Condutas, Atendimento, Anamnese, Mapa, Novo Paciente (hoje, dd/mm/aaaa, dias entre, somar dias), AMB (data sem ano), Montar evolução, app.
+- **Regiões (`sot-regioes.js`, novo)**: nome, gênero, lado, segmento, padrão de reconhecimento e tradução entre programas. Usado pelas Condutas (nome/gênero/lado de cada região), Anamnese (listas), motor da ficha (reconhecimento e tabelas Anamnese→Condutas→Exame) e Montar evolução (segmento com "direito/direita").
+- **Banco de frases (`sot-frases.js`, novo)**: o glossário do Evoluir saiu do evo.html para um motor. O material externo deixou de copiar as frases de pertuitos, estabilidade, conexões, fio e pele: lê do banco.
+- **Imobilizações (`sot-imob.js`, novo)**: listas por segmento e por região e a regra da heparina (antes dentro das Condutas), mais as abreviações das evoluções (tala AP, ABP, IM, bota…).
+- **Pré-operatório (`sot-preop.js`, novo)**: checklist do AMB Internação, checklist da visita e "cirurgia de grande porte". A idade do ECG fica só no `sot-med.js` (`maior45`, `ecg`); as Condutas deixaram de repetir a conta.
+- **Sincronização**: moldes e mini-kanban usam a mesma função (`listaTrocar`) em vez de duas cópias; a junção pelo id é a do motor base.
+- **OCR**: o mini-kanban usa o leitor comum (`ocr/sot-ocr.js`), o mesmo do Novo Paciente e do Mapa (ganha o plano B pela internet se o leitor local falhar).
+- **Corpo 3D (`sot-corpo3d.js`, novo)**: cena, luzes, câmera, tamanho, girar, tocar e cor pelo tema num motor só para Anamnese e Condutas (cada uma mantém o seu desenho de corpo). O Pós-op fica de fora: usa outra versão do three.js e gira em qualquer direção.
+- GUIA.html passa a ficar guardado no aparelho (abre sem internet).
+- **Assinatura padrão (decidida 28/11)**: `ASS DR X` · `ASS DRA X` (quem é Dra. na escala, ex.: Dra. Maysa) · `ASS EQUIPE X` (equipes: quadril, joelho…). Motor: `SOTESCALA.quem/assinatura`. Condutas (antes saía "ASS  EQUIPE…" com dois espaços), AMB Internação (antes sempre "ASS DR", mesmo para Dra.) e Pós-op (opções agora: ASS DR · ASS DRA · ASS EQUIPE; as antigas "ASS", "EQUIPE", "ASSISTENTE: DR/DRA" guardadas viram as novas).
+- **Corpo 3D do Pós-op** no mesmo motor (pedido 28/11): gira só na horizontal, como Anamnese e Condutas (antes girava em qualquer direção e aproximava).
+- **Cores do app em todos os programas** (Paleta B no `hub/sot-tema.css`): fundo, cartão, texto, cinza e linhas da enfermaria, claro e escuro. Mapa cirúrgico e Relatório (folhas impressas) ficam com as cores deles.
+- **Trava de senha num arquivo só** (`sot-trava.js`), antes colada em 15 páginas.
+- **Nomes dos motores**: `campos.js` → `sot-campos.js`, `pessoa.js` → `sot-pessoa.js`.
+- **Limpeza** (código que ninguém usava): lista antiga de remédios do AMB (o motor é a lista única desde a v87); no Exame `allTests`, `locTap`, `selectBone`, `zChipLabel`; no Mapa `nomeCab`, `regCab`; `cabDe` (leitor do internograma); cópias que sobraram da unificação (moldes/kanban, carregar do kanban, toD do Novo Paciente); a pasta `evo/` deixa de ir solta para o site (já vai dentro do Evoluir).
+- Teste novo `t_unif92` (14, inclui tocar o corpo 3D nas Condutas e na Anamnese e a assinatura); `t_red89`, `t_cond82`, `t_cond83` ajustados ao motor de regiões. O Pós-op 3D foi conferido com o three.js local (tocar no joelho esquerdo marca joelho E).
+
+## v91 (não publicada; vai na v92) — Luxações no PS (28/11)
+- **Luxações novas** na redução incruenta (Condutas do PS), cada uma com manobra e imobilização habituais: talocrural (tala suropodálica), subtalar (tala suropodálica), tarsometatarsal/Lisfranc (tala suropodálica; também pelo achado "LESÃO DE LISFRANC"), metatarsofalangeana (esparadrapagem), esternoclavicular (tipoia simples), subluxação da cabeça do rádio/pronação dolorosa (sem anestesia, sem imobilização; também pelo diagnóstico clínico), radioulnar distal (tala axilopalmar), carpometacarpal (tala antebraquiopalmar). Achados novos na radiografia: talocrural, subtalar, metatarsofalangeana, radioulnar distal, carpometacarpal.
+- **LAC fica fora da redução** (não se reduz no PS; é cirurgia eletiva). Continua como achado da radiografia. O exemplo do campo "Outra" deixou de sugerir LAC.
+- **Manobra "NÃO DESCREVER"**: tira ", PELA MANOBRA DE …" do texto.
+- **Sem sucesso** (combinado 28/11): `REALIZADA TENTATIVA DE REDUÇÃO INCRUENTA DE … SEM SUCESSO` (antes: "… SEM SUCESSO NA REDUÇÃO" + "INDICADA REDUÇÃO SOB ANESTESIA EM CENTRO CIRÚRGICO"). O desfecho vira internação de urgência com a cirurgia "REDUÇÃO DE <LUXAÇÃO>" já escrita, e a conduta sai `REDUÇÃO DE LUXAÇÃO … EM CENTRO CIRÚRGICO NA URGÊNCIA`. Se o médico muda o nome da cirurgia, volta a linha comum ("PROCEDIMENTO CIRÚRGICO DE URGÊNCIA (…)"). Com sucesso: texto igual ao de antes.
+- Teste novo `t_lux90` (17). `__condutas.teste` (gancho só para testes).
+
+## v90 (publicada 28/11) — Material externo no exame físico (28/11)
 Inclui tudo da v89 (que não chegou a ser publicada). Sem material marcado, nenhum texto muda (`t_texto89`, `t_enf89` e os demais passam igual).
 - **Motor novo `sot-mat.js`** (decidido 28/11, protótipo v2): FK · Fixador externo · Fixador externo circular · Ilizarov · Fixador de Colles · Fixador de Suzuki · Tração esquelética · Tração cutânea. Uma lista só, usada pela enfermaria, pelo PS e pelo molde do retorno.
   - **Onde** (vazio = o segmento do exame).

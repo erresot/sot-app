@@ -62,10 +62,8 @@
       return true;
     });
   }
-  function juntar(a, b) {
-    var M = {};
-    [].concat(a || [], b || []).forEach(function (x) { if (!x || !x.id) return; var y = M[x.id]; if (!y || (x.em || 0) > (y.em || 0)) M[x.id] = x; });
-    return limpar(Object.keys(M).map(function (k) { return M[k]; }));
+  function juntar(a, b) {   // v92: a junção é do motor base (a mesma dos moldes)
+    return limpar((G.SOTBASE || require('./sot-base.js')).juntarPorId(a, b));
   }
   function abertos(L) { return limpar(L || ler()).filter(function (x) { return !x.apagado && !x.fora; }); }
   function historico(L) { return limpar(L || ler()).filter(function (x) { return !x.apagado && x.fora; }); }

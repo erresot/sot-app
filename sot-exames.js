@@ -509,7 +509,7 @@ const ALIAS = [
 const MAPA_AB = { HB: 'Hb', HT: 'Ht', LEUCO: 'Leuco', PLAQ: 'Plaq', TP: 'TP', INR: 'INR', TTPA: 'TTPA', FIBRI: 'Fib', CR: 'Cr', UR: 'Ur', NA: 'Na', K: 'K', GLIC: 'Glic' };
 const MAPA_ORDEM = ['HB', 'HT', 'LEUCO', 'PLAQ', 'TP', 'INR', 'TTPA', 'FIBRI', 'CR', 'UR', 'NA', 'K', 'GLIC'];
 const NOME_EXTRA = { HBA1C: 'HbA1c', ALB: 'Alb', BHCG: 'β-hCG', 'AC LAT': 'Ac Lat', FIBRI: 'Fib', CAT: 'Cat', LDH: 'LDH' };
-const SEMACENTO = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+const SEMACENTO = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
 function abDe(nome) {
   const u = SEMACENTO(nome).replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   for (const [ab, re] of ALIAS) if (re.test(u)) return ab;

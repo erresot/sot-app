@@ -21,19 +21,21 @@ const TIPOS = [
   { k: 'tesq', t: 'Tração esquelética', nome: 'tração esquelética', est: 'fio', fio: 1 },
   { k: 'tcut', t: 'Tração cutânea', nome: 'tração cutânea', est: 'cut', semPert: 1 }
 ];
+// v92: as frases vêm do banco do Evoluir (sot-frases.js) — antes eram cópia
+const FR = G.SOTFRASES || require('./sot-frases.js');
 const EST = {   // cada grupo: uma escolha só
-  fk: [['normoposicionados e firmes', 'normoposicionados e frouxos', 'mal posicionados e firmes', 'mal posicionados e frouxos']],
-  fix: [['estável', 'instável'], ['com conexões firmes', 'com conexões frouxas']],
-  fio: [['fio firme', 'fio frouxo']],
-  cut: [['bem posicionada', 'mal posicionada'], ['sem lesões de pele', 'com lesões de pele']]
+  fk: [FR.grupo('Posicionamento e fixação (plural)').filter(f => f !== 'normoposicionados, fixos e firmes')],
+  fix: [FR.grupo('Fixador (estabilidade)'), FR.grupo('Fixador (conexões)')],
+  fio: [FR.grupo('Tração esquelética (fio)')],
+  cut: [['bem posicionada', 'mal posicionada'], FR.grupo('Tração cutânea (pele)')]
 };
 const FIO = ['transtibial', 'transcalcânea', 'supracondiliana femoral'];
-const PERT = ['sem saída de secreção ativa ou passiva em seus pertuitos', 'com saída de secreção serosa em seus pertuitos', 'com saída de secreção sero-hemática em seus pertuitos', 'com saída de secreção purulenta em seus pertuitos', 'com hiperemia em seus pertuitos'];
+const PERT = FR.grupo('Secreção em pertuitos');
 const PERT_T = ['sem secreção', 'serosa', 'sero-hemática', 'purulenta', 'hiperemia'];
 const tipo = k => TIPOS.find(t => t.k === k) || null;
 const novo = k => ({ tipo: k || '', onde: '', trans: '', art: '', de: '', para: '', fio: '', est: [], pert: '' });
 const tx = s => String(s == null ? '' : s).trim();
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (G.SOTBASE || require('./sot-base.js')).esc;   // v92: motor base
 
 function texto(m) {
   const T = m && tipo(m.tipo); if (!T) return '';

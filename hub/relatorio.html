@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="sot-serif">
-<head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('../index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script>
+<html lang="pt-BR" class="sot-serif sot-folha">
+<head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script>
 <meta charset="UTF-8">
 <title>Gerador de Relatório - Ortopedia HCFAMEMA</title>
 <!-- Powered by Fernando G. -->
@@ -470,9 +470,7 @@ function fieldSpan(value, placeholder){
   }
   return `<span class="fld empty">${escapeHtml(placeholder)}</span>`;
 }
-function escapeHtml(s){
-  return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-}
+function escapeHtml(s){ return SOTBASE.esc(s||""); }   // v92: motor base
 
 function getVals(){
   return {
@@ -600,7 +598,7 @@ document.getElementById("formSide").addEventListener("input", e => {
 });
 
 // ===== Base CID-10 + autocomplete =====
-function norm(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+function norm(s){ return SOTBASE.low(s); }
 
 let CID_LIST = [];
 const cidPronto = fetch("cid10.txt").then(r => r.text()).then(t => { CID_LIST = t.split("\n").filter(Boolean).map(line => {

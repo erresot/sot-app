@@ -1,4 +1,4 @@
-<!doctype html><html><head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('../index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
+<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <title>Anamnese PS Orto</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -336,7 +336,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none}
 (function(){
 const $=s=>document.querySelector(s);
 function el(tag,a={},...kids){const e=document.createElement(tag);for(const k in a){if(k==='class')e.className=a[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),a[k]);else if(k==='text')e.textContent=a[k];else e.setAttribute(k,a[k]);}kids.flat().forEach(c=>c!=null&&e.append(c));return e;}
-const pad=n=>String(n).padStart(2,'0');
+const pad=SOTDATA.p2;   // v92: motor de datas
 const fmt=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 const isoToBr=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`;};
 const joinPt=a=>a.length<=1?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
@@ -415,9 +415,7 @@ const FONTE=['equipe assistente','acompanhante','prontuário','equipe do SAMU','
 const FONTE_ART={'equipe assistente':'a equipe assistente','acompanhante':'o acompanhante','prontuário':'o prontuário','equipe do SAMU':'a equipe do SAMU','equipe do resgate':'a equipe do resgate'};
 
 /* regiões */
-const REG_L=[['ombro','ombro',0],['clavicula','clavícula',1],['escapula','escápula',1],['braco','braço',0],['cotovelo','cotovelo',0],['antebraco','antebraço',0],['punho','punho',0],['mao','mão',1],['dedosmao','dedos da mão',1],
- ['quadril','quadril',0],['coxa','coxa',1],['joelho','joelho',0],['perna','perna',1],['tornozelo','tornozelo',0],['pe','pé',0],['halux','hálux',0],['dedospe','dedos do pé',0]];
-const REG_M=[['cranio','crânio'],['face','face'],['cerv','coluna cervical'],['torac','coluna torácica'],['lomb','coluna lombar'],['sacro','sacro / cóccix'],['pelve','pelve'],['torax','tórax'],['abd','abdome']];
+const REG_L=SOTREG.AN_L, REG_M=SOTREG.AN_M;   // v92: motor de regiões (sot-regioes.js)
 const REG={};REG_L.forEach(r=>REG[r[0]]={n:r[1],f:r[2]});REG_M.forEach(r=>REG[r[0]]={n:r[1].replace(' / ','/'),f:0});
 function regName(key){const[b,s]=key.split('|');const r=REG[b];if(!r)return b;if(!s)return r.n;const adj=s==='D'?(r.f?'direita':'direito'):(r.f?'esquerda':'esquerdo');return `${r.n} ${adj}`;}
 
@@ -450,7 +448,7 @@ let caps=true;try{const c=localStorage.getItem(CAPS);if(c!==null)caps=c==='1';}c
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* v74 (fragmento): as datas do texto valem para o MOMENTO DO ATENDIMENTO (S.ref = 1º toque), não para a hora em que a tela abre */
 const refMs=()=>S.ref||Date.now();const refD=(dd=0)=>new Date(refMs()-dd*864e5);
-const isoDe=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const isoDe=SOTDATA.isoDe;
 const futuro=iso=>!!iso&&iso>isoDe(refD());
 const minDe=t=>{if(!t)return -1;const[h,m]=t.split(':');return (+h)*60+(+m||0);};
 const minRef=()=>{const d=refD();return d.getHours()*60+d.getMinutes();};
@@ -1023,16 +1021,22 @@ let resetArm=null;$('#resetBtn').addEventListener('click',e=>{const b=e.currentT
 /* ---------- corpo 3D ---------- */
 let paint3d=()=>{};
 (function init3d(){
- if(!window.THREE){$('#stage').hidden=true;$('#topoHint').textContent='use a lista';return;}
+ if(!window.THREE||!window.SOTCORPO3D){$('#stage').hidden=true;$('#topoHint').textContent='use a lista';return;}
  const stage=$('#stage');
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
- stage.prepend(renderer.domElement);
- const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(32,1,0.1,100);cam.position.set(0,0.1,14.5);
- scene.add(new THREE.HemisphereLight(0xffffff,0x667788,0.85));const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(3,6,8);scene.add(dl);
- const dl2=new THREE.DirectionalLight(0xffffff,0.35);dl2.position.set(-4,2,-8);scene.add(dl2);
- const body=new THREE.Group();scene.add(body);const meshes=[];
+ // v92: cena, luzes, câmera, girar e tocar vêm do motor sot-corpo3d.js; aqui fica só o corpo da Anamnese e o que cada peça marca
+ let hovered=null;
+ function sides(){const back=!C3.frente();$('#sideL').textContent=back?'E':'D';$('#sideR').textContent=back?'D':'E';}
+ const C3=SOTCORPO3D.criar(stage,{anexar:'prepend',cam:{fov:32,perto:0.1,longe:100,pos:[0,0.1,14.5]},
+  luzes:{hemi:[0xffffff,0x667788,0.85],dl:[0.75,3,6,8],dl2:[0.35,-4,2,-8]},
+  ajustar:(cam)=>{const th=2*Math.tan(cam.fov*Math.PI/360);cam.position.z=Math.max(8.5/th,3.4/(th*cam.aspect));},
+  limiar:6,hoverSoMouse:true,aoGirar:sides,
+  aoPassar:(a)=>{const p=a?keyDe(a):null;const m=p?a.obj:null;$('#hoverLbl').textContent=p?cap(regName(p)):'Toque numa região';if(m!==hovered){hovered=m;paint3d();}},
+  aoSair:()=>{if(hovered){hovered=null;paint3d();}},
+  aoTocar:(a)=>{const k=keyDe(a);if(k){toggleIn(S.topo,k);$('#hoverLbl').textContent=(S.topo.includes(k)?'Marcado: ':'Removido: ')+regName(k);renderAll();}},
+  aoTema:()=>paint3d()});
+ const THREE=C3.THREE,meshes=[];
  function add(geo,x,y,z,data,rz,sz){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({roughness:.65,metalness:.05}));
-  m.position.set(x,y-3.95,z);if(rz)m.rotation.z=rz;if(sz)m.scale.z=sz;m.userData=data;body.add(m);meshes.push(m);return m;}
+  m.position.set(x,y-3.95,z);if(rz)m.rotation.z=rz;if(sz)m.scale.z=sz;m.userData=data;C3.add(m);meshes.push(m);return m;}
  const S_=(r)=>new THREE.SphereGeometry(r,24,16),C=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,22),B=(x,y,z)=>new THREE.BoxGeometry(x,y,z);
  add(S_(.42),0,7.35,0,{front:'face|',back:'cranio|'});
  add(C(.17,.19,.42),0,6.8,0,{key:'cerv|'});
@@ -1053,35 +1057,15 @@ let paint3d=()=>{};
   add(S_(.13),g*.36,.72,0,{key:`tornozelo|${s}`});
   add(B(.24,.18,.64),g*.36,.56,.17,{key:`pe|${s}`});
  });
- const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let hovered=null;
  function keysOf(m){const d=m.userData;if(d.key)return[d.key];if(d.pelvis)return['quadril|D','quadril|E','pelve|','sacro|'];return[d.front,d.back];}
- function pickHit(cx,cy){const r=renderer.domElement.getBoundingClientRect();ndc.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);
-  ray.setFromCamera(ndc,cam);const hit=ray.intersectObjects(meshes)[0];if(!hit)return null;const d=hit.object.userData;
-  if(d.key)return{m:hit.object,key:d.key};const lp=body.worldToLocal(hit.point.clone());const front=lp.z>0;
-  if(d.pelvis){if(!front&&Math.abs(lp.x)<.22)return{m:hit.object,key:'sacro|'};return{m:hit.object,key:`quadril|${lp.x<0?'D':'E'}`};}
-  return{m:hit.object,key:front?d.front:d.back};}
+ function keyDe(a){const d=a.obj.userData;if(d.key)return d.key;const lp=a.local;const front=lp.z>0;
+  if(d.pelvis){if(!front&&Math.abs(lp.x)<.22)return'sacro|';return`quadril|${lp.x<0?'D':'E'}`;}
+  return front?d.front:d.back;}
  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';}
- function draw(){renderer.render(scene,cam);}
  paint3d=function(){const base=new THREE.Color(css('--body3d')),hov=new THREE.Color(css('--body3d-hover')),acc=new THREE.Color(css('--accent'));
-  meshes.forEach(m=>{const on=keysOf(m).some(k=>S.topo.includes(k));m.material.color.copy(on?acc:(hovered===m?hov:base));});draw();};
- function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h);cam.aspect=w/h;
-  const th=2*Math.tan(cam.fov*Math.PI/360);cam.position.z=Math.max(8.5/th,3.4/(th*cam.aspect));cam.updateProjectionMatrix();draw();}
- new ResizeObserver(size).observe(stage);size();
- function sides(){const back=Math.cos(body.rotation.y)<0;$('#sideL').textContent=back?'E':'D';$('#sideR').textContent=back?'D':'E';}
- let down=null;
- stage.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,rot:body.rotation.y,moved:false};stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing';});
- stage.addEventListener('pointermove',e=>{
-  if(down){const dx=e.clientX-down.x;if(Math.abs(dx)>6||Math.abs(e.clientY-down.y)>6)down.moved=true;if(down.moved){body.rotation.y=down.rot+dx*0.012;sides();draw();}return;}
-  if(e.pointerType!=='mouse')return;const p=pickHit(e.clientX,e.clientY);const m=p?p.m:null;
-  $('#hoverLbl').textContent=p?cap(regName(p.key)):'Toque numa região';if(m!==hovered){hovered=m;paint3d();}});
- stage.addEventListener('pointerleave',()=>{if(hovered){hovered=null;paint3d();}});
- stage.addEventListener('pointerup',e=>{stage.style.cursor='grab';if(down&&!down.moved){const p=pickHit(e.clientX,e.clientY);
-  if(p){toggleIn(S.topo,p.key);$('#hoverLbl').textContent=(S.topo.includes(p.key)?'Marcado: ':'Removido: ')+regName(p.key);renderAll();}}down=null;});
- stage.addEventListener('pointercancel',()=>{down=null;stage.style.cursor='grab';});
- $('#vFront').addEventListener('click',()=>{body.rotation.y=0;sides();draw();});
- $('#vBack').addEventListener('click',()=>{body.rotation.y=Math.PI;sides();draw();});
- try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>paint3d());}catch(e){}
- new MutationObserver(()=>paint3d()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  meshes.forEach(m=>{const on=keysOf(m).some(k=>S.topo.includes(k));m.material.color.copy(on?acc:(hovered===m?hov:base));});C3.desenhar();};
+ $('#vFront').addEventListener('click',()=>C3.girar(0));
+ $('#vBack').addEventListener('click',()=>C3.girar(Math.PI));
 })();
 
 function novoPaciente(){const custom=S.custom;S=fresh(S.mode);S.custom=custom;$('#retoma').hidden=true;inicial=true;renderAll();inicial=false;}

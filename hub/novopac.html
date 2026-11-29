@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('../index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script>
+<head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Novo Paciente · Internograma SOT</title>
@@ -88,7 +88,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-off
 .pop .w{font:600 15px ui-monospace,Menlo,monospace}
 .drp{font:12px ui-monospace,monospace;display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
 </style>
-<script src="../campos.js"></script>
+<script src="../sot-campos.js"></script>
 <script src="../sot-datas.js"></script><script src="../sot-linha.js"></script><script src="../sot-exames.js"></script><script src="../sot-escala.js"></script><script src="../sot-med.js"></script><script src="ocr/sot-ocr.js"></script>
 <link rel="stylesheet" href="sot-tema.css">
 </head>
@@ -323,18 +323,17 @@ const { KEEP, ACC, PEND, HEAD, build, fixAcc, titleTok, fmtCase } = SOTLINHA;   
 /* ===================== HELPERS ===================== */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
-const deacc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const pad=n=>String(n).padStart(2,'0');
-const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const deacc=SOTBASE.semAcento;   // v92: motor base
+const pad=SOTDATA.p2;
+const todayISO=SOTDATA.hojeISO;   // v92: motor de datas
 function fromBR(s,yRef){if(!s)return'';const m=s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(!m)return'';let y=m[3]||(yRef||new Date().getFullYear());y=String(y);if(y.length===2)y='20'+y;return y+'-'+pad(m[2])+'-'+pad(m[1])}
-const br=iso=>{if(!iso)return'';const[y,m,d]=iso.split('-');return d+'/'+m+'/'+y};
-const toD=iso=>{const[y,m,d]=iso.split('-').map(Number);return Date.UTC(y,m-1,d)};
-const diff=(a,b)=>Math.round((toD(b)-toD(a))/864e5); // b - a
-const addDays=(iso,n)=>{const t=new Date(toD(iso)+n*864e5);return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())};
+const br=SOTDATA.br;
+const diff=SOTDATA.diasEntre; // b - a
+const addDays=SOTDATA.addDia;
 function ageAt(nasc,ref){if(!nasc||!ref)return'';const[a,b,c]=nasc.split('-').map(Number),[x,y,z]=ref.split('-').map(Number);let k=x-a;if(y<b||(y===b&&z<c))k--;return k}
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=SOTBASE.esc;
 
 /* ===================== PARSER ===================== */
 function parse(raw){

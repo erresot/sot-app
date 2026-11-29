@@ -1,4 +1,4 @@
-<!doctype html><html><head><script>/* SOT: esta página só abre depois da senha do app */(function(){var ok=false;try{ok=sessionStorage.getItem('sot-ok')==='1'&&Date.now()-(+localStorage.getItem('sot-ult')||0)<15*60000;}catch(e){}if(window.top===window&&!ok){location.replace(new URL('../index.html',location.href).href);return;}var u=0;function m(){var n=Date.now();if(n-u>20000){u=n;try{localStorage.setItem('sot-ult',String(n));}catch(e){}}}['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,m,{capture:true,passive:true});});})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
+<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <title>Condutas PS Ortopedia</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -532,7 +532,7 @@ details.lab textarea{width:100%;margin-top:6px;padding:8px 10px;font-family:var(
 <script src="../sot-exames.js"></script>
 <script src="../sot-escala.js"></script>
 <script src="../sot-med.js"></script>
-<script src="../sot-ficha.js"></script>
+<script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-imob.js"></script><script src="../sot-ficha.js"></script>
 <script>
 (function(){
 "use strict";
@@ -542,49 +542,30 @@ const ESC=window.SOTESCALA||null, EXM=window.SOTEXAMES||null;
 /* ---------- Dados ---------- */
 const GEN=['SOLTURA DE MATERIAL DE SÍNTESE','QUEBRA DE MATERIAL DE SÍNTESE','PERDA DE REDUÇÃO','CORPO ESTRANHO RADIOPACO'];
 const REG={
- cervical:{n:'COLUNA CERVICAL',g:'f',seg:'COLUNA',lat:false,ach:['FRATURA DE C1','FRATURA DE C2 (ODONTOIDE)','FRATURA DE COLUNA CERVICAL BAIXA','LUXAÇÃO FACETÁRIA CERVICAL','FRATURA DE PROCESSO ESPINHOSO'],clin:['CERVICALGIA','CONTUSÃO']},
- toracica:{n:'COLUNA TORÁCICA',g:'f',seg:'COLUNA',lat:false,ach:['FRATURA DE CORPO VERTEBRAL TORÁCICO','FRATURA DE ARCOS COSTAIS','FRATURA DE ESTERNO'],clin:['DORSALGIA','CONTUSÃO']},
- lombar:{n:'COLUNA LOMBAR',g:'f',seg:'COLUNA',lat:false,ach:['FRATURA DE CORPO VERTEBRAL LOMBAR','FRATURA DE PROCESSO TRANSVERSO','FRATURA DE SACRO'],clin:['LOMBALGIA MECÂNICA','LOMBOCIATALGIA','SÍNDROME DA CAUDA EQUINA (SUSPEITA)','CONTUSÃO']},
- pelve:{n:'BACIA',g:'f',seg:'MMII',lat:false,ach:['FRATURA DE RAMOS ILIO E ISQUIOPÚBICOS','FRATURA DE ANEL PÉLVICO','FRATURA DE ACETÁBULO','FRATURA DE ASA DO ILÍACO'],clin:['CONTUSÃO']},
- ombro:{n:'OMBRO',g:'m',seg:'MMSS',lat:true,ach:['FRATURA DE ÚMERO PROXIMAL','FRATURA-LUXAÇÃO DO ÚMERO PROXIMAL','FRATURA DE CLAVÍCULA','FRATURA DE ESCÁPULA','FRATURA DE TUBÉRCULO MAIOR','LUXAÇÃO GLENOUMERAL ANTERIOR','LUXAÇÃO GLENOUMERAL POSTERIOR','LUXAÇÃO ACROMIOCLAVICULAR','LUXAÇÃO ESTERNOCLAVICULAR'],clin:['CONTUSÃO','TENDINOPATIA DO MANGUITO ROTADOR','BURSITE SUBACROMIAL']},
- braco:{n:'BRAÇO',g:'m',seg:'MMSS',lat:true,ach:['FRATURA DE DIÁFISE DO ÚMERO'],clin:['CONTUSÃO','RUPTURA DO TENDÃO DO BÍCEPS']},
- cotovelo:{n:'COTOVELO',g:'m',seg:'MMSS',lat:true,ach:['FRATURA SUPRACONDILIANA DO ÚMERO','FRATURA DE ÚMERO DISTAL','FRATURA DE CÔNDILO LATERAL DO ÚMERO','FRATURA DE EPICÔNDILO MEDIAL','FRATURA DE OLÉCRANO','FRATURA DE CABEÇA DO RÁDIO','FRATURA DE PROCESSO CORONOIDE','LUXAÇÃO DE COTOVELO'],clin:['CONTUSÃO','BURSITE OLECRANIANA','PRONAÇÃO DOLOROSA','EPICONDILITE LATERAL']},
- antebraco:{n:'ANTEBRAÇO',g:'m',seg:'MMSS',lat:true,ach:['FRATURA DE DIÁFISE DOS OSSOS DO ANTEBRAÇO','FRATURA DE DIÁFISE DO RÁDIO','FRATURA DE DIÁFISE DA ULNA','FRATURA-LUXAÇÃO DE MONTEGGIA','FRATURA-LUXAÇÃO DE GALEAZZI'],clin:['CONTUSÃO','SÍNDROME COMPARTIMENTAL (SUSPEITA)']},
- punho:{n:'PUNHO',g:'m',seg:'MMSS',lat:true,ach:['FRATURA DE RÁDIO DISTAL','FRATURA DE ESTILOIDE ULNAR','FRATURA DE ESCAFOIDE','FRATURA DE PIRAMIDAL','LUXAÇÃO PERILUNAR','LUXAÇÃO DO SEMILUNAR'],clin:['ENTORSE','CONTUSÃO','SUSPEITA CLÍNICA DE FRATURA DE ESCAFOIDE','TENOSSINOVITE DE DE QUERVAIN']},
- mao:{n:'MÃO',g:'f',seg:'MMSS',lat:true,ach:['FRATURA DE 5º METACARPO','FRATURA DE BASE DO 1º METACARPO','FRATURA DE METACARPO','FRATURA DE FALANGE PROXIMAL','FRATURA DE FALANGE MÉDIA','FRATURA DE FALANGE DISTAL','LUXAÇÃO INTERFALANGEANA','LUXAÇÃO METACARPOFALANGEANA'],clin:['CONTUSÃO','FERIMENTO CORTOCONTUSO','LESÃO DE TENDÃO EXTENSOR','LESÃO DE TENDÃO FLEXOR','LESÃO DE LEITO UNGUEAL','PARONÍQUIA','ABSCESSO']},
- quadril:{n:'QUADRIL',g:'m',seg:'MMII',lat:true,ach:['FRATURA DE FÊMUR PROXIMAL','FRATURA DE COLO DO FÊMUR','FRATURA TRANSTROCANTERIANA','FRATURA SUBTROCANTERIANA','FRATURA DE CABEÇA FEMORAL','LUXAÇÃO DE QUADRIL','LUXAÇÃO DE ARTROPLASTIA DE QUADRIL'],clin:['CONTUSÃO','ARTRITE SÉPTICA (SUSPEITA)','SINOVITE TRANSITÓRIA']},
- coxa:{n:'COXA',g:'f',seg:'MMII',lat:true,ach:['FRATURA DE DIÁFISE DO FÊMUR'],clin:['CONTUSÃO','LESÃO MUSCULAR']},
- joelho:{n:'JOELHO',g:'m',seg:'MMII',lat:true,ach:['FRATURA DE PATELA','FRATURA DE PLATÔ TIBIAL','FRATURA DE FÊMUR DISTAL','FRATURA DE ESPINHA TIBIAL','LUXAÇÃO DE PATELA','LUXAÇÃO DE JOELHO','LUXAÇÃO DE ARTROPLASTIA DE JOELHO','DERRAME ARTICULAR'],clin:['ENTORSE','CONTUSÃO','LESÃO LIGAMENTAR (SUSPEITA)','BURSITE PRÉ-PATELAR','ARTRITE SÉPTICA (SUSPEITA)']},
- perna:{n:'PERNA',g:'f',seg:'MMII',lat:true,ach:['FRATURA DE DIÁFISE DA TÍBIA','FRATURA DE DIÁFISE DA FÍBULA','FRATURA DE DIÁFISE DOS OSSOS DA PERNA'],clin:['CONTUSÃO','LESÃO MUSCULAR','SÍNDROME COMPARTIMENTAL (SUSPEITA)']},
- tornozelo:{n:'TORNOZELO',g:'m',seg:'MMII',lat:true,ach:['FRATURA DE MALÉOLO LATERAL','FRATURA DE MALÉOLO MEDIAL','FRATURA BIMALEOLAR','FRATURA TRIMALEOLAR','FRATURA DE PILÃO TIBIAL','FRATURA DE TILLAUX','FRATURA-LUXAÇÃO DE TORNOZELO'],clin:['ENTORSE','CONTUSÃO','LESÃO DO TENDÃO CALCÂNEO (SUSPEITA)']},
- pe:{n:'PÉ',g:'m',seg:'MMII',lat:true,ach:['FRATURA DE CALCÂNEO','FRATURA DE TÁLUS','FRATURA DE NAVICULAR','LUXAÇÃO TALONAVICULAR','FRATURA DE BASE DO 5º METATARSO','FRATURA DE METATARSO','FRATURA DE FALANGE DO PÉ','FRATURA DE HÁLUX','LESÃO DE LISFRANC','LUXAÇÃO INTERFALANGEANA DO PÉ'],clin:['ENTORSE','CONTUSÃO','FERIMENTO CORTOCONTUSO','ABSCESSO','PÉ DIABÉTICO INFECTADO']}
+ cervical:{...SOTREG.cd('cervical'),ach:['FRATURA DE C1','FRATURA DE C2 (ODONTOIDE)','FRATURA DE COLUNA CERVICAL BAIXA','LUXAÇÃO FACETÁRIA CERVICAL','FRATURA DE PROCESSO ESPINHOSO'],clin:['CERVICALGIA','CONTUSÃO']},
+ toracica:{...SOTREG.cd('toracica'),ach:['FRATURA DE CORPO VERTEBRAL TORÁCICO','FRATURA DE ARCOS COSTAIS','FRATURA DE ESTERNO'],clin:['DORSALGIA','CONTUSÃO']},
+ lombar:{...SOTREG.cd('lombar'),ach:['FRATURA DE CORPO VERTEBRAL LOMBAR','FRATURA DE PROCESSO TRANSVERSO','FRATURA DE SACRO'],clin:['LOMBALGIA MECÂNICA','LOMBOCIATALGIA','SÍNDROME DA CAUDA EQUINA (SUSPEITA)','CONTUSÃO']},
+ pelve:{...SOTREG.cd('pelve'),ach:['FRATURA DE RAMOS ILIO E ISQUIOPÚBICOS','FRATURA DE ANEL PÉLVICO','FRATURA DE ACETÁBULO','FRATURA DE ASA DO ILÍACO'],clin:['CONTUSÃO']},
+ ombro:{...SOTREG.cd('ombro'),ach:['FRATURA DE ÚMERO PROXIMAL','FRATURA-LUXAÇÃO DO ÚMERO PROXIMAL','FRATURA DE CLAVÍCULA','FRATURA DE ESCÁPULA','FRATURA DE TUBÉRCULO MAIOR','LUXAÇÃO GLENOUMERAL ANTERIOR','LUXAÇÃO GLENOUMERAL POSTERIOR','LUXAÇÃO ACROMIOCLAVICULAR','LUXAÇÃO ESTERNOCLAVICULAR'],clin:['CONTUSÃO','TENDINOPATIA DO MANGUITO ROTADOR','BURSITE SUBACROMIAL']},
+ braco:{...SOTREG.cd('braco'),ach:['FRATURA DE DIÁFISE DO ÚMERO'],clin:['CONTUSÃO','RUPTURA DO TENDÃO DO BÍCEPS']},
+ cotovelo:{...SOTREG.cd('cotovelo'),ach:['FRATURA SUPRACONDILIANA DO ÚMERO','FRATURA DE ÚMERO DISTAL','FRATURA DE CÔNDILO LATERAL DO ÚMERO','FRATURA DE EPICÔNDILO MEDIAL','FRATURA DE OLÉCRANO','FRATURA DE CABEÇA DO RÁDIO','FRATURA DE PROCESSO CORONOIDE','LUXAÇÃO DE COTOVELO'],clin:['CONTUSÃO','BURSITE OLECRANIANA','PRONAÇÃO DOLOROSA','EPICONDILITE LATERAL']},
+ antebraco:{...SOTREG.cd('antebraco'),ach:['FRATURA DE DIÁFISE DOS OSSOS DO ANTEBRAÇO','FRATURA DE DIÁFISE DO RÁDIO','FRATURA DE DIÁFISE DA ULNA','FRATURA-LUXAÇÃO DE MONTEGGIA','FRATURA-LUXAÇÃO DE GALEAZZI'],clin:['CONTUSÃO','SÍNDROME COMPARTIMENTAL (SUSPEITA)']},
+ punho:{...SOTREG.cd('punho'),ach:['FRATURA DE RÁDIO DISTAL','FRATURA DE ESTILOIDE ULNAR','FRATURA DE ESCAFOIDE','FRATURA DE PIRAMIDAL','LUXAÇÃO PERILUNAR','LUXAÇÃO DO SEMILUNAR','LUXAÇÃO RADIOULNAR DISTAL'],clin:['ENTORSE','CONTUSÃO','SUSPEITA CLÍNICA DE FRATURA DE ESCAFOIDE','TENOSSINOVITE DE DE QUERVAIN']},
+ mao:{...SOTREG.cd('mao'),ach:['FRATURA DE 5º METACARPO','FRATURA DE BASE DO 1º METACARPO','FRATURA DE METACARPO','FRATURA DE FALANGE PROXIMAL','FRATURA DE FALANGE MÉDIA','FRATURA DE FALANGE DISTAL','LUXAÇÃO INTERFALANGEANA','LUXAÇÃO METACARPOFALANGEANA','LUXAÇÃO CARPOMETACARPAL'],clin:['CONTUSÃO','FERIMENTO CORTOCONTUSO','LESÃO DE TENDÃO EXTENSOR','LESÃO DE TENDÃO FLEXOR','LESÃO DE LEITO UNGUEAL','PARONÍQUIA','ABSCESSO']},
+ quadril:{...SOTREG.cd('quadril'),ach:['FRATURA DE FÊMUR PROXIMAL','FRATURA DE COLO DO FÊMUR','FRATURA TRANSTROCANTERIANA','FRATURA SUBTROCANTERIANA','FRATURA DE CABEÇA FEMORAL','LUXAÇÃO DE QUADRIL','LUXAÇÃO DE ARTROPLASTIA DE QUADRIL'],clin:['CONTUSÃO','ARTRITE SÉPTICA (SUSPEITA)','SINOVITE TRANSITÓRIA']},
+ coxa:{...SOTREG.cd('coxa'),ach:['FRATURA DE DIÁFISE DO FÊMUR'],clin:['CONTUSÃO','LESÃO MUSCULAR']},
+ joelho:{...SOTREG.cd('joelho'),ach:['FRATURA DE PATELA','FRATURA DE PLATÔ TIBIAL','FRATURA DE FÊMUR DISTAL','FRATURA DE ESPINHA TIBIAL','LUXAÇÃO DE PATELA','LUXAÇÃO DE JOELHO','LUXAÇÃO DE ARTROPLASTIA DE JOELHO','DERRAME ARTICULAR'],clin:['ENTORSE','CONTUSÃO','LESÃO LIGAMENTAR (SUSPEITA)','BURSITE PRÉ-PATELAR','ARTRITE SÉPTICA (SUSPEITA)']},
+ perna:{...SOTREG.cd('perna'),ach:['FRATURA DE DIÁFISE DA TÍBIA','FRATURA DE DIÁFISE DA FÍBULA','FRATURA DE DIÁFISE DOS OSSOS DA PERNA'],clin:['CONTUSÃO','LESÃO MUSCULAR','SÍNDROME COMPARTIMENTAL (SUSPEITA)']},
+ tornozelo:{...SOTREG.cd('tornozelo'),ach:['FRATURA DE MALÉOLO LATERAL','FRATURA DE MALÉOLO MEDIAL','FRATURA BIMALEOLAR','FRATURA TRIMALEOLAR','FRATURA DE PILÃO TIBIAL','FRATURA DE TILLAUX','FRATURA-LUXAÇÃO DE TORNOZELO','LUXAÇÃO TALOCRURAL'],clin:['ENTORSE','CONTUSÃO','LESÃO DO TENDÃO CALCÂNEO (SUSPEITA)']},
+ pe:{...SOTREG.cd('pe'),ach:['FRATURA DE CALCÂNEO','FRATURA DE TÁLUS','FRATURA DE NAVICULAR','LUXAÇÃO TALONAVICULAR','FRATURA DE BASE DO 5º METATARSO','FRATURA DE METATARSO','FRATURA DE FALANGE DO PÉ','FRATURA DE HÁLUX','LESÃO DE LISFRANC','LUXAÇÃO SUBTALAR','LUXAÇÃO METATARSOFALANGEANA','LUXAÇÃO INTERFALANGEANA DO PÉ'],clin:['ENTORSE','CONTUSÃO','FERIMENTO CORTOCONTUSO','ABSCESSO','PÉ DIABÉTICO INFECTADO']}
 };
 const CLIN_GEN=['CELULITE','INFECÇÃO DE FERIDA OPERATÓRIA'];
-const IMOB={
- MMSS:['TIPOIA SIMPLES','VELPEAU','TALA AXILOPALMAR','GESSO AXILOPALMAR','TALA ANTEBRAQUIOPALMAR','GESSO ANTEBRAQUIOPALMAR','GESSO PINÇA DE CONFEITEIRO','LUVA GESSADA','TALA GESSADA EM GOTEIRA ULNAR','GESSO COM INCLUSÃO DO POLEGAR (SPICA)','TALA METÁLICA','ESPARADRAPAGEM','TALA INTRINSIC PLUS'],
- MMII:['TALA SUROPODÁLICA','GESSO SUROPODÁLICO (BOTA GESSADA)','BOTA GESSADA COM SALTO','TALA INGUINOMALEOLAR','GESSO INGUINOMALEOLAR','GESSO INGUINOPODÁLICO','IMOBILIZADOR DE JOELHO','BOTA IMOBILIZADORA','ENFAIXAMENTO COMPRESSIVO','ESPARADRAPAGEM'],
- COLUNA:['COLAR PHILADELPHIA','COLETE TLSO','COLETE DE JEWETT']
-};
-// COMPATIBILIDADE região → o que pode aparecer (tabela do serviço, 25/11/2026). Sem região marcada: tudo, por segmento.
-const IMOB_REG={
- ombro:['TIPOIA SIMPLES','VELPEAU'],
- braco:['VELPEAU','TIPOIA SIMPLES','GESSO PINÇA DE CONFEITEIRO','TALA AXILOPALMAR'],
- cotovelo:['TALA AXILOPALMAR','GESSO AXILOPALMAR','TIPOIA SIMPLES','VELPEAU'],
- antebraco:['TALA AXILOPALMAR','GESSO AXILOPALMAR','TALA ANTEBRAQUIOPALMAR','GESSO ANTEBRAQUIOPALMAR','GESSO PINÇA DE CONFEITEIRO'],
- punho:['TALA ANTEBRAQUIOPALMAR','GESSO ANTEBRAQUIOPALMAR','TALA AXILOPALMAR','GESSO AXILOPALMAR','GESSO COM INCLUSÃO DO POLEGAR (SPICA)'],
- mao:['LUVA GESSADA','TALA GESSADA EM GOTEIRA ULNAR','GESSO COM INCLUSÃO DO POLEGAR (SPICA)','TALA METÁLICA','ESPARADRAPAGEM','TALA ANTEBRAQUIOPALMAR','TALA INTRINSIC PLUS'],
- pelve:[], quadril:[], coxa:[],
- joelho:['IMOBILIZADOR DE JOELHO','TALA INGUINOMALEOLAR','GESSO INGUINOMALEOLAR'],
- perna:['TALA INGUINOMALEOLAR','GESSO INGUINOPODÁLICO','TALA SUROPODÁLICA','GESSO SUROPODÁLICO (BOTA GESSADA)'],
- tornozelo:['TALA SUROPODÁLICA','GESSO SUROPODÁLICO (BOTA GESSADA)','BOTA GESSADA COM SALTO','BOTA IMOBILIZADORA','ENFAIXAMENTO COMPRESSIVO'],
- pe:['TALA SUROPODÁLICA','GESSO SUROPODÁLICO (BOTA GESSADA)','BOTA IMOBILIZADORA','ESPARADRAPAGEM','ENFAIXAMENTO COMPRESSIVO'],
- cervical:['COLAR PHILADELPHIA'], toracica:['COLETE TLSO','COLETE DE JEWETT'], lombar:['COLETE TLSO','COLETE DE JEWETT']
-};
+// v92: imobilizações no motor sot-imob.js (lista, por região e a regra da heparina)
+const IMOB=SOTIMOB.IMOB, IMOB_REG=SOTIMOB.IMOB_REG;
 const REGRA_REG={'REGRA DO TORNOZELO DE OTTAWA NEGATIVA (SEM INDICAÇÃO DE RADIOGRAFIA)':['tornozelo','pe'],
  'REGRA DO JOELHO DE OTTAWA NEGATIVA (SEM INDICAÇÃO DE RADIOGRAFIA)':['joelho'],
  'CANADIAN C-SPINE RULE DE BAIXO RISCO (SEM INDICAÇÃO DE IMAGEM)':['cervical']};
-// imobilizações de membro inferior que pedem anticoagulação profilática na alta (esparadrapagem e enfaixamento ficam de fora)
-const IMOB_MMII_TEV=IMOB.MMII.filter(x=>!/ESPARADRAPAGEM|ENFAIXAMENTO/.test(x));
+const IMOB_MMII_TEV=SOTIMOB.TEV;
 const DESC=['SEM DESVIO','DESVIADA','COMINUTIVA','INTRA-ARTICULAR','PATOLÓGICA'];
 // pares que não podem sair juntos no mesmo achado
 const DESC_EXCL=[['SEM DESVIO','DESVIADA'],['EM GALHO VERDE','COMINUTIVA'],['EM TORO (SUBPERIOSTEAL)','DESVIADA'],['EM TORO (SUBPERIOSTEAL)','COMINUTIVA'],['EM TORO (SUBPERIOSTEAL)','INTRA-ARTICULAR'],['EM TORO (SUBPERIOSTEAL)','EM GALHO VERDE']];
@@ -632,7 +613,7 @@ const nomeReg=r=>{const R=REG[r.k];return R.n+(r.side?' '+lado(r.side,R.g):'');}
 const joinE=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' E '+a[a.length-1];
 const regsTxt=()=>S.regs.length?joinE(S.regs.map(nomeReg)):LACUNA;
 const segs=()=>[...new Set(S.regs.map(r=>REG[r.k].seg))];
-const fmtData=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+const fmtData=SOTDATA.brDe;   // v92: motor de datas
 const ehFinal=()=>S.fase==='final'||S.fase==='completo', ehInter=()=>S.fase==='inter', comInicial=()=>S.fase==='inicial'||S.fase==='completo';
 const temExposta=()=>!!S.expIni;   // exposta é do exame físico: um marcador só, na conduta inicial ou no resultado
 const rxAchado=()=>S.exs.some(e=>e.tipo==='RADIOGRAFIAS'&&(e.st==='achado'||e.st==='traco'||e.st==='linha'));
@@ -734,6 +715,7 @@ function cirQuando(){
   return {q:d<=0?'hoje':d===1?'amanha':'depois', vespera:fmtData(v)};
 }
 function cirLinha(){
+  if(S.urg&&luxSemSucesso()&&U(S.cirNome)===U(luxCirNome())) return U(S.cirNome)+' EM CENTRO CIRÚRGICO NA URGÊNCIA'+(S.cirData?' EM '+dataBR(S.cirData):'');   // v90
   const nome=' ('+(U(S.cirNome)||LACUNA)+')';
   if(S.urg) return 'PROCEDIMENTO CIRÚRGICO DE URGÊNCIA'+nome+(S.cirData?' EM '+dataBR(S.cirData):'');
   return 'PROCEDIMENTO CIRÚRGICO'+nome+' EM '+(S.cirData?dataBR(S.cirData):'DATA A DEFINIR');
@@ -787,7 +769,7 @@ function labsPreop(){
 }
 // v87: ECG e avaliação cardiológica ligados com > 45 anos ou cardiopatia (motor sot-med.js)
 const cardiop=()=>!!(window.SOTMED&&SOTMED.cardiaco(S.cmbEl+' '+S.mucEl));
-const precisaECG=()=>(parseInt(S.idade,10)||0)>45||cardiop();
+const precisaECG=()=>SOTMED.ecg(S.idade,S.cmbEl+' '+S.mucEl);   // v92: regra inteira no motor (antes: conta de idade repetida aqui)
 const labsNaConduta=()=>ehFinal()&&(S.desf==='intern'||S.desf==='eletiva')&&S.preop==='ok';
 
 /* --- itens --- */
@@ -945,7 +927,7 @@ function itemsFor(key){
       else if(S.preop==='sold') add('preop','PRÉ-OPERATÓRIOS (SOLICITADOS)',true);   // v87: mesmos estados das avaliações
       else if(S.preop==='ok') labsPreop().forEach((l,i)=>add('preop'+(i||''),l,true));
       else add('preop','PRÉ-OPERATÓRIOS (CHECAR)',true);
-      const maior=(parseInt(S.idade,10)||0)>45;
+      const maior=SOTMED.maior45(S.idade);
       add('ecg','ECG ('+(S.ecgSt||'SOLICITAR')+')',precisaECG());add('rxt','RX DE TÓRAX ('+(S.rxtSt||'SOLICITAR')+')',precisaECG());   // v87: RX de tórax logo abaixo do ECG, mesma regra
       add('cardio',avalTxt('AVALIAÇÃO CARDIOLÓGICA',S.cardio,S.cardioObs),maior||cardiop());
       add('anest',avalTxt('AVALIAÇÃO ANESTÉSICA',S.anest,S.anestObs),maior);
@@ -995,7 +977,7 @@ function itemsFor(key){
     // v87: pré-operatórios — colhidos aqui (SOLICITADOS), checar, ou os resultados
     if(S.preop==='ok') labsPreop().forEach((l,i)=>add('preop'+(i||''),l,true));
     else add('preop','PRÉ-OPERATÓRIOS ('+({sol:'SOLICITAR',sold:'SOLICITADOS'}[S.preop]||'CHECAR')+')',true);   // v87: Solicitar · Solicitados · Checar · resultados
-    const maior=(parseInt(S.idade,10)||0)>45;
+    const maior=SOTMED.maior45(S.idade);
     add('ecg','ECG ('+(S.ecgSt||'SOLICITAR')+')',precisaECG());add('rxt','RX DE TÓRAX ('+(S.rxtSt||'SOLICITAR')+')',precisaECG());   // v87: RX de tórax logo abaixo do ECG, mesma regra
     add('cardio',avalTxt('AVALIAÇÃO CARDIOLÓGICA',S.cardio,S.cardioObs),maior||cardiop());
     add('anest',avalTxt('AVALIAÇÃO ANESTÉSICA',S.anest,S.anestObs),maior);
@@ -1026,7 +1008,7 @@ function achadoTxt(){
   return a.length?joinE(a):LACUNA;
 }
 const dataBR=iso=>{const p=(iso||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:LACUNA;};
-const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const hojeISO=SOTDATA.hojeISO;
 // v83: RX em 4 graus (sem achado · achado nítido · traço sugestivo · linha sugestiva); exame de fora: "RX EXTERNO dd/mm/aaaa: …", "TC EXTERNA …"
 const RX_ST=[['normal','Sem fratura / luxação'],['achado','Achado nítido'],['traco','Traço sugestivo'],['linha','Linha sugestiva']];
 const ehAchado=st=>st==='achado'||st==='traco'||st==='linha';
@@ -1066,8 +1048,8 @@ function resultadoLinhas(){
 }
 const REAV=SOTFICHA.REAV;   // v89: frases da reavaliação vêm do motor (as mesmas do Atendimento)
 function assNome(txt,idx){
-  const R=resolve(txt,idx); const t=U(txt).replace(/^(DRA?\.?\s+)/,'');
-  return {nome:t, tit:R.p?ESC.titulo(R.p.n):(/^DRA\b/.test(U(txt))?'DRA':'DR')};
+  const R=resolve(txt,idx); const q=ESC.quem(txt,R.p||null);   // v92: assinatura padrão no motor da escala (DR · DRA · EQUIPE)
+  return {nome:q.nome, tit:q.tit};
 }
 function gerar(){
   const b=S.hifen?'- ':'', sep=S.sepTraco?'---':'';
@@ -1108,7 +1090,7 @@ function gerar(){
 }
 
 /* ---------- UI ---------- */
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=SOTBASE.esc;   // v92: motor base
 function segBind(id,get,set){
   const el=$(id);
   el.addEventListener('click',e=>{const bt=e.target.closest('button[data-v]');if(!bt)return;set(bt.dataset.v);update();});
@@ -1159,7 +1141,16 @@ const LUX={
  PAT:{n:'LUXAÇÃO DE PATELA',reg:'joelho',tec:['EXTENSÃO DO JOELHO COM PRESSÃO MEDIAL SOBRE A PATELA'],imob:'IMOBILIZADOR DE JOELHO'},
  TOR:{n:'FRATURA-LUXAÇÃO DE TORNOZELO',reg:'tornozelo',tec:['TRAÇÃO LONGITUDINAL COM CORREÇÃO DA DEFORMIDADE'],imob:'TALA SUROPODÁLICA'},
  TN:{n:'LUXAÇÃO TALONAVICULAR',reg:'pe',tec:['TRAÇÃO LONGITUDINAL COM CORREÇÃO DA DEFORMIDADE'],imob:'TALA SUROPODÁLICA'},
- IFP:{n:'LUXAÇÃO INTERFALANGEANA DO PÉ',reg:'pe',tec:['TRAÇÃO LONGITUDINAL COM PRESSÃO SOBRE A BASE DA FALANGE LUXADA'],imob:'ESPARADRAPAGEM'}
+ IFP:{n:'LUXAÇÃO INTERFALANGEANA DO PÉ',reg:'pe',tec:['TRAÇÃO LONGITUDINAL COM PRESSÃO SOBRE A BASE DA FALANGE LUXADA'],imob:'ESPARADRAPAGEM'},
+ // v90 (28/11): luxações novas — a LAC fica de fora (não se reduz no PS; cirurgia eletiva)
+ TC:{n:'LUXAÇÃO TALOCRURAL',reg:'tornozelo',tec:['TRAÇÃO LONGITUDINAL COM CORREÇÃO DA DEFORMIDADE'],imob:'TALA SUROPODÁLICA'},
+ ST:{n:'LUXAÇÃO SUBTALAR',reg:'pe',tec:['TRAÇÃO LONGITUDINAL COM FLEXÃO DO JOELHO E CORREÇÃO DA DEFORMIDADE'],imob:'TALA SUROPODÁLICA'},
+ TMT:{n:'LUXAÇÃO TARSOMETATARSAL (LISFRANC)',al:['LESÃO DE LISFRANC'],reg:'pe',tec:['TRAÇÃO LONGITUDINAL COM CORREÇÃO DA DEFORMIDADE'],imob:'TALA SUROPODÁLICA'},
+ MTF:{n:'LUXAÇÃO METATARSOFALANGEANA',reg:'pe',tec:['TRAÇÃO LONGITUDINAL COM PRESSÃO SOBRE A BASE DA FALANGE LUXADA'],imob:'ESPARADRAPAGEM'},
+ EC:{n:'LUXAÇÃO ESTERNOCLAVICULAR',reg:'ombro',tec:['TRAÇÃO EM ABDUÇÃO COM EXTENSÃO DO OMBRO'],imob:'TIPOIA SIMPLES'},
+ PD:{n:'SUBLUXAÇÃO DA CABEÇA DO RÁDIO (PRONAÇÃO DOLOROSA)',al:['PRONAÇÃO DOLOROSA'],reg:'cotovelo',tec:['SUPINAÇÃO COM FLEXÃO DO COTOVELO','HIPERPRONAÇÃO'],imob:'',an:'SEM ANESTESIA (APENAS ANALGESIA)'},
+ RUD:{n:'LUXAÇÃO RADIOULNAR DISTAL',reg:'punho',tec:['SUPINAÇÃO OU PRONAÇÃO COM PRESSÃO DIRETA SOBRE A CABEÇA DA ULNA'],imob:'TALA AXILOPALMAR'},
+ CMC:{n:'LUXAÇÃO CARPOMETACARPAL',reg:'mao',tec:['TRAÇÃO LONGITUDINAL COM PRESSÃO SOBRE A BASE DO METACARPO'],imob:'TALA ANTEBRAQUIOPALMAR'}
 };
 // o que examinar no neurovascular, por região
 const NV={ombro:'SENSIBILIDADE DA REGIÃO DELTOIDEA, PULSO RADIAL E PERFUSÃO DISTAL',
@@ -1186,10 +1177,15 @@ const tent=n=>{n=pos(n);return (n||LACUNA)+(n==='1'?' TENTATIVA':' TENTATIVAS');
 function primeiraFratura(){const a=S.ach.find(x=>/FRATURA/.test(x.t));return a?a.t+(a.side?' À '+(a.side==='D'?'DIREITA':'ESQUERDA'):''):'';}
 // articulação da redução: só pelo achado marcado (nunca adivinhada pela região); sem achado → em branco
 function luxDoContexto(){
-  return Object.keys(LUX).find(k=>S.ach.some(a=>a.t===LUX[k].n||(k==='GU_ANT'&&a.t==='LUXAÇÃO GLENOUMERAL')))||'';
+  const al=k=>[LUX[k].n].concat(LUX[k].al||[]);   // v90: apelidos (Lisfranc, pronação dolorosa, que pode vir pelo diagnóstico clínico)
+  return Object.keys(LUX).find(k=>S.ach.some(a=>al(k).includes(a.t)||(k==='GU_ANT'&&a.t==='LUXAÇÃO GLENOUMERAL'))||(S.clin||[]).some(c=>al(k).includes(c&&c.t)))||'';
 }
 const LUX_DIGITAL=['MCF','IFM','IFP'];
-const anestPadraoLux=art=>!art||art==='OUTRA'?'':LUX_DIGITAL.includes(art)?'BLOQUEIO DIGITAL':'ANALGESIA E SEDAÇÃO';
+const luxNome=o=>{const L=LUX[o.art];return L?L.n+ladoReg(L.reg):o.art==='OUTRA'?L_(o.artTxt):LACUNA;};
+// v90: luxação que não reduziu no PS → internação, urgência, cirurgia "REDUÇÃO DE <LUXAÇÃO>" (o médico pode mudar)
+const luxSemSucesso=()=>pOn('luxacao')&&S.pr.luxacao.res==='NAO';
+const luxCirNome=()=>'REDUÇÃO DE '+luxNome(S.pr.luxacao);
+const anestPadraoLux=art=>!art||art==='OUTRA'?'':LUX[art]&&LUX[art].an?LUX[art].an:LUX_DIGITAL.includes(art)?'BLOQUEIO DIGITAL':'ANALGESIA E SEDAÇÃO';
 // controle radiográfico ainda não visto: no intermediário que aguarda o RX pós-redução sai "AGUARDA"
 const ctrlTxt=v=>U(v)||(ehInter()&&S.agu.includes('rxpos')?'AGUARDA':LACUNA);
 // campos: [chave, rótulo, tipo, opções/placeholder, obrigatório?]
@@ -1198,16 +1194,16 @@ const PROCS=[
  {k:'luxacao',n:'Redução incruenta de luxação',
   d:()=>{const art=luxDoContexto();return {art,tec:art?LUX[art].tec[0]:'OUTRA',anest:anestPadraoLux(art),tent:'',res:'',ctrl:''};},
   f:o=>[['art','Articulação','sel',[['','— (preencher)']].concat(Object.keys(LUX).filter(luxOk).map(k=>[k,LUX[k].n]),[['OUTRA','OUTRA (ESCREVER)']])],
-        o.art==='OUTRA'?['artTxt','Qual luxação','txt','Ex.: luxação acromioclavicular']:null,
-        ['tec','Manobra','sel',(LUX[o.art]||{tec:[]}).tec.concat(['OUTRA'])],
+        o.art==='OUTRA'?['artTxt','Qual luxação','txt','Ex.: luxação de primeira metacarpofalangeana']:null,
+        ['tec','Manobra','sel',(LUX[o.art]||{tec:[]}).tec.concat(['OUTRA',['NAO','NÃO DESCREVER']])],
         o.tec==='OUTRA'?['tecTxt','Descreva a manobra','txt','']:null,...AN_F,['tent','Tentativas','num'],
         ['res','Resultado','sel',[['','— (preencher)'],['OBTIDA','REDUÇÃO OBTIDA'],['NAO','SEM SUCESSO']]],
         o.res!=='NAO'?['ctrl','Controle radiográfico pós-redução','sel',[['','— (ainda não visto)'],'ARTICULAÇÃO REDUZIDA E CONGRUENTE','ARTICULAÇÃO REDUZIDA, SEM NOVAS FRATURAS','REDUÇÃO INCOMPLETA']]:null],
-  txt:o=>{const L=LUX[o.art];const nm=L?L.n+ladoReg(L.reg):o.art==='OUTRA'?L_(o.artTxt):LACUNA;const man=o.tec==='OUTRA'?L_(o.tecTxt):L_(o.tec);
-    const r=o.res==='OBTIDA'?'COM REDUÇÃO OBTIDA':o.res==='NAO'?'SEM SUCESSO NA REDUÇÃO':'COM REDUÇÃO '+LACUNA;
-    const out=['REALIZADA REDUÇÃO INCRUENTA DE '+nm+sob(o)+', PELA MANOBRA DE '+man+', APÓS '+tent(o.tent)+', '+r];
-    if(o.res==='NAO') out.push('INDICADA REDUÇÃO SOB ANESTESIA EM CENTRO CIRÚRGICO'); else out.push('CONTROLE RADIOGRÁFICO PÓS-REDUÇÃO: '+ctrlTxt(o.ctrl));
-    return out;}},
+  txt:o=>{const nm=luxNome(o);const man=o.tec==='NAO'?'':', PELA MANOBRA DE '+(o.tec==='OUTRA'?L_(o.tecTxt):L_(o.tec));   // v90: "NÃO DESCREVER" tira a manobra
+    // v90 (28/11): sem sucesso → "REALIZADA TENTATIVA DE REDUÇÃO … SEM SUCESSO"; a ida ao centro cirúrgico vai na CONDUTA (cirLinha)
+    if(o.res==='NAO') return ['REALIZADA TENTATIVA DE REDUÇÃO INCRUENTA DE '+nm+sob(o)+man+', APÓS '+tent(o.tent)+', SEM SUCESSO'];
+    const r=o.res==='OBTIDA'?'COM REDUÇÃO OBTIDA':'COM REDUÇÃO '+LACUNA;
+    return ['REALIZADA REDUÇÃO INCRUENTA DE '+nm+sob(o)+man+', APÓS '+tent(o.tent)+', '+r,'CONTROLE RADIOGRÁFICO PÓS-REDUÇÃO: '+ctrlTxt(o.ctrl)];}},
  {k:'fratura',n:'Redução incruenta de fratura',
   d:()=>({alvo:'',man:'TRAÇÃO E CONTRATRAÇÃO COM CORREÇÃO DA DEFORMIDADE',anest:S.regs.some(r=>r.k==='punho'||r.k==='antebraco')?'BLOQUEIO DE HEMATOMA':'',tent:'',ctrl:''}),
   f:o=>[['alvo','Fratura (em branco: o achado marcado)','txt',primeiraFratura()||'EX.: FRATURA DE RÁDIO DISTAL À ESQUERDA'],
@@ -1331,7 +1327,9 @@ $('procList').addEventListener('change',e=>{const t=e.target;
   const k=t.dataset.pk,f=t.dataset.f; if(!k||!f) return;
   if(t.type==='checkbox'){S.pr[k][f]=t.checked;update();return;}
   if(t.tagName==='SELECT'){const ant=S.pr[k][f];S.pr[k][f]=t.value;
-    if(k==='luxacao'&&f==='art'){S.pr[k].tec=LUX[t.value]?LUX[t.value].tec[0]:'OUTRA';if(!S.pr[k].anest||S.pr[k].anest===anestPadraoLux(ant))S.pr[k].anest=anestPadraoLux(t.value);}
+    if(k==='luxacao'&&f==='art'){S.pr[k].tec=LUX[t.value]?LUX[t.value].tec[0]:'OUTRA';if(!S.pr[k].anest||S.pr[k].anest===anestPadraoLux(ant))S.pr[k].anest=anestPadraoLux(t.value);
+      if(S.pr[k].res==='NAO'&&S.cirNome&&ant!==t.value&&U(S.cirNome)===U('REDUÇÃO DE '+luxNome(Object.assign({},S.pr[k],{art:ant})))) S.cirNome=luxCirNome();}
+    if(k==='luxacao'&&f==='res'&&t.value==='NAO'){S.desf='intern';S.urg=true;if(!U(S.cirNome))S.cirNome=luxCirNome();writeForm();if(typeof syncDesf==='function')syncDesf();}   // v90
     update();}});
 $('procList').addEventListener('input',e=>{const t=e.target;const k=t.dataset.pk,f=t.dataset.f;if(!k||!f||t.tagName==='SELECT'||t.type==='checkbox')return;S.pr[k][f]=t.value;
   const fl=t.closest('.fld.req');if(fl)fl.classList.toggle('vazio',t.type==='number'?!pos(t.value):!t.value.trim());update('pr');});
@@ -1705,23 +1703,38 @@ $('copiarPac').addEventListener('click',()=>copiar($('saidaPac')));
 /* ---------- Modelo 3D ---------- */
 function initMap(){
   const stage=$('stage');
-  if(!window.THREE){stage.insertAdjacentHTML('beforeend','<p class="note" style="padding:40px 16px">Modelo 3D indisponível. Use a seleção manual abaixo.</p>');return;}
-  let renderer;
-  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){stage.insertAdjacentHTML('beforeend','<p class="note" style="padding:40px 16px">WebGL indisponível. Use a seleção manual abaixo.</p>');return;}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  stage.appendChild(renderer.domElement);
-  const scene=new THREE.Scene();
-  const cam=new THREE.PerspectiveCamera(28,1,.1,20);
-  cam.position.set(0,.95,4.3);cam.lookAt(0,.86,0);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x667770,.85));
-  const dl=new THREE.DirectionalLight(0xffffff,.65);dl.position.set(1.5,3,3);scene.add(dl);
-  const dl2=new THREE.DirectionalLight(0xffffff,.35);dl2.position.set(-2,1,-3);scene.add(dl2);
-  const body=new THREE.Group();scene.add(body);
+  if(!window.THREE||!window.SOTCORPO3D){stage.insertAdjacentHTML('beforeend','<p class="note" style="padding:40px 16px">Modelo 3D indisponível. Use a seleção manual abaixo.</p>');return;}
+  // v92: cena, luzes, câmera, girar e tocar vêm do motor sot-corpo3d.js; aqui fica só o corpo das Condutas e o que cada peça marca
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const pick=[];
+  let hover=null,C3=null,floor=null;
+  function colors(){
+    if(!C3)return;const THREE=C3.THREE;
+    const bone=new THREE.Color(css('--bone')),acc=new THREE.Color(css('--accent')),hov=new THREE.Color(css('--bone-hover'));
+    C3.corpo.children.forEach(m=>{const u=m.userData;if(!u)return;
+      const sel=u.key&&S.regs.some(r=>r.k===u.key&&r.side===(REG[u.key].lat?u.side:''));
+      m.material.color.copy(sel?acc:(m===hover?hov:bone));});
+    floor.material.color.set(css('--line'));
+    const front=C3.frente();
+    $('lblL').textContent=front?'D':'E';$('lblR').textContent=front?'E':'D';
+    $('viewLbl').textContent=front?'VISTA ANTERIOR':'VISTA POSTERIOR';
+    C3.desenhar();
+  }
+  try{C3=SOTCORPO3D.criar(stage,{anexar:'append',cam:{fov:28,perto:.1,longe:20,pos:[0,.95,4.3],alvo:[0,.86,0]},
+    luzes:{hemi:[0xffffff,0x667770,.85],dl:[.65,1.5,3,3],dl2:[.35,-2,1,-3]},estilo:false,
+    ajustar:(cam)=>{const fit=Math.max(1,1.9/(cam.aspect*1.25));cam.position.set(0,.95,4.3*Math.min(fit,1.7));cam.lookAt(0,.86,0);},
+    limiar:4,soX:true,hoverSoMouse:false,laco:true,retDe:'stage',aoGirar:colors,
+    aoPassar:(a,e)=>{const o=a?a.obj:null;if(o!==hover){hover=o;colors();}
+      const tip=$('tip');
+      if(o){const R=REG[o.userData.key];tip.hidden=false;tip.textContent=R.n+(R.lat?' '+lado(o.userData.side,R.g):'');const r=stage.getBoundingClientRect();tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';stage.style.cursor='pointer';}
+      else{tip.hidden=true;stage.style.cursor='grab';}},
+    aoTocar:(a)=>toggleReg(a.obj.userData.key,a.obj.userData.side),
+    aoSair:()=>{hover=null;$('tip').hidden=true;colors();},
+    aoTema:()=>setTimeout(colors,30)});}
+  catch(e){stage.insertAdjacentHTML('beforeend','<p class="note" style="padding:40px 16px">WebGL indisponível. Use a seleção manual abaixo.</p>');return;}
+  const THREE=C3.THREE;
   const V=(x,y,z)=>new THREE.Vector3(x,y,z||0);
   function mat(){return new THREE.MeshStandardMaterial({color:css('--bone'),roughness:.75,metalness:0});}
-  function add(geo,pos,key,side,quat){const m=new THREE.Mesh(geo,mat());m.position.copy(pos);if(quat)m.quaternion.copy(quat);m.userData={key,side};body.add(m);if(key)pick.push(m);return m;}
+  function add(geo,pos,key,side,quat){const m=new THREE.Mesh(geo,mat());m.position.copy(pos);if(quat)m.quaternion.copy(quat);m.userData={key,side};C3.add(m,!!key);return m;}
   function limb(a,b,r,key,side){const d=new THREE.Vector3().subVectors(b,a);const len=d.length();const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize());
     return add(new THREE.CylinderGeometry(r*.88,r,len,24),a.clone().add(b).multiplyScalar(.5),key,side,q);}
   const sph=(r)=>new THREE.SphereGeometry(r,24,18);
@@ -1745,55 +1758,16 @@ function initMap(){
     add(sph(.045),V(s*.11,.098),'tornozelo',side);
     add(new THREE.BoxGeometry(.085,.055,.21),V(s*.11,.035,.055),'pe',side);
   });
-  const floor=new THREE.Mesh(new THREE.CircleGeometry(.42,48),new THREE.MeshBasicMaterial({color:css('--line'),transparent:true,opacity:.6}));
-  floor.rotation.x=-Math.PI/2;floor.position.y=.005;scene.add(floor);
-
-  let hover=null,need=true;
-  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-  function colors(){
-    const bone=new THREE.Color(css('--bone')),acc=new THREE.Color(css('--accent')),hov=new THREE.Color(css('--bone-hover'));
-    body.children.forEach(m=>{const u=m.userData;if(!u)return;
-      const sel=u.key&&S.regs.some(r=>r.k===u.key&&r.side===(REG[u.key].lat?u.side:''));
-      m.material.color.copy(sel?acc:(m===hover?hov:bone));});
-    floor.material.color.set(css('--line'));
-    const front=Math.cos(body.rotation.y)>=0;
-    $('lblL').textContent=front?'D':'E';$('lblR').textContent=front?'E':'D';
-    $('viewLbl').textContent=front?'VISTA ANTERIOR':'VISTA POSTERIOR';
-    need=true;
-  }
-  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;
-    const fit=Math.max(1,1.9/ (cam.aspect*1.25));cam.position.set(0,.95,4.3*Math.min(fit,1.7));cam.lookAt(0,.86,0);cam.updateProjectionMatrix();need=true;}
-  new ResizeObserver(resize).observe(stage);resize();
-  function hit(ev){const r=stage.getBoundingClientRect();ndc.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,cam);
-    const h=ray.intersectObjects(pick,false);return h.length?h[0].object:null;}
-  let down=null,dragged=false,targetRot=0;
-  stage.addEventListener('pointerdown',e=>{down={x:e.clientX,rot:body.rotation.y};dragged=false;stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing';});
-  stage.addEventListener('pointermove',e=>{
-    if(down){const dx=e.clientX-down.x;if(Math.abs(dx)>4)dragged=true;if(dragged){body.rotation.y=down.rot+dx*.012;targetRot=body.rotation.y;colors();}return;}
-    const o=hit(e);if(o!==hover){hover=o;colors();}
-    const tip=$('tip');
-    if(o){const R=REG[o.userData.key];tip.hidden=false;tip.textContent=R.n+(R.lat?' '+lado(o.userData.side,R.g):'');const r=stage.getBoundingClientRect();tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';stage.style.cursor='pointer';}
-    else{tip.hidden=true;stage.style.cursor='grab';}
-  });
-  const endDrag=e=>{if(!down)return;if(!dragged){const o=hit(e);if(o)toggleReg(o.userData.key,o.userData.side);}down=null;stage.style.cursor='grab';};
-  stage.addEventListener('pointerup',endDrag);
-  stage.addEventListener('pointercancel',()=>{down=null;});
-  stage.addEventListener('pointerleave',()=>{if(!down){hover=null;$('tip').hidden=true;colors();}});
-  let anim=null;
-  function rotTo(t){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let cur=body.rotation.y;const tau=Math.PI*2;cur=((cur%tau)+tau)%tau;body.rotation.y=cur;let d=t-cur;if(d>Math.PI)d-=tau;if(d<-Math.PI)d+=tau;targetRot=cur+d;
-    if(reduce){body.rotation.y=targetRot;colors();return;}
-    cancelAnimationFrame(anim);const step=()=>{body.rotation.y+=(targetRot-body.rotation.y)*.18;colors();if(Math.abs(targetRot-body.rotation.y)>.002)anim=requestAnimationFrame(step);else{body.rotation.y=targetRot;colors();}};step();}
-  $('vFront').addEventListener('click',()=>rotTo(0));
-  $('vBack').addEventListener('click',()=>rotTo(Math.PI));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(colors,30));
-  new MutationObserver(()=>setTimeout(colors,30)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  (function loop(){if(need){renderer.render(scene,cam);need=false;}requestAnimationFrame(loop);})();
+  floor=new THREE.Mesh(new THREE.CircleGeometry(.42,48),new THREE.MeshBasicMaterial({color:css('--line'),transparent:true,opacity:.6}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=.005;C3.cena.add(floor);
+  $('vFront').addEventListener('click',()=>C3.girar(0,true));
+  $('vBack').addEventListener('click',()=>C3.girar(Math.PI,true));
   window.__map={sync:colors};colors();
 }
 
 // v81: a tela Atendimento lê o texto daqui e passa o que já se sabe (região, lado, sugestões). Nada aqui muda o texto do programa sozinho.
 window.__condutas={gerar:gerar,
+  teste:fn=>fn({S,LUX,RX,ligaProc,update}),   // v90: só para os testes automáticos (como __anamnese.teste)
   estado:()=>({reav:S.reav,fase:S.fase,regs:S.regs.map(r=>({k:r.k,side:r.side})),extrasIni:S.extrasIni.slice(),chk:Object.assign({},S.chk)}),
   aplicar:o=>{o=o||{};
     (o.tirar||[]).forEach(r=>{const i=S.regs.findIndex(x=>x.k===r.k&&x.side===(REG[r.k]&&REG[r.k].lat?r.side:''));if(i>=0)S.regs.splice(i,1);});
