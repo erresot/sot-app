@@ -151,7 +151,7 @@ function calcular(){
     if (/\d\s*Arquivo\b|^\s*Arquivo\s*$/m.test(txt0)) fazer.push({ q: quem, t: 'Chip “Arquivo” esquecido na coluna 1 — pode tirar.' });
     if (p.alta) fazer.push({ q: quem, t: 'Está na seção ALTAS (lista do plantonista da noite) — já saiu? Retirar do internograma.' });
     try { var po = A.progPosOp(p, alvo); if (po.alta && po.alta.dias === 0 && !p.alta) fazer.push({ q: quem, t: 'Programação: alta prevista hoje — passar para ALTAS quando liberada.' }); } catch(e){}
-    try { var ex = A.pedidoExames(p, alvo); ex.pend.concat(ex.avisos).forEach(function(t){ fazer.push({ q: quem, t: '🧪 ' + t }); }); } catch(e){}
+    // v96 (29/11): avisos de exames saíram daqui — ficam só no marcador do paciente na Enfermaria (divisão combinada: Atualizador = DIH e dias das coisas).
     lista.push({ p: p, quem: quem, muds: muds });
   });
   // cabeçalho

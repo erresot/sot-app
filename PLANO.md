@@ -1,31 +1,116 @@
 # PLANO — SOT APP
 
-Situação em **25/11/2026 (v75)**. Prioridade combinada: **primeiro organizar o que já foi feito**, depois seguir com funções novas.
+Situação em **29/11/2026 — v96 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
-## 1. O que já está pronto
+## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
-- **Enfermaria:** importação do internograma (Google Doc e PDF), lista de leitos com busca, modo compacto e prontuário; ficha com visita beira-leito por toques, fotos, pré-operatório, avaliação e notas; pendências; evoluções; agenda com dupla checagem e mapa cirúrgico; segurar alta; laudos por OCR; quem saiu do internograma (igual em todos os aparelhos); backup.
+Tudo da v88 à v96 está publicado e espera o uso real. Anotar o que falhar e trazer print.
+- [ ] Mini-kanban em 2 aparelhos (quadro + Drive, Atendimento ↔ quadro, print do kanban do hospital).
+- [ ] Impressão (folha de visita e relatórios).
+- [ ] Atendimento do PS completo (Anamnese → Exame → Condutas, um Copiar só) e o molde para a 1ª evolução.
+- [ ] Material externo (FK, fixadores, trações, transarticular) no Exame do PS, no Montar evolução e no molde.
+- [ ] Luxações no PS (incluindo "sem sucesso" → centro cirúrgico na urgência).
+- [ ] Assinatura (ASS DR / ASS DRA / ASS EQUIPE).
+- [ ] Edema em cruzes e frases do Exame do PS iguais às do Evoluir.
+- [ ] Ícones novos (claro e escuro) e barra "Ver texto · Copiar".
+- [ ] Atualizador de Internograma no uso real (v67–v70; 1º uso pode pedir a Google Docs API).
+
+## 2. Aprovado — aguardando a vez
+
+- Nada no momento. (29/11: a programação pós-op do Orienta → pendências/ficha já estava feita na v65; a eletiva não terá texto para o paciente — **só o retorno é entregue**; feriados: **ignorar**, a instituição tem feriados próprios — a véspera útil segue pulando só fim de semana e feriados nacionais fixos.)
+
+## 3. Em discussão — decidir antes de fazer
+
+### Exames de rotina
+- Já feito (v66): regra rotina × urgência e avisos "pedir hoje na rotina" / "atrasado: pedir na urgência?".
+- **Decidido (29/11):**
+  - intervalo padrão **48 h**; intervalos especiais (24 h, 72 h, semanal, sem rotina) o usuário escolhe por paciente;
+  - **corte = o internograma**: o app considera o que está escrito nele (atualizado à mão), não um horário;
+  - pacotes: **não fazer** (o sistema hospitalar já tem o botão de pedido certo);
+  - **marcar valores fora da referência**: **já existe desde a v14** (`app/22-exames-ref.js`: valores fora da faixa em vermelho na ficha; etiqueta no card só para Hb ≤ 10 com cirurgia proposta). Falta só decidir se outros valores também viram etiqueta (flag) no card;
+  - **ler a data do último exame no internograma:** o Claude precisa estudar os internogramas reais (só leitura, pelo leitor do app) e aprender como as datas de exame são escritas.
+
+### Atualização da manhã
+- **Já coberta pelo Atualizador (conferido 29/11):** lista por paciente dos números que mudam hoje, "Para você resolver", avisos de exames e alta prevista, paciente repetido ala + ALTAS. Não vira programa novo.
+- **Divisão combinada (29/11):**
+  - **Atualizador** = só os números do dia: DIH e dias das coisas (PO, POI → 1 PO, dias de fratura/queda/déficit) e cabeçalho.
+  - **Enfermaria** = marcador (flag) de exames no paciente: intervalo 48 h padrão (especiais por paciente), "pedir hoje na rotina" / "atrasado", valores fora da referência.
+  - Data do último exame lida melhor no internograma: depende do estudo dos internogramas reais (só leitura) — fazer primeiro.
+  - ✅ v96: os avisos de exames saíram do Atualizador (ficam só na Enfermaria).
+
+### Atualizador de Internograma — próximos passos
+- **Decidido (29/11): por enquanto o app/Claude não atualiza nada sozinho** — só mostra, o usuário corrige à mão.
+- Aplicar as correções direto no Doc (Apps Script ou app) — hoje a conta do app só lê; só se um dia ganhar permissão (decisão do usuário).
+- Memória do app para contadores sem data; PDF: separar fichas juntadas; aviso de PDF sem texto.
+
+### Agilidade e padronização (ideias de 29/11 — **futuro**, nada feito)
+- **(1) Expansor de texto com lacunas** (o "Espanso do serviço"), motor `sot-atalhos.js` carregado em todos os campos de texto, como o `sot-icones.js`:
+  - gatilho `..` (no celular o `;` fica na 2ª página do teclado), listinha que filtra enquanto digita; "Desfeito? ↶" / Ctrl+Z;
+  - lacunas: escolha `{DIREITO|ESQUERDO}`, texto livre, número, data; variáveis automáticas `{hoje}`, `{ass}` (escala), `{leito}`, `{dih}`, `{po}`;
+  - lado e nível **nunca** pré-preenchidos (lacuna obrigatória, entra no contador "lacuna em branco");
+  - fora de senha, busca e campos numéricos;
+  - oficiais = lidos dos motores que já existem (`SOTFRASES`, `SOTIMOB`, `SOTMEC`), sem duplicar; pessoais no aparelho + Drive (Ajustes › Meus atalhos), com "propor para o serviço";
+  - não muda o texto gerado pelos programas: só escreve onde hoje se escreve à mão.
+- **(2) Atalhos no ícone + "Compartilhar para o SOT"** (só Android/Chrome com app instalado; iPhone não tem):
+  - segurar o ícone → Condutas PS, Ler foto da folha, Leitos, Mapa (manifesto + `?abrir=…` ao iniciar);
+  - `share_target`: o `sw.js` recebe imagem/texto, guarda no aparelho e pergunta o destino (OCR da folha, Novo paciente, anexar ao leito X, Mapa, Exames Updater, colar na evolução). Nada sai do celular.
+- **(3) Fila de colagem** no computador do hospital (sem instalar nada): texto em blocos (HMA → exame → conduta), "próximo" a cada colagem. Exportar atalhos para Espanso/AutoHotkey/teclado do celular (conferir aparelho por aparelho). **Não** fazer script que preencha o prontuário sozinho (exige TI e mexe com dado de paciente).
+- **(4) Busca de comandos + combos de caso típico:**
+  - campo único (lupa no topo / Ctrl+K), sem acento e com sinônimos dos motores (regiões, mecanismos, apelidos das luxações): `lux ombro`, `1260`, `evo 1260`, `imprimir`, `noturno`, `rx joelho`; cada resultado diz o que vai fazer; paciente só pelo que está no aparelho;
+  - combos = sequência de toques gravada ("Salvar como combo", só as escolhas, sem dados do paciente). Ex.: fx distal do rádio · redução + gesso · alta; entorse de tornozelo · bota · alta; fx de colo de fêmur · internação;
+  - texto continua o do serviço (o combo aperta os mesmos botões); itens marcados "veio do combo — conferir"; lado e exame físico sempre em branco.
+- **(5) Hotkeys dentro do app**, motor `sot-teclas.js` + tela de ajuda (`?`):
+  - gerais: Ctrl+K busca; Alt+1…5 Leitos/Pendências/Evoluções/Agenda/Ajustes; Alt+H OrthoHub; Esc fecha/volta;
+  - lista: ↑↓ (J/K), Enter abre, V/E/P marca visitado/evoluído/prescrito, C copia a evolução;
+  - programas de texto: Ctrl+Enter copiar; Alt+L próxima lacuna; Alt+→/← seção; Ctrl+Shift+C fila de colagem;
+  - sem modificador não age enquanto digita; não usar Ctrl+N/T/W; testar Alt+letra no Windows (menu do Chrome).
+- **Outras:** gestos no card (direita = visitado, esquerda = evoluído, segurar = copiar), "igual a ontem" a um toque, ditado nos campos livres (incerto: internet e termos médicos — testar antes).
+- **Ordem sugerida:** expansor → busca + combos → hotkeys → ícone/compartilhar. Para o protótipo: o usuário manda 10–15 frases do plantão e os 3 casos mais comuns do PS.
+
+### Descrição Cirúrgica — pontos clínicos (problema 12) — **futuro**
+- Antibiótico "postergado" em revisões/periprotéticas sem infecção; cefazolina em cirurgia de mão sem implante; procedimentos sem incisão omitem antissepsia e time-out (halo); pseudartrose com tipoia como padrão; lateralidade obrigatória na coluna; kit C1-C2 como "parafuso pedicular".
+
+## 4. Para depois
+
+- Revisão programa a programa do OrthoHub — **aguardar** (virão novos projetos).
+- Fotos de programação POI para treinar as Condutas Pós-Operatórias — o usuário reenvia.
+- Planejador Cirúrgico (programa futuro do OrthoHub: planejamento, posicionamento, passo a passo).
+- Repositório privado para a fonte (possível no futuro).
+
+## 5. Decisões e costumes combinados
+
+- **Exames:** rotina = pedido hoje, colhido amanhã às 6h; urgência = colhido hoje. No internograma, "dd/mm: labs" = resultado; "dd/mm Solicitar" = deve ser pedido na rotina do dia anterior. Contadores pela data: o app confere e avisa; quem atualiza é humano.
+- **Paciente repetido (24/11):** fica na ala **e** em ALTAS até a alta ser certa; aí sai da ala. O Atualizador só atualiza números.
+- **Data grudada no chip "Arquivo":** ignorar (exportação sem querer).
+- **Fotos reais do teste de OCR:** ficam só no ambiente de trabalho; nunca no repositório (público).
+- **Numeração:** uma versão por número; o número novo é sempre maior que todos (duas conversas já geraram v53).
+- **Rascunhos:** artefatos e outras conversas são rascunho; o SOT APP daqui é o oficial e integra sem desfazer as correções daqui.
+- **SIGTAP:** o serviço não usa até o momento.
+- **Publicar:** só quando o usuário pedir; envio direto ao GitHub e conferência (desde 24/11).
+
+## 6. O que já está pronto
+
+- **Enfermaria:** importação do internograma (Google Doc e PDF), lista de leitos com busca, modo compacto e prontuário; ficha com visita beira-leito por toques, fotos, pré-operatório, avaliação e notas; pendências; evoluções; agenda com dupla checagem e mapa cirúrgico; segurar alta; laudos por OCR; quem saiu do internograma (igual em todos os aparelhos); backup; contadores pela data; faixa Visita · Evolução · Prescrição.
 - **Sincronização:** Drive com tempo-limite e nova tentativa, envio em fila, mescla campo a campo, backup diário com retenção, armazenamento que passa para IndexedDB quando o aparelho enche.
-- **Folha de visita impressa:** impressão A4 com todo o internograma de cada paciente + leitura da foto + tela de revisão (testada com fotos simuladas).
-- **OrthoHub:** os 12 programas funcionando e em uso diário; + Atendimento (v81, em preparo).
+- **Folha de visita impressa:** impressão A4 com todo o internograma de cada paciente + leitura da foto + tela de revisão (testada pessoalmente em 24/11).
+- **OrthoHub:** os programas em uso diário + Atendimento do PS (Anamnese → Exame → Condutas, molde da 1ª evolução), mini-kanban e Atualizador de Internograma.
+- **Motores únicos** (`sot-*.js`): base, datas, regiões, frases, imobilização, material externo, mecanismo, pré-op, escala/assinatura, medicamentos, ficha, corpo 3D, ícones, trava (auditoria e unificação de 28/11).
 - **Escala única** (`sot-escala.js`) lida por Condutas, Retornos, Novo Paciente e Pós-Op; retorno fora do dia com alerta.
-- **Anamnese, Exame Físico e Condutas novos (v77):** feitos em conversas à parte e integrados.
 - **Contagem do cabeçalho (v76):** regra do serviço (altas dentro do HC quando o cabeçalho não tem "N Altas"; RN conta; cada registro uma vez), igual no Atualizador e na conferência.
-- **Interface:** tema único, ícones, tela larga lado a lado, atalhos de teclado.
-- **Testes automatizados:** ~40 arquivos de teste.
+- **Interface:** tema único claro/escuro, família própria de ícones (v95), barra "Ver texto · Copiar", tela larga lado a lado, atalhos de teclado.
+- **Testes automatizados:** 89 arquivos; suíte completa a cada versão.
 
-## 2. Problemas encontrados
-
+## 7. Problemas encontrados
 | # | Problema | Impacto |
 |---|---|---|
 | 1 | ~~Código-fonte só existia aqui~~ — a partir da v64 vai um `sot-fonte-vN.zip` a cada versão, guardado no Drive pelo usuário. Repositório privado: possível no futuro. | Resolvido |
-| 2 | GitHub não está ligado a esta conversa: não é possível publicar nem testar a versão publicada direto no navegador. | Médio |
+| 2 | ~~GitHub não ligado a esta conversa~~ — desde 24/11 o Claude publica direto em `erresot/sot-app` e confere. | Resolvido |
 | 3 | ~~Folha de visita sem teste real~~ — testada pessoalmente (preenchimento e leitura ok), 24/11/2026. | Resolvido |
 | 4 | Duas conversas já geraram versões com o mesmo número (v53). | Médio (resolvido por regra; manter) |
 | 5 | ~~`hub/relatorio.html` fora da lista offline~~ — incluído na v64. | Resolvido |
 | 6 | ~~Testes desatualizados `t_amb14.py` e `t_jose.py`~~ — movidos para `tests/legado/` (23/11/2026). | Resolvido |
-| 7 | `ESTRUTURA.md` antigo (substituído pelo `SPEC.md`) ainda está no repositório. | Baixo |
-| 8 | Anamnese, Exame Físico e Condutas não se comunicam (cada um gera o texto sozinho). | Planejado |
+| 7 | ~~`ESTRUTURA.md` antigo no repositório~~ — apagado do GitHub em 24/11 (conferido em 29/11: não existe mais). | Resolvido |
+| 8 | ~~Anamnese, Exame Físico e Condutas não se comunicam~~ — resolvido pelo Atendimento (v80–v86). | Resolvido |
 | 9 | ~~Importação pelo PDF misturava as colunas (nome junto com diagnóstico)~~ — corrigido na v57: as bordas das colunas são lidas do próprio PDF. | Resolvido |
 | 10 | ~~Exemplo do `hub/mapa.html` com dados que pareciam reais~~ — trocado por exemplo fictício na v58. | Resolvido |
 | 11 | Descrição Cirúrgica — SIGTAP: 35 sem código, 63 "a confirmar", 2 pares com o mesmo código. | Baixo — o serviço **não usa SIGTAP** até o momento |
@@ -33,61 +118,46 @@ Situação em **25/11/2026 (v75)**. Prioridade combinada: **primeiro organizar o
 | 13 | ~~Descrição Cirúrgica — rascunhos da versão anterior~~ — rascunhos são trabalhados fora do app oficial e integrados depois. | Resolvido por regra |
 | 14 | ~~Descrição Cirúrgica — correções feitas só no app~~ — o app é o oficial; o artefato é rascunho. Ao trazer novidades de rascunhos, integrar sem desfazer as correções daqui. | Resolvido por regra |
 
-## 3. Próximas etapas sugeridas (em ordem)
+## 8. Histórico das etapas (mais recente primeiro)
 
-**Fase A — organizar o que foi feito (prioridade atual)**
-1. Revisar e aprovar `SPEC.md`, `CLAUDE.md`, `PLANO.md`, `CHANGELOG.md`; apagar `ESTRUTURA.md` do GitHub.
-2. ~~Guardar a fonte~~ — zip da fonte a cada versão (v64).
-3. ~~`relatorio.html` offline~~ — feito (v64).
-4. Revisão programa a programa do OrthoHub — **aguardar** (virão novos projetos).
+- ✅ v96 (publicada 29/11): Atualizador só com DIH e dias das coisas; avisos de exames só na Enfermaria; documentação revisada inteira (PLANO, CHANGELOG, SPEC, LEIAME, GUIA).
 
-**Fase B — validar no mundo real**
-5. ~~Teste real da folha de visita~~ — feito pessoalmente, leitura ok.
-6. Ligar o GitHub a esta conversa (se possível) para publicar e testar a versão online.
-
-**Etapas combinadas em 23/11/2026 (nesta ordem, uma por vez)**
-- ✅ v57: leitura do internograma mais tolerante (nome/idade/cidade com vírgula; data de internação solta; cabeçalho sem altas; PDF com as bordas reais das colunas).
-- ✅ v59: Respiratório (+ IOT) e hemodinâmica (estável sem DVA / em uso de DVA) na visita, na folha e na evolução.
-- ✅ v63: Faixa de tarefas no card (Visita · Evolução · **Prescrição** com um toque), contadores, filtros e V E P no compacto.
-- Exames: data do último exame lida do internograma; "pedir hoje na rotina / na urgência / atrasado"; intervalo por paciente (24 h, 48 h padrão, 72 h, semanal, **sem exames de rotina**). Em discussão: horário de corte, pacotes (rotina e pré-op), regras fixas, valores que pedem urgência.
-- ✅ v59: Paleta **A** (marinho do serviço) no app e no OrthoHub.
-- ✅ v60: Descrição Cirúrgica nova (artefato, 142 procedimentos) integrada e revisada — pendências 11 a 14.
-- ✅ v62: leitura do pós-operatório no internograma (PO sem ano/sem data, "Pot" antigo, pré-op depois de operado).
-- **Aprovado (próxima etapa):** usar a programação pós-op escrita no Orienta — "COBRAR RX POI" vira pendência, "ALTA N PO" vira aviso no dia, "SEM CARGA"/"ATB N dias" na ficha.
-
-**Fase C — funções novas**
-7. Encadear Anamnese → Exame Físico → Condutas — **desenho fechado em 26/11/2026** (documento "Plano — Atendimento do PS" no Claude Docs). Ordem combinada, uma versão por etapa:
-   - ✅ v80 (em preparo): motor da ficha `sot-ficha.js` (escreve e lê os blocos; nenhum programa usa ainda).
-   - ✅ v81 (em preparo): tela Atendimento — 3 passos e um Copiar só; o dado desce (região/lado → Exame e pedidos; NV alterado → seriada; exposição óssea → VAT/ATB/jejum/seriada); em tempo com "Continuar atendimento" e "Ao reavaliar". Modo "Evolução enfermaria" da Anamnese fica por enquanto (decisão de 26/11).
-   - Frases novas do próprio Condutas, em 3 versões (combinado em 26/11):
-     - ✅ v82 (em preparo): estrutura (`# CONDUTA`, `REALIZADO:`, discutido) + 1º momento (jejum, exposta sem Gustilo, seriada, coluna).
-     - ✅ v83 (em preparo): resultados + intermediária (RX em 4 graus, externos, sem "quadro clínico"/regras, ao reavaliar, interconsulta, CROSS, seriada).
-     - ✅ v84 (em preparo): desfechos finais (alta/retorno com carga e cuidados, internação com 4 caminhos e estados, outra equipe, transferência, cirurgia eletiva A/B). Falta: suspensão de outros medicamentos (sot-med.js), texto do paciente da eletiva, feriados de SP/Marília.
-   - ✅ v85 (em preparo): idade no Atendimento (opcional, fora do texto); suspensão de medicamentos na cirurgia eletiva (sot-med.js) + situação especial; "Encurtamento de membro".
-   - ✅ v86 (em preparo): molde do evoluidor (botão "Molde" no Atendimento, "Moldes guardados" no evoluidor, "Apagar molde" com confirmação depois de copiar, limpeza em 30 dias, Drive moldes.json).
-   - ✅ v87 (publicada 27/11, com v85 e v86): cirurgia eletiva na ordem do serviço + lado da imobilização (27/11).
-   - ✅ v88 (publicada 27/11): aviso da data de internação, labs SOLICITADOS, lista única de medicamentos no AMB, fêmur proximal; mini-kanban etapas 1 (quadro + Drive), 2 (Atendimento ↔ quadro) e 3 (print do hospital). Próximo: rodada de testes reais e ajustes de tudo (combinado em 27/11).
-   - ✅ v89 (não publicada; vai na v90): redundâncias do Atendimento (idade única, Novo paciente único, repetidos escondidos, só PS, aviso de lado, MUC uma fonte, REAV/REGIOES no motor, sacro/cóccix → pelve/bacia, SOLICITO RADIOGRAFIAS sem região, DIH segue a data). Montar evolução de enfermaria no Evoluir (com POI colado e dono sugerido). (Pendências feitas na v90.)
-   - ✅ v90 (publicada 28/11, leva a v89): material externo no exame físico (motor `sot-mat.js`): FK, fixadores (externo, circular, Ilizarov, Colles, Suzuki), trações esquelética e cutânea, transarticular de dois jeitos; na enfermaria (Montar evolução), no Exame do PS e no molde do retorno; o Evoluir reconhece as frases no dia a dia. Feitas também as pendências da v89: HMA do molde sem a abertura do PS e sem "HOJE"; data da radiografia = data do atendimento; opções de exame pela cirurgia. Falta: rodada de testes no uso real.
-   - ✅ v91 (vai na v92): luxações novas no PS (talocrural, subtalar, Lisfranc, MTF, esternoclavicular, pronação dolorosa, radioulnar distal, carpometacarpal; LAC fora), manobra "não descrever", sem sucesso → "TENTATIVA DE … SEM SUCESSO" + conduta "REDUÇÃO DE LUXAÇÃO … EM CENTRO CIRÚRGICO NA URGÊNCIA".
-   - ✅ v92 (publicada 28/11, leva a v91): unificação dos motores após a auditoria de 28/11 — sot-base, datas, regiões, banco de frases, imobilização, pré-op, sincronização de listas, OCR do kanban e corpo 3D (Anamnese + Condutas). Textos iguais. Feitos também (28/11): assinatura padrão, Pós-op no motor 3D, cores do app em todos os programas, trava de senha num arquivo, nomes dos motores, limpeza. Ficaram: frases do Exame do PS (explicado ao usuário), símbolos/emojis (a enfermaria também usa), Guia das Condutas gerado.
-   - ✅ v93 (publicada 28/11): sobras da auditoria — 3D sem internet, dados dos assistentes do Pós-op na escala, alergia e mecanismo do trauma em motores.
-   - ✅ v94 (publicada 29/11): molde reconhece a imobilização pelo motor sot-imob.js. Sobras da auditoria: nenhuma. Edema em cruzes e Exame do PS com as frases do Evoluir (opção B, 29/11). Anamnese só PS; Guia com exemplos gerados. Feitos (29/11): comum das telas padronizado (barra Ver texto · Copiar, botões), emojis → ícones, limpeza do modo enfermaria da Anamnese, cache próprio do 3D. Falta: testes no uso real.
-   - ✅ v95 (publicada 29/11): família própria de ícones (claro e escuro), ícones de ortopedia nos títulos das Condutas/Exame. Pendente: teste no plantão.
-   - Mini-kanban: número de aparelhos variável (não são só 4 PCs); leitura de print já validada (26/11).
-   - Mini-kanban (quadro opcional, 4 colunas, print do kanban do hospital, avisos 8 h/24 h, histórico de 21 dias).
-8. Outras ideias que surgirem no uso: entram aqui antes de serem feitas.
-- ✅ v66 (parcial): **Regra de exames:** rotina = pedido hoje, colhido amanhã às 6h; urgência = colhido hoje. No internograma, "dd/mm: labs" = resultado; "dd/mm Solicitar" = deve ser pedido na rotina do dia anterior. App: na véspera, "pedir hoje na rotina"; no dia sem resultado, "atrasado: pedir na urgência?". Contadores pela data: conferir e avisar (quem atualiza é humano).
-- ✅ v66: **Motor único de contadores pela data:** PO, POI→1 PO, dias de fratura/queda/déficit, DIH calculados para uma data-alvo. Usado em 3 lugares: (1) conferência do internograma de hoje (avisa quando o número escrito à mão está errado); (2) **mapa cirúrgico e linha de dados: o texto já sai com o número do dia da cirurgia** (ex.: mapa de 25/11 → "16 Po", "26 D Fx"), na tela, na impressão e no "Copiar"; some a etiqueta separada "· Nº PO"; (3) cards da Agenda. Com data → conta pela data; sem data → soma os dias entre o internograma e a data-alvo e marca "?" para conferir.
-- ✅ v65: **Pós-op → pendências** — "alta dia X" e "alta quando sair da UTI"; marcador de transferência (leito/seção mudou de UTI para enfermaria) = pronto para alta e para passar à seção ALTAS.
+**Atendimento do PS e depois** — desenho fechado em 26/11/2026 (documento "Plano — Atendimento do PS" no Claude Docs); Condutas em 3 versões (v82–v84, combinado em 26/11):
+- ✅ v95 (publicada 29/11): família própria de ícones (claro e escuro), ícones de ortopedia nos títulos das Condutas/Exame. Pendente: teste no plantão.
+- ✅ v94 (publicada 29/11): molde reconhece a imobilização pelo motor sot-imob.js. Sobras da auditoria: nenhuma. Edema em cruzes e Exame do PS com as frases do Evoluir (opção B, 29/11). Anamnese só PS; Guia com exemplos gerados. Feitos (29/11): comum das telas padronizado (barra Ver texto · Copiar, botões), emojis → ícones, limpeza do modo enfermaria da Anamnese, cache próprio do 3D. Falta: testes no uso real.
+- ✅ v93 (publicada 28/11): sobras da auditoria — 3D sem internet, dados dos assistentes do Pós-op na escala, alergia e mecanismo do trauma em motores.
+- ✅ v92 (publicada 28/11, leva a v91): unificação dos motores após a auditoria de 28/11 — sot-base, datas, regiões, banco de frases, imobilização, pré-op, sincronização de listas, OCR do kanban e corpo 3D (Anamnese + Condutas). Textos iguais. Feitos também (28/11): assinatura padrão, Pós-op no motor 3D, cores do app em todos os programas, trava de senha num arquivo, nomes dos motores, limpeza. Ficaram: frases do Exame do PS, símbolos/emojis e Guia das Condutas gerado → **todos feitos na v94/v95**.
+- ✅ v91 (publicada 28/11 na v92): luxações novas no PS (talocrural, subtalar, Lisfranc, MTF, esternoclavicular, pronação dolorosa, radioulnar distal, carpometacarpal; LAC fora), manobra "não descrever", sem sucesso → "TENTATIVA DE … SEM SUCESSO" + conduta "REDUÇÃO DE LUXAÇÃO … EM CENTRO CIRÚRGICO NA URGÊNCIA".
+- ✅ v90 (publicada 28/11, leva a v89): material externo no exame físico (motor `sot-mat.js`): FK, fixadores (externo, circular, Ilizarov, Colles, Suzuki), trações esquelética e cutânea, transarticular de dois jeitos; na enfermaria (Montar evolução), no Exame do PS e no molde do retorno; o Evoluir reconhece as frases no dia a dia. Feitas também as pendências da v89: HMA do molde sem a abertura do PS e sem "HOJE"; data da radiografia = data do atendimento; opções de exame pela cirurgia. Falta: rodada de testes no uso real.
+- ✅ v89 (publicada 28/11 junto com a v90): redundâncias do Atendimento (idade única, Novo paciente único, repetidos escondidos, só PS, aviso de lado, MUC uma fonte, REAV/REGIOES no motor, sacro/cóccix → pelve/bacia, SOLICITO RADIOGRAFIAS sem região, DIH segue a data). Montar evolução de enfermaria no Evoluir (com POI colado e dono sugerido). (Pendências feitas na v90.)
+- ✅ v88 (publicada 27/11): aviso da data de internação, labs SOLICITADOS, lista única de medicamentos no AMB, fêmur proximal; mini-kanban etapas 1 (quadro + Drive), 2 (Atendimento ↔ quadro) e 3 (print do hospital). Próximo: rodada de testes reais e ajustes de tudo (combinado em 27/11) — seção 1.
+- ✅ v87 (publicada 27/11, com v85 e v86): cirurgia eletiva na ordem do serviço + lado da imobilização (27/11).
+- ✅ v86 (publicada 27/11 na v87): molde do evoluidor (botão "Molde" no Atendimento, "Moldes guardados" no evoluidor, "Apagar molde" com confirmação depois de copiar, limpeza em 30 dias, Drive moldes.json).
+- ✅ v85 (publicada 27/11 na v87): idade no Atendimento (opcional, fora do texto); suspensão de medicamentos na cirurgia eletiva (sot-med.js) + situação especial; "Encurtamento de membro".
+- ✅ v84 (publicada 26/11, leva v82–v83): desfechos finais (alta/retorno com carga e cuidados, internação com 4 caminhos e estados, outra equipe, transferência, cirurgia eletiva A/B). Faltas: suspensão de outros medicamentos → feita na v85; texto do paciente da eletiva e feriados de SP/Marília → **não fazer** (decisão de 29/11: só o retorno é entregue; a instituição tem feriados próprios).
+- ✅ v83 (publicada 26/11 na v84): resultados + intermediária (RX em 4 graus, externos, sem "quadro clínico"/regras, ao reavaliar, interconsulta, CROSS, seriada).
+- ✅ v82 (publicada 26/11 na v84): estrutura (`# CONDUTA`, `REALIZADO:`, discutido) + 1º momento (jejum, exposta sem Gustilo, seriada, coluna).
+- ✅ v81 (publicada 26/11, leva a v80): tela Atendimento — 3 passos e um Copiar só; o dado desce (região/lado → Exame e pedidos; NV alterado → seriada; exposição óssea → VAT/ATB/jejum/seriada); em tempo com "Continuar atendimento" e "Ao reavaliar". Modo "Evolução enfermaria" da Anamnese ficou até a v94 (retirado em 29/11; a Anamnese é só PS).
+- ✅ v80 (publicada 26/11 na v81): motor da ficha `sot-ficha.js` (escreve e lê os blocos; usado pelo Atendimento desde a v81).
 - ✅ v74: data solta da 1ª coluna = internação quando nada mais está escrito; data do trauma separada; seção CC; botão "Copiar as N linhas dos ambulatoriais" na Agenda.
 - ✅ v73: leitura do internograma — "Dih N" e cabeçalho no motor, PDF em branco, formatos de identificação, ficha abreviada, bordas/defesas contra mistura, conferência única. Data grudada no chip "Arquivo": **ignorar** (exportação sem querer — decisão do usuário).
 - ✅ v72: leitura por bloco no motor comum (validada em 8 dias reais, localmente). Restam sem data só contadores que não têm data no internograma.
 - ✅ v71: leitura refinada — rótulos da data de internação (DI…), data no fim de linha longa, aviso de data solta × DIH. Juntar linhas → motor comum (v72). "Dih N" no motor (v73).
 - ✅ v70: paciente repetido (ala + ALTAS) atualizado nas duas linhas + aviso; seção visível. Docs API ligada (24/11); ensaio no Doc real: 52 trocas, 6 à mão (todas do repetido). Costume (24/11): o paciente fica na ala **e** em ALTAS até a alta ser certa; aí sai da ala. O Atualizador só atualiza números.
-- ✅ v69: Atualizador lê o Doc direto, compara os 2 documentos de verdade, cabeçalho só números, referência pelo cabeçalho, ensaio só leitura. **Testar no uso real** (1º uso: talvez ligar a Google Docs API).
+- ✅ v69: Atualizador lê o Doc direto, compara os 2 documentos de verdade, cabeçalho só números, referência pelo cabeçalho, ensaio só leitura. **Testar no uso real** (1º uso: talvez ligar a Google Docs API) — está na lista da seção 1.
 - ✅ v68: Atualizador cria **cópia atualizada** (só números, pintados) e **compara lado a lado**. "Aplicar no oficial": a conta do app só lê o internograma (não tem edição) — só se um dia ganhar permissão; decisão do usuário.
-- ✅ v67: **Atualizador de Internograma (protótipo)** no OrthoHub — testar no uso real. Próximos passos a decidir: aplicar as correções direto no Doc (Apps Script ou app), memória do app para contadores sem data, PDF: separar fichas juntadas, aviso de PDF sem texto.
-- **Atualização da manhã (ideia):** texto corrigido dos contadores pela data (simulação de 24→25/11 achou 3 contadores já errados), conferência de leitos, avisos de "alta no N PO" vencida e de pacientes da seção Altas.
-9. Fotos de programação POI para treinar as Condutas Pós-Operatórias — **futuro** (o usuário reenvia).
-10. ~~Tirar dados reais dos testes antigos~~ — feito na v64; fotos reais do teste de OCR ficam só no ambiente de trabalho (decisão do usuário).
+- ✅ v67: **Atualizador de Internograma (protótipo)** no OrthoHub — testar no uso real (seção 1). Próximos passos (agora na seção 3): aplicar as correções direto no Doc (Apps Script ou app), memória do app para contadores sem data, PDF: separar fichas juntadas, aviso de PDF sem texto.
+- ✅ v66 (parcial): **Regra de exames:** rotina = pedido hoje, colhido amanhã às 6h; urgência = colhido hoje. No internograma, "dd/mm: labs" = resultado; "dd/mm Solicitar" = deve ser pedido na rotina do dia anterior. App: na véspera, "pedir hoje na rotina"; no dia sem resultado, "atrasado: pedir na urgência?". Contadores pela data: conferir e avisar (quem atualiza é humano).
+- ✅ v66: **Motor único de contadores pela data:** PO, POI→1 PO, dias de fratura/queda/déficit, DIH calculados para uma data-alvo. Usado em 3 lugares: (1) conferência do internograma de hoje (avisa quando o número escrito à mão está errado); (2) **mapa cirúrgico e linha de dados: o texto já sai com o número do dia da cirurgia** (ex.: mapa de 25/11 → "16 Po", "26 D Fx"), na tela, na impressão e no "Copiar"; some a etiqueta separada "· Nº PO"; (3) cards da Agenda. Com data → conta pela data; sem data → soma os dias entre o internograma e a data-alvo e marca "?" para conferir.
+- ✅ v65: **Pós-op → pendências** — "alta dia X" e "alta quando sair da UTI"; marcador de transferência (leito/seção mudou de UTI para enfermaria) = pronto para alta e para passar à seção ALTAS.
+
+**Etapas combinadas em 23/11/2026:**
+- ✅ v57: leitura do internograma mais tolerante (nome/idade/cidade com vírgula; data de internação solta; cabeçalho sem altas; PDF com as bordas reais das colunas).
+- ✅ v59: Respiratório (+ IOT) e hemodinâmica (estável sem DVA / em uso de DVA) na visita, na folha e na evolução.
+- ✅ v63: Faixa de tarefas no card (Visita · Evolução · **Prescrição** com um toque), contadores, filtros e V E P no compacto.
+- ✅ v59: Paleta **A** (marinho do serviço) no app e no OrthoHub.
+- ✅ v60: Descrição Cirúrgica nova (artefato, 142 procedimentos) integrada e revisada — pendências 11 a 14.
+- ✅ v62: leitura do pós-operatório no internograma (PO sem ano/sem data, "Pot" antigo, pré-op depois de operado).
+
+**Organização inicial (Fase A/B):** zip da fonte a cada versão (v64); `relatorio.html` offline (v64); testes antigos para `tests/legado/` (23/11); dados reais tirados dos testes (v64); folha de visita testada pessoalmente (24/11); documentos `SPEC.md`, `CLAUDE.md`, `PLANO.md`, `CHANGELOG.md` criados.
+- Mini-kanban (anotação de 26/11): número de aparelhos variável (não são só 4 PCs); leitura de print já validada; quadro opcional, 4 colunas, print do kanban do hospital, avisos 8 h/24 h, histórico de 21 dias.

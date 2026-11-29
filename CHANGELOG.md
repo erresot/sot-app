@@ -1,5 +1,17 @@
 # CHANGELOG — SOT APP
 
+## v96 (publicada 29/11) — Atualizador só com DIH e dias das coisas (29/11)
+- Divisão combinada em 29/11: **Atualizador** = DIH, dias das coisas (PO, POI → 1 PO, fratura/queda/déficit) e cabeçalho; **Enfermaria** = marcador de exames no paciente.
+- Os avisos de exames ("exames de dd/mm sem resultado lançado", "pedir na rotina") **saíram do "Para você resolver" do Atualizador**. Continuam iguais na Enfermaria (pendências do paciente). O cálculo (`pedidoExames`) não mudou.
+- `PLANO.md` reorganizado (agora → aprovado → em discussão → futuro → decisões → pronto → problemas → histórico) com as decisões de 29/11 (exames 48 h padrão, corte = internograma, sem pacotes, marcar fora da referência; app não atualiza nada sozinho; agilidade e Descrição Cirúrgica para o futuro).
+- **Documentação revisada inteira (29/11):**
+  - PLANO: estados de publicação da v80–v91 corrigidos; faltas antigas resolvidas ou marcadas "não fazer"; marcação de valores fora da referência registrada como **já existente desde a v14**.
+  - CHANGELOG: títulos da v80–v84, v89 e v91 com o estado de publicação.
+  - SPEC: versão descrita v96; OrthoHub com 15 programas (entraram Atualizador e Mini-kanban); folha de visita testada; Atendimento encadeado; cores da v92; mapa do código completo (`27-conferencia.js`, `50-kanban.js`, `condutas-guia.html`, `3d/`).
+  - LEIAME: motores `sot-*.js`, `hub/3d/`, publicação direta pelo Claude, testes por versão.
+  - GUIA (instalação): APIs Docs e Calendar, escopo `calendar.readonly`, upload do `dist/` inteiro, endereço oficial `erresot/sot-app`, atualização pelo `build.py` (sem editar o `sw.js` à mão).
+- Teste novo `t_atual96` (5).
+
 ## v95 (publicada 29/11) — Família própria de ícones (29/11)
 - Todos os ícones passam a ser a **família desenhada para o SOT** (aprovada 29/11): traço 1,75, pontas arredondadas e **um detalhe na cor de destaque** (classes `a`/`af`). Um conjunto só, no motor `sot-icones.js` (58 ícones, com os de ortopedia: osso, gesso, fixador, raio-x, bisturi, muleta, joelho, coluna, curativo, prótese…).
 - `ico()` do app (`09-topo.js`) usa o motor; a lista própria `ICONES` saiu (nomes antigos `pend`, `evo`, `enf`, `reler` continuam valendo).
@@ -54,7 +66,7 @@ Nenhum texto do prontuário mudou: os testes que comparam letra por letra (Atend
 - **Limpeza** (código que ninguém usava): lista antiga de remédios do AMB (o motor é a lista única desde a v87); no Exame `allTests`, `locTap`, `selectBone`, `zChipLabel`; no Mapa `nomeCab`, `regCab`; `cabDe` (leitor do internograma); cópias que sobraram da unificação (moldes/kanban, carregar do kanban, toD do Novo Paciente); a pasta `evo/` deixa de ir solta para o site (já vai dentro do Evoluir).
 - Teste novo `t_unif92` (14, inclui tocar o corpo 3D nas Condutas e na Anamnese e a assinatura); `t_red89`, `t_cond82`, `t_cond83` ajustados ao motor de regiões. O Pós-op 3D foi conferido com o three.js local (tocar no joelho esquerdo marca joelho E).
 
-## v91 (não publicada; vai na v92) — Luxações no PS (28/11)
+## v91 (publicada 28/11 na v92) — Luxações no PS (28/11)
 - **Luxações novas** na redução incruenta (Condutas do PS), cada uma com manobra e imobilização habituais: talocrural (tala suropodálica), subtalar (tala suropodálica), tarsometatarsal/Lisfranc (tala suropodálica; também pelo achado "LESÃO DE LISFRANC"), metatarsofalangeana (esparadrapagem), esternoclavicular (tipoia simples), subluxação da cabeça do rádio/pronação dolorosa (sem anestesia, sem imobilização; também pelo diagnóstico clínico), radioulnar distal (tala axilopalmar), carpometacarpal (tala antebraquiopalmar). Achados novos na radiografia: talocrural, subtalar, metatarsofalangeana, radioulnar distal, carpometacarpal.
 - **LAC fica fora da redução** (não se reduz no PS; é cirurgia eletiva). Continua como achado da radiografia. O exemplo do campo "Outra" deixou de sugerir LAC.
 - **Manobra "NÃO DESCREVER"**: tira ", PELA MANOBRA DE …" do texto.
@@ -79,7 +91,7 @@ Inclui tudo da v89 (que não chegou a ser publicada). Sem material marcado, nenh
   - **Opções de exame pela cirurgia** (Montar evolução de enfermaria): grupos a mais conforme procedimento/diagnóstico — membro inferior: Panturrilhas, Pulsos; coluna: Sensibilidade, Motricidade; artroplastia: Dreno de Portovac; enxerto; retalho; imobilização (estado). Nada vem marcado. Cirurgia com fixador, Ilizarov, Colles, Suzuki, FK ou tração → o material externo já abre com o material certo.
   - Teste novo `t_pend90` (11); `t_molde86` atualizado (HMA sem a abertura; data do RX segue o 1º evento).
 
-## v89 (não publicada; vai junto na v90) — Redundâncias do Atendimento (27/11)
+## v89 (publicada 28/11 junto com a v90) — Redundâncias do Atendimento (27/11)
 Nada muda no texto do prontuário: 5 casos fictícios (1º momento, alta, eletiva, em tempo, internação do lado esquerdo) geram o mesmo texto, letra por letra, antes e depois (`t_texto89`, contra `esperado_atend_textos.json`). Programas avulsos (Anamnese, Exame, Condutas abertos sozinhos) não mudam: tudo abaixo vale só dentro do Atendimento.
 - **Idade única**: a idade do topo agora chega também ao **Exame** (antes só ao Condutas) — liga os testes pediátricos sem digitar de novo. Os campos de idade do Exame e do Condutas somem dentro do Atendimento.
 - **Um "Novo paciente"** no topo (toque duas vezes): limpa Anamnese, Exame, Conduta, a ficha anterior, a idade, a reavaliação e a caixa do mini-kanban, e volta ao 1º momento. Somem dentro do Atendimento: "Novo paciente" da Anamnese, "Limpar tudo" do Exame, "Limpar" do Condutas.
@@ -135,16 +147,16 @@ Nada muda no texto do prontuário: 5 casos fictícios (1º momento, alta, eletiv
 - **Exame Físico**: quadril e coxa com o mesmo sinal **"Encurtamento de membro"** (saem "Encurtamento do membro" e "Encurtamento" da coxa); continua valendo o último toque entre os dois.
 - Teste `t_v85` (10); `t_cir77` atualizado. Suíte: 70/70.
 
-## v84 — Condutas: frases novas, parte 3 (desfechos finais)
+## v84 (publicada 26/11, leva v82–v83) — Condutas: frases novas, parte 3 (desfechos finais)
 - **Alta**: sutura → `ORIENTO CUIDADOS COM CURATIVO` + `RETIRADA DE PONTOS EM 10 A 14 DIAS NA UBS` (sai "CURATIVO DIÁRIO COM SF 0,9%"); opcionais desligados: `FORNECIDO ENCAMINHAMENTO PARA FISIOTERAPIA`, `ORIENTO SEGUIMENTO EM UNIDADE BÁSICA DE SAÚDE`, `PACIENTE SEM URGÊNCIAS OU EMERGÊNCIAS ORTOPÉDICAS` (some com achado/exame pendente); aviso "Confira: o desfecho é retorno" com imobilização ou fratura.
 - **Retorno**: `ORIENTO CUIDADOS COM A IMOBILIZAÇÃO` (ligado com imobilização; sai "(NÃO MOLHAR, NÃO RETIRAR)"); bota sem nome comercial + `SOLICITADA BOTA IMOBILIZADORA (PEDIDO EM RECEITA)` (+ `MANTER TALA SUROPODÁLICA ATÉ AQUISIÇÃO DA BOTA`, opcional); **carga em lista única** (SEM CARGA ATÉ SEGUNDA ORDEM · PROPRIOCEPTIVA · PARCIAL · CONFORME DOR COM ANDADOR · TOTAL · EM RETROPÉ); pontos `NO RETORNO`; `ORIENTADO QUANTO À POSSIBILIDADE DE LESÃO OCULTA…` (ligado com traço/linha/suspeita), `…MUDANÇA DE CONDUTA, INCLUSIVE TRATAMENTO CIRÚRGICO`, `FISIOTERAPIA (SOLICITADA)`.
 - **Internação** em ordem fixa; **4 caminhos** (cirurgia · discutir com equipe · infecção · ressonância, um ou mais); `ORIENTO JEJUM` / `… A PARTIR DAS 23 HORAS`; heparina: hoje/amanhã não sai, depois `ANTICOAGULAÇÃO PROFILÁTICA; SUSPENDER EM <véspera>`, fratura de coluna `… APÓS LIBERAÇÃO`; `ANALGESIA CONFORME PRESCRIÇÃO` ligada; campo Idade (mais de 45 → avaliações marcadas); avaliações com SOLICITAR/SOLICITADA/CHECAR ou resposta (BAIXO RISCO… OK) + observação; `RCH (SOLICITAR/SOLICITADO/CHECAR)` sempre na cirurgia; `AVISO CC (FAZER)`/`AVISO CC OK` só com a cirurgia definida (sai "NO OPERA").
 - **Outra equipe**: `PACIENTE SEGUIRÁ AOS CUIDADOS DA EQUIPE DE X` + nova solicitação ou `SEGUIMENTO ORTOPÉDICO EM REGIME DE INTERCONSULTA`; "nada ortopédico": `SEM URGÊNCIA OU EMERGÊNCIA ORTOPÉDICA` (+ `DEVOLVO PACIENTE PARA EQUIPE PRESTADORA`).
 - Desfechos novos: **Transferência (CROSS)** e **Cirurgia eletiva** A (AMB Internação na véspera útil, pulando fim de semana e feriados nacionais fixos) / B (PS Internação às 07 h, jejum das 23 h).
 - Guia atualizado. Teste `t_cond84` (22); `t_cir77` atualizado. Suíte: 69/69.
-- Ainda não: suspensão de outros medicamentos pelo `sot-med.js` na cirurgia eletiva; texto para o paciente da cirurgia eletiva; feriados de SP/Marília.
+- Ainda não: suspensão de outros medicamentos pelo `sot-med.js` na cirurgia eletiva (→ feita na v85); texto para o paciente da cirurgia eletiva; feriados de SP/Marília (→ os dois **não serão feitos**, decisão de 29/11).
 
-## v83 — Condutas: frases novas, parte 2 (resultados + intermediária)
+## v83 (publicada 26/11 na v84) — Condutas: frases novas, parte 2 (resultados + intermediária)
 - **RX em 4 graus**: sem fratura/luxação · achado nítido · **traço sugestivo** (`RADIOGRAFIAS COM TRAÇO SUGESTIVO DE …`) · **linha sugestiva** (`… COM LINHA SUGESTIVA DE …`); traço e linha contam como achado nos avisos.
 - **Exames de fora**: "RX externo" + data → `RX EXTERNO dd/mm/aaaa: …`; TC/USG/RM "Exame externo" → `TC EXTERNA DE … dd/mm/aaaa LAUDO: …`; laboratoriais "externos" → `LABS EXTERNOS dd/mm/aaaa: …`.
 - Saem do texto: **"QUADRO CLÍNICO COMPATÍVEL COM…"** (na tela fica só a suspeita clínica) e as **regras de decisão** (botões escondidos). Fica `SUSPEITA CLÍNICA DE …`.
@@ -152,7 +164,7 @@ Nada muda no texto do prontuário: 5 casos fictícios (1º momento, alta, eletiv
 - **Intermediária**: `SOLICITO INTERCONSULTA DA EQUIPE DE X` (sem "CONDUTA ORTOPÉDICA APÓS…"); `REAVALIAÇÃO SERIADA` (sem "NO PS"); CROSS = `INSIRO PACIENTE NO CROSS` (sem "para" obrigatório; a ficha fecha na transferência).
 - Guia do Condutas atualizado. Teste `t_cond83` (17). Suíte: 68/68.
 
-## v82 — Condutas: frases novas, parte 1 (estrutura + 1º momento)
+## v82 (publicada 26/11 na v84) — Condutas: frases novas, parte 1 (estrutura + 1º momento)
 - Padrão da ficha (26/11/2026) no próprio Condutas: **`# CONDUTA`** em todas as fases (saem `#CONDUTA` e `CD:`); o que foi feito sai no bloco **`REALIZADO:`** (procedimentos do em tempo; na conduta inicial, curativo oclusivo estéril e tala provisória).
 - Discussão padronizada: **`DISCUTIDO E ORIENTADO POR DR X EM dd/mm/aaaa`**, 1ª linha da conduta final; na internação sempre (sai o item "CD DISCUTIDA E ORIENTADA PELO ASS DR X").
 - Conduta inicial: `ORIENTO JEJUM` (no lugar de "JEJUM ATÉ DEFINIÇÃO DE CONDUTA"); exposta com `VAT` e `ANTIBIOTICOTERAPIA` em linhas separadas, **sem Gustilo no texto** (o Gustilo vira guia de prescrição na tela e deixa de ser "falta preencher"); `REAVALIAÇÃO SERIADA` (ligada na exposta e na coluna); coluna: `DDH + MOVIMENTO EM BLOCO ATÉ SEGUNDA ORDEM`; `REAVALIAR APÓS` por último. No em tempo/final, o antibiótico da exposta também sai só como `ANTIBIOTICOTERAPIA`.
@@ -160,7 +172,7 @@ Nada muda no texto do prontuário: 5 casos fictícios (1º momento, alta, eletiv
 - Guia do Condutas atualizado. Testes: `t_cond82` (16) e ajustes em `t_hub77`/`t_atend81`. Suíte: 67/67.
 - Fica para as próximas: resultados e intermediária (RX em 4 graus, sem "quadro clínico", interconsulta, CROSS, reavaliação); desfechos finais (carga, cuidados, internação, transferência, cirurgia eletiva).
 
-## v81 — Atendimento: Anamnese + Exame + Conduta numa tela
+## v81 (publicada 26/11, leva a v80) — Atendimento: Anamnese + Exame + Conduta numa tela
 - Programa novo no OrthoHub · Pronto-socorro: **Atendimento** (`hub/atendimento.html`). Cada passo é o programa de hoje, aberto dentro da tela; a ficha é montada ao lado (no celular, embaixo, abre no toque) pelo motor `sot-ficha.js` e copiada com **um** botão (os "Copiar" de dentro dos programas ficam escondidos só aqui).
 - **1º momento** (Anamnese · Exame · Conduta): `# HMA`, `# AP`, `# EF` (no lugar de "EXAME FÍSICO ORTOPÉDICO", sem a frase de Gustilo), `# CONDUTA` (no lugar de `#CONDUTA`/`CD:`), separador `---`; REAVALIAR APÓS fecha a conduta inicial. "Fechar já" (Em tempo final no Condutas) põe a conduta final e o `ASS DR` no próprio 1º momento; "Completo" sai como 1º momento + `# EM TEMPO #`. O Condutas começa pela conduta inicial.
 - **O dado desce:** região e lado marcados na Anamnese vão para o Condutas (pedido de RX "DE PUNHO DIREITO"…) e abrem o segmento no Exame; tirar a região tira na Conduta. Exame com neurovascular alterado → sugere REAVALIAÇÃO SERIADA; exposição óssea → sugere VAT, ANTIBIOTICOTERAPIA, ORIENTO JEJUM e REAVALIAÇÃO SERIADA (uma vez; dá para tirar no Condutas); ferimento → pergunta se há exposição. Avisos no pé da ficha.
@@ -170,7 +182,7 @@ Nada muda no texto do prontuário: 5 casos fictícios (1º momento, alta, eletiv
 - Ainda não: frases novas do próprio Condutas (RX em 4 graus, bloco REALIZADO, medicação genérica, desfechos novos…), mini-kanban, molde do evoluidor.
 - `sw.js`: `hub/atendimento.html` no `RESTO`. Testes `t_atend81` (25) e `t_ficha80` (25). Suíte inteira: 66/66.
 
-## v80 — Motor da ficha do PS
+## v80 (publicada 26/11 na v81) — Motor da ficha do PS
 - **`sot-ficha.js`** (motor novo na raiz, 1ª etapa do plano "Atendimento do PS" de 26/11/2026): escreve e lê a ficha do PS em blocos — `# PS ORTOPEDIA #` / `# INTERCONSULTA ORTOPEDIA #`, `# HMA`, `# AP`, `# EF`, resultados, `REALIZADO:`, `# CONDUTA`, `# EM TEMPO #`, separador `---`, `DISCUTIDO E ORIENTADO POR DR X EM dd/mm/aaaa`, `ASS DR X`.
 - Lê também o formato de hoje (anamnese sem `# HMA`, `EXAME FÍSICO ORTOPÉDICO`, `#CONDUTA`, `CD:`, `DISCUTIDO COM DR X EM …`, `CD DISCUTIDA E ORIENTADA PELO ASS DR X`); linha fora de bloco fica em "outros" (nada se perde).
 - Etiquetas e coluna sugerida do mini-kanban a partir da conduta (`pendencias`, `coluna`).

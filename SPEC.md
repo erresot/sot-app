@@ -1,7 +1,7 @@
 # SOT APP — Especificação (SPEC)
 
 > Documento técnico do app inteiro. Substitui o antigo `ESTRUTURA.md`.
-> Versão descrita: **v75** (25/11/2026). Ao mudar o app, atualize este arquivo, o `PLANO.md` e o `CHANGELOG.md`.
+> Versão descrita: **v96** (29/11/2026). Ao mudar o app, atualize este arquivo, o `PLANO.md` e o `CHANGELOG.md`.
 
 ---
 
@@ -57,6 +57,7 @@ O app **não substitui o prontuário**. Ele monta o texto, que o médico confere
 | **Ajustes** | Importar internograma (Doc ou PDF), conferência da contagem, quem saiu do internograma (igual em todos os aparelhos), backup em arquivo, exemplo fictício, tema claro/escuro. | Funciona |
 
 Outros comportamentos:
+- **Divisão (29/11, v96):** o Atualizador cuida só de DIH, dias das coisas e cabeçalho; avisos de exames ficam só na Enfermaria (pendências/marcador do paciente).
 - **Atualizador de Internograma (v67, `hub/atualizador.html`, protótipo):** lê `S.pacientes[].bruto` do app (Doc: linhas por quebra; PDF: " / "), calcula para o dia escolhido só os números (DIH pela data de internação quando há; contadores da Causa pelo `sot-contadores.js`, procurando a data até 2 linhas abaixo), cabeçalho pela `contagem()`, e lista o que só a pessoa resolve. Referência sem data = "números em dia até ontem/hoje/anteontem" (escolha na tela). Só leitura do internograma. **v68:** "Criar cópia atualizada" — `SYNC.copiarInternograma` (Drive files.copy) + `SYNC.docLer`/`docAlterar` (Docs API, writeControl pela revisão lida) trocam só os números na cópia, pintados; `docAlterar` recusa `CFG.DOC_ID`. **v69:** fonte = Doc exportado na hora (`SYNC.exportarDoc` + `parseTabelaHTML`, sem aplicar no app); fallback = importado. "Comparar lado a lado" lê os dois documentos (`SYNC.docLer`) e compara palavra por palavra, marcando mudança que não é número. Cabeçalho: só data e números. Referência sugerida pela data do cabeçalho. "Ensaio" = só leitura. **v70:** registro repetido (ex.: ala + ALTAS) → números listados uma vez e trocados em todas as linhas do registro (trocas sem repetição); aviso com as seções (ala + ALTAS = normal até a alta ser certa). O Atualizador nunca tira nem move pacientes. **v71:** usa o mesmo leitor da enfermaria (`parseTabelaHTML`/`classificar`/`dihResolver`) e o mesmo motor de contadores (`SOTCONT`); data de internação aceita os rótulos Dih/DI/D.I./Data de internação/Internação/Internou (`RE_DIH_DATA`); data entre parênteses no fim da linha vale mesmo após 90 caracteres. **v72 — leitura por bloco (`SOTCONT.analisar`/`atualizarLinhas`):** contador sem data na linha procura no bloco (até linha vazia, "-", outro contador, rótulo ou Pot/Po/Pós-op; máx. 12 linhas; PO não atravessa trauma/fratura) — vale como a da linha (±10, nota de atraso); "N d" sem data no bloco usa o mecanismo da 1ª coluna (±1 na linha do trauma; exata se a data está sozinha abaixo); data de internação nunca. Conferência, Atualizador e Agenda usam o mesmo motor. **v73:** motor também lê "Dih N" (`lerDih`) e o cabeçalho (`cabecalho`, tolerante; data sem barra só com leitura única perto de hoje). Identificação nome/idade/cidade por `lerIdent` (Doc e PDF). Defesas: bordas horizontais do PDF separam fichas; `defesaFicha` avisa mistura (2 registros/Dih/datas/leitos) e ficha com poucos dados — nunca separa nem descarta sozinho. PDF sem texto → aviso, nada trocado. `conferenciaIG()` = todos os avisos agrupados (faixa dos leitos, Ajustes, Atualizador). **v74:** `dihResolver` — sem Dih escrito, a data solta da 1ª coluna é a internação (`dihFonte = 'solta'`, conferência pede confirmação); `dataTrauma` = data do mecanismo / "Em dd/mm" / data solta quando a internação está escrita. Rótulo = leito · seção · nome. Usa as permissões que o app já tem (drive.readonly para copiar; drive.file para editar a cópia que ele criou).
 - **Evoluir · Montar evolução de enfermaria (v89, `evo/montar-enf.js` + motor `sot-enf.js`):** 1ª evolução do internado na ordem cabeçalho (POI colado ou motivo) → HMA → AP (ficha do PS pelo prontuário) → nossa evolução → EXAME FISICO → demais → programação do POI com ASS; reconhece a evolução do POI colada; ASS do POI = dono sugerido (`S.donoSug`).
 - **Material externo no exame físico (v90, motor `sot-mat.js`):** FK · Fixador externo · Fixador externo circular · Ilizarov · Fixador de Colles · Fixador de Suzuki · Tração esquelética · Tração cutânea; onde; transarticular "DE JOELHO ESQUERDO" ou "COXA ESQUERDA > PERNA ESQUERDA" (só fixador externo); estado e pertuitos com as frases do Evoluir; tração sem peso e sem "férula de Braun". Usado no Montar evolução de enfermaria (linha própria no EXAME FISICO), no Exame do PS (bloco por segmento) e no molde do retorno (material do exame do PS vira linha do segmento). O Evoluir reconhece estável/instável depois de FIXADOR/ILIZAROV, conexões, fio e lesões de pele.
@@ -74,12 +75,14 @@ Outros comportamentos:
 - **Sincronização:** tudo é salvo primeiro no aparelho e enviado ao Drive quando há rede. A visita é mesclada **campo a campo** pelo horário de cada marcação (dois residentes podem editar o mesmo paciente).
 - **Backup diário** no Drive, com retenção (14 dias: o mais novo de cada dia; antes disso: um por mês).
 
-### 4.2 OrthoHub (`hub/`), com 13 programas
+### 4.2 OrthoHub (`hub/`), com 15 programas
 
 | Grupo | Programa | Arquivo | O que faz |
 |---|---|---|---|
-| Pronto-socorro | Atendimento (v81) | `atendimento.html` | 1º momento (Anamnese → Exame → Conduta) e Em tempo (Anterior → Exame → Conduta) numa tela; cada passo é o programa de hoje aberto dentro dela (os "Copiar" de dentro ficam escondidos). Ficha montada pelo `sot-ficha.js` e copiada com um botão. O dado desce: região/lado da Anamnese (`window.__anamnese.estado()`) → Condutas (`window.__condutas.aplicar`) e Exame (`go`); NV alterado → REAVALIAÇÃO SERIADA; exposição óssea → VAT, ANTIBIOTICOTERAPIA, ORIENTO JEJUM, seriada; Gustilo fora da ficha. Em tempo: cola a ficha anterior, `SOTFICHA.ler`/`regioes`/`pendencias` preparam o Condutas (intermediário) e o Exame; "Ao reavaliar" (plena/parcial/nega); `# EF` só se o exame mudou. Os três programas sozinhos geram o texto de antes. |
-| | Anamnese | `anamnese.html` | História por toques: chamado, mecanismo, evolução, dor no boneco 3D |
+| Enfermaria | Atualizador de Internograma (v67) | `atualizador.html` | Números do dia (DIH, dias de fratura/queda/déficit, PO, POI → 1 PO) e cabeçalho; "Para você resolver"; cópia no Drive e comparação. Só lê o internograma oficial |
+| Pronto-socorro | Mini-kanban PS (v88) | `kanban.html` | Quadro da equipe no PS (opcional), sincronizado pelo Drive; print do kanban do hospital |
+| | Atendimento (v81) | `atendimento.html` | 1º momento (Anamnese → Exame → Conduta) e Em tempo (Anterior → Exame → Conduta) numa tela; cada passo é o programa de hoje aberto dentro dela (os "Copiar" de dentro ficam escondidos). Ficha montada pelo `sot-ficha.js` e copiada com um botão. O dado desce: região/lado da Anamnese (`window.__anamnese.estado()`) → Condutas (`window.__condutas.aplicar`) e Exame (`go`); NV alterado → REAVALIAÇÃO SERIADA; exposição óssea → VAT, ANTIBIOTICOTERAPIA, ORIENTO JEJUM, seriada; Gustilo fora da ficha. Em tempo: cola a ficha anterior, `SOTFICHA.ler`/`regioes`/`pendencias` preparam o Condutas (intermediário) e o Exame; "Ao reavaliar" (plena/parcial/nega); `# EF` só se o exame mudou. Os três programas sozinhos geram o texto de antes. |
+| | Anamnese | `anamnese.html` | História por toques: chamado, mecanismo, evolução, dor no boneco 3D (só PS desde a v94) |
 | | Exame Físico | `exame.html` | Exame por segmento: "tudo normal" e marcar só o alterado |
 | | Condutas (PS) | `condutas.html` | Conduta inicial, "em tempo" intermediário e final, completo; procedimentos, imobilização, retorno, alta/internação |
 | | Novo Paciente | `novopac.html` | Linha nova do internograma a partir da anamnese colada, foto/print (OCR) ou digitação |
@@ -96,8 +99,9 @@ O **Mapa Cirúrgico** (`hub/mapa.html`) não aparece na lista do OrthoHub: abre 
 
 ### 4.3 O que está pela metade
 
-- **Folha de visita impressa:** leitura testada só com fotos simuladas; falta a calibração com folha, caneta e câmera reais.
-- **Anamnese → Exame Físico → Condutas:** cada um gera seu texto sozinho; o encadeamento (um alimentar o outro) está só planejado.
+- **Folha de visita impressa:** ~~falta teste real~~ — testada pessoalmente em 24/11 (preenchimento e leitura ok).
+- **Anamnese → Exame Físico → Condutas:** ~~só planejado~~ — encadeados no **Atendimento** (v80–v86): o dado desce de um para o outro e sai um texto só.
+- **Em teste no plantão (v88–v96):** ver `PLANO.md`, seção 1.
 
 ## 5. Regras do serviço embutidas no código
 
@@ -191,7 +195,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 - **Rede:** cada pedido tem tempo-limite (30 s; envio 120 s) e nova tentativa em erro temporário; envios em paralelo e em fila.
 - **Segurança:** senha só como hash; programas do hub só abrem depois da senha; nenhum dado de paciente no código.
 - **Fontes:** IBM Plex (local, `hub/fonts/`). Ícones: família própria do SOT no motor `sot-icones.js` (traço 1,75 + um detalhe na cor de destaque, que segue claro/escuro); `ico()` do app usa o motor.
-- **Cores (paleta A):** marinho #13365C (cabeçalho), azul #1F6FCE (ações), ciano #2CB5DC, fundo #EDF1F6; Evolução em ciano; verde = visitado/normal, laranja/vermelho = alerta. No app: bloco "PALETA A" no fim do `css/app.css`; no OrthoHub: fim do `hub/sot-tema.css` (troca a cor de destaque de todos os programas).
+- **Cores (paleta A):** marinho #13365C (cabeçalho), azul #1F6FCE (ações), ciano #2CB5DC, fundo #EDF1F6; Evolução em ciano; verde = visitado/normal, laranja/vermelho = alerta. No app: bloco "PALETA A" no fim do `css/app.css`; no OrthoHub: fim do `hub/sot-tema.css` (troca a cor de destaque de todos os programas). Desde a v92 os programas usam também as cores da enfermaria (fundo, cartão, texto, cinza, linhas — claro e escuro); Mapa cirúrgico e Relatório (folhas impressas) ficam com as cores deles.
 
 ### 7.1 Código-fonte, geração e testes
 
@@ -263,7 +267,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `02-ponte-evolucao.js` | Leitor do PDF do internograma (colunas) e ponte com a evolução |
 | `03-leitor-internograma.js` | Leitura do internograma, histórico de quem saiu, resumo da visita, tema |
 | `app/05-erros-versao.js` | Versão na tela, aviso de atualização, registro de erros |
-| `app/09-topo.js` | Ícones SVG (`ico`) e cabeçalho |
+| `app/09-topo.js` | `ico()` (desenha pela família do motor `sot-icones.js`, v95) e cabeçalho |
 | `app/10-estado.js` | Estado `S`, gravação local, troca para IndexedDB |
 | `app/11-evolucoes.js` | Evoluções por paciente |
 | `app/12-visita.js` | Campos da visita (`CAMPOS`) |
@@ -274,6 +278,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `app/22-exames-ref.js` | Valores de referência dos exames (fora da faixa em vermelho) |
 | `app/23-visita-versoes-sair.js` | Carimbo por campo, versões da evolução, botão Sair |
 | `app/24-preop-avaliacao.js` | Checklist pré-operatório e pedido de avaliação |
+| `app/27-conferencia.js` | Conferência do internograma (v73): uma lista de avisos mostrada na faixa dos Leitos, em Ajustes e no Atualizador |
 | `app/30-agenda.js` | Agenda (Google Agenda) e dupla checagem |
 | `app/31-mapa.js` | Mapa cirúrgico na Agenda, POI, pendências |
 | `app/32-segurar-alta-laudos.js` | Segurar alta, laudos (OCR), RX POI |
@@ -287,13 +292,14 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `app/45-exemplo.js` | Exemplo fictício |
 | `app/46-toque.js`, `app/47-rolagem.js` | Ajustes de toque e rolagem |
 | `app/48-folha.js` | Folha de visita: impressão, leitura da foto, revisão |
+| `app/50-kanban.js` | Mini-kanban (v88): junta o quadro do aparelho com o Drive (`kanban.json`) e avisa os quadros abertos |
 | `app/90-init.js`, `99-final.js` | Início |
 | `css/base.css`, `css/app.css` | Estilo do app e da folha impressa |
 | `amb/amb.html`, `amb/amb.css`, `amb/amb.js` | Painel do AMB Internação (entra no `evo.html`) |
 
 ### 9.3 `hub/`
 
-Programas da tabela 4.2, mais `mapa.html` (Mapa Cirúrgico), `sot-tema.css` (tema comum), `cid10.txt` (lista de CID), `fonts/` e `ocr/` (leitor de fotos Tesseract) — **não mexer** em `fonts/` e `ocr/`.
+Programas da tabela 4.2, mais `mapa.html` (Mapa Cirúrgico), `condutas-guia.html` (Guia das Condutas, com exemplos gerados na hora — v94), `3d/` (three.js local — v93), `sot-tema.css` (tema comum), `cid10.txt` (lista de CID), `fonts/` e `ocr/` (leitor de fotos Tesseract) — **não mexer** em `fonts/` e `ocr/`.
 
 ### 9.4 Onde colocar coisa nova
 
