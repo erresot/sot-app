@@ -1,5 +1,15 @@
 # CHANGELOG — SOT APP
 
+## v97 (publicada 29/11) — Mapa: "Atualizar da Agenda, internograma e AMB Internação"; AMB lê pré-ops com erro de digitação (29/11)
+- O botão do Mapa passa a se chamar **"Atualizar da Agenda, internograma e AMB Internação"**.
+- Ao tocar nele, as fichas do AMB Internação dos pacientes do dia são buscadas no Drive **na hora** (antes esperava 5 min por prontuário desde a última busca; um colega que acabou de salvar não aparecia). Abrir o mapa continua com o limite de 5 min.
+- Regra igual: a ficha do AMB só completa o que está **vazio** na célula e só se prontuário e nome baterem; nada editado à mão é apagado.
+- **AMB Internação — leitura da linha de pré-ops (correção):** ao ler a evolução anterior, a linha de exames passava para "outros" (e não ia para o Mapa) em dois casos achados nas fichas reais de 29/11:
+  - erro de digitação no título ("PRÉO-OPS", "PREOPS");
+  - formato "PRE-OPS dd/mm/aa (HB … / INR …)", com os exames entre parênteses depois da data (o corte do título apagava a linha inteira).
+  Nova função `corpoPreops` tira título e data e devolve só os exames; o formato de sempre "PRÉ-OPS (dd/mm/aa): …" e "(… - EXTERNO)" continuam iguais. Fichas já salvas só corrigem ao abrir a ficha e tocar "Ler" de novo.
+- Teste novo `t_mapa97` (5) e `t_preops97` (6, só dados fictícios).
+
 ## v96 (publicada 29/11) — Atualizador só com DIH e dias das coisas (29/11)
 - Divisão combinada em 29/11: **Atualizador** = DIH, dias das coisas (PO, POI → 1 PO, fratura/queda/déficit) e cabeçalho; **Enfermaria** = marcador de exames no paciente.
 - Os avisos de exames ("exames de dd/mm sem resultado lançado", "pedir na rotina") **saíram do "Para você resolver" do Atualizador**. Continuam iguais na Enfermaria (pendências do paciente). O cálculo (`pedidoExames`) não mudou.

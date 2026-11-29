@@ -2512,6 +2512,15 @@ function ler(){
 }
 function st(t){ var u=A(t); return /N[AÃ]O\s+(NECESS|PRECIS)/.test(u)?'NÃO NECESSÁRIA':/SOLICITADO|SOLICITADA/.test(u)?'SOLICITADO':/SOLICIT/.test(u)?'SOLICITAR':/NO OPERA/.test(u)?'NO OPERA':/CHECADO/.test(u)?'CHECADO':/CHECAR/.test(u)?'CHECAR':/\bOK\b|✓|REALIZAD/.test(u)?'OK':/PASTA/.test(u)?'NA PASTA':/SISTEMA/.test(u)?'NO SISTEMA':''; }
 var RE_PROC=/(OSTEOSS|ARTROPL|ARTRODES|ARTROSCOP|RESSEC|RETIRADA|REVIS|TENTATIVA|TRATAMENTO DE|CIRURGIA DE|PTJ|PTQ|ATQ|ATJ|REPARO|RECONSTRU|LIMPEZA|BIOPSIA|BI[OÓ]PSIA|CORRE[CÇ]|EX[EÉ]RESE|ENDOPR[OÓ]TESE|OSTEOTOMIA|AMPUTA|TENORRAF|TRANSFER[EÊ]NCIA|PROGRAMA[CÇ][AÃ]O CIR|FIXA[CÇ]|PR[OÓ]TESE)/i;
+// v97: tira o título e a data da linha de pré-ops e devolve só os exames
+function corpoPreops(l){
+  var r=String(l||'').replace(/^[^A-Za-zÀ-ú]*/,'');
+  if(/^EXAMES PR/i.test(A(r))) return r.replace(/^[^:]*:\s*/,'');
+  r=r.replace(/^PR[EÉ]O?[\s\-]*OPS?\s*/i,'');
+  r=r.replace(/^\(?\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*(?:-\s*EXTERN\w*)?\s*\)?\s*:?\s*/i,'').replace(/^\(?\s*EXTERN\w*\s*\)?\s*:?\s*/i,'').replace(/^[:\-–]\s*/,'');
+  var m=r.match(/^\((.*)\)\s*\.?$/); if(m) r=m[1];
+  return r.trim();
+}
 function lerConduta(L){
   var extras=[], ultimoProc=-1, proc='', preops=[], noPre=false;
   L=L.map(function(l){ return l.replace(/^[\s\-–—•*\[\](|{!$]+/,'').replace(/^[IÍ](?=(RCH|UTI|AVISO|APA|RX|PR[EÉ]|ORIENT|SOLICIT))/,'').replace(/[\s,;|]+$/,'').trim(); }).filter(function(l){ return l&&!/^\W*$/.test(l); });
@@ -2523,7 +2532,8 @@ function lerConduta(L){
     var mDr=u.match(/\bDR[A]?\.?\s+([A-Z][A-Z. ]{1,40}?)\s*(?:,|E DR|QUE|ORIENTA|EM\s+\d|:|$)/);
     if(mDr&&/ORIENT|DISCUT/.test(u)&&!/ANESTESI/.test(u)){ if(!$('dr').value) $('dr').value=mDr[1].replace(/\s+(QUE|EM)$/,'').trim(); var dd=l.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/); if(dd&&!$('drData').value) $('drData').value=dd[1]; return; }
     if(/^(ORIENTADA POR|CONDUTA ORIENTADA|CASO DISCUTIDO|DISCUTID)/.test(u)){ var d2=u.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/); if(d2&&!$('drData').value) $('drData').value=d2[1]; var n2=u.match(/(?:COM|POR)\s+(?:DR[A]?\.?\s+)?([A-Z][A-Z. ]{2,40}?)(?:\s+QUE|\s+EM|\s*:|$)/); if(n2&&!$('dr').value) $('dr').value=n2[1]; return; }
-    if(/^PR[EÉ][\s\-]*OPS?\b|^EXAMES PR[EÉ]/.test(u)){ var md=l.match(/\(?\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*\)?/); if(md) $('preData').value=md[1]; var corpo=l.replace(/^[^:]*?(?:\)\s*:?|:)\s*/,'').replace(/^PR[EÉ][\s\-]*OPS?\s*/i,''); if(/SOLICIT|AGUARD|CHECAR|NOVOS/.test(u)&&!/\d+[.,]?\d*\s*\/|\bHB\s*\d/.test(u)){ $('sgPre').setV(/AGUARD/.test(u)?'aguardando':/CHECAR/.test(u)?'checar':'solicitados'); } else { if(corpo.trim()) preops.push(corpo); noPre=true; } if(/EXTERN/.test(u)) $('preExt').checked=true; return; }
+    // v97: aceita erro de digitação ("PRÉO-OPS", "PREOPS") e o formato "PRE-OPS dd/mm/aa (HB … / INR …)" com os exames entre parênteses
+    if(/^PR[EÉ]O?[\s\-]*OPS?\b|^EXAMES PR[EÉ]/.test(u)){ var md=l.match(/\(?\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*\)?/); if(md) $('preData').value=md[1]; var corpo=corpoPreops(l); if(/SOLICIT|AGUARD|CHECAR|NOVOS/.test(u)&&!/\d+[.,]?\d*\s*\/|\bHB\s*\d/.test(u)){ $('sgPre').setV(/AGUARD/.test(u)?'aguardando':/CHECAR/.test(u)?'checar':'solicitados'); } else { if(corpo.trim()) preops.push(corpo); noPre=true; } if(/EXTERN/.test(u)) $('preExt').checked=true; return; }
     if(/^UTI\b/.test(u)){ $('sg_uti').setV(st(l)||'SOLICITADO'); return; }
     if(/^(RCH|RESERVA)\b/.test(u)||/^SOLICITO\s+(\d+\s+)?RCH/.test(u)||/^SOLICITADO\s+(\d+\s+)?RCH/.test(u)){ $('sg_rch').setV(st(l)||'SOLICITADO'); return; }
     if(/^SOLICITADO LEITO DE UTI/.test(u)){ $('sg_uti').setV('SOLICITADO'); return; }

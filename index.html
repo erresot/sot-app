@@ -654,7 +654,7 @@ html.escuro{--presc:#c7a2ff;--presc2:#2a2142}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v96</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v97</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -3082,7 +3082,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '96';
+var VERSAO = '97';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -4839,7 +4839,7 @@ function enviarMapa(iso, aviso) {
   var mandar = function (salvo) {
     var regs = evs.map(function (ev) { return ev.P || ev.Pchute; });
     var feito = false, seguir = function () { if (feito) return; feito = true; if (typeof ambNoMapa === 'function') cels = evs.map(function (ev) { return celulaMapa(ev); }).concat(cels.filter(function (c) { return /^ig_/.test(c.id); })); mandar0(salvo); };
-    if (typeof ambCarregar === 'function') { ambCarregar(regs).then(seguir, seguir); setTimeout(seguir, 4000); } else seguir();
+    if (typeof ambCarregar === 'function') { ambCarregar(regs, aviso === true).then(seguir, seguir); setTimeout(seguir, 4000); } else seguir();
   };
   if (SYNC.temToken() && navigator.onLine) SYNC.mapaBaixar(iso).then(mandar, function (e) { ERR.log('mapa-baixar', e); mandar(null); }); else mandar(null);
 }
@@ -4890,7 +4890,7 @@ window.addEventListener('message', function (e) {
   var m = e.data || {}; if (m.src !== 'mapa') return;
   if (m.type === 'mapa-pronto') enviarMapa(window.__mapaIso || m.dia, false);
   else if (m.type === 'mapa-pedir') {
-    // "Atualizar da Agenda/internograma": busca os dois de novo (não usa a cópia guardada) e só então manda para o mapa
+    // "Atualizar da Agenda, internograma e AMB Internação" (v97): busca Agenda e internograma de novo e, ao montar, as fichas do AMB Internação sem esperar os 5 min (não usa a cópia guardada) e só então manda para o mapa
     window.__mapaIso = m.dia || window.__mapaIso;
     mapaPost({ type: 'mapa-estado', dia: m.dia, estado: 'buscando' });
     var ig = (S.igCache && Date.now() - S.igCache.em < 60000) ? Promise.resolve() : carregarDoc(true);
@@ -5151,12 +5151,13 @@ function ambGravarLocal(rec) {
   try { localStorage.setItem(AMBI_CH, JSON.stringify(T)); } catch (e) { ERR.log('ambint-local', e); }
 }
 function ambDe(reg) { reg = String(reg || '').replace(/\D/g, ''); return reg ? ambTodos()[reg] || null : null; }
-// traz do Drive as fichas destes prontuários (no máximo 1 vez a cada 5 min por prontuário)
+// traz do Drive as fichas destes prontuários (no máximo 1 vez a cada 5 min por prontuário;
+// v97: forcar = botão "Atualizar da Agenda, internograma e AMB Internação" do Mapa → busca agora, sem esperar os 5 min)
 var AMBI_BUSCA = {};
-function ambCarregar(regs) {
+function ambCarregar(regs, forcar) {
   if (!SYNC.ambBaixar || !SYNC.temToken() || !navigator.onLine) return Promise.resolve();
   var agora = Date.now();
-  var L = regs.map(function (r) { return String(r || '').replace(/\D/g, ''); }).filter(function (r) { return r.length >= 4 && agora - (AMBI_BUSCA[r] || 0) > 300000; });
+  var L = regs.map(function (r) { return String(r || '').replace(/\D/g, ''); }).filter(function (r) { return r.length >= 4 && (forcar || agora - (AMBI_BUSCA[r] || 0) > 300000); });
   if (!L.length) return Promise.resolve();
   return Promise.all(L.map(function (r) {
     AMBI_BUSCA[r] = agora;

@@ -1463,7 +1463,7 @@ document.getElementById("estado").textContent=window.__SOT?"Salva automaticament
   var av=document.querySelector(".aviso span"); if(av) av.innerHTML="<b>Cirurgias da Agenda do dia; internados com dados do internograma.</b> Toque em qualquer campo para editar (fica travado e não é sobrescrito).";
   function pedir(d){ parent.postMessage({src:"mapa",type:"mapa-pedir",dia:d||dia},"*"); }
   function trocarBotao(id,fn){ var b=document.getElementById(id); if(!b) return; var n=b.cloneNode(true); b.parentNode.replaceChild(n,b); n.addEventListener("click",fn); return n; }
-  var bA=trocarBotao("btAtualizar",function(){ pedir(); toast("Relendo Agenda e internograma…"); }); if(bA) bA.textContent="Atualizar da Agenda/internograma";
+  var bA=trocarBotao("btAtualizar",function(){ pedir(); toast("Relendo Agenda, internograma e AMB Internação…"); }); if(bA) bA.textContent="Atualizar da Agenda, internograma e AMB Internação";
   document.getElementById("selDia").addEventListener("change",function(){ pedir(this.value); });
   document.getElementById("inDia").addEventListener("change",function(){ setTimeout(function(){ pedir(dia); },50); });
   var TXT=["preData","extras","cmb","muc","cardio","apa","pend","obs","dx","mec","cirPrev","fxPrev","laudos"];

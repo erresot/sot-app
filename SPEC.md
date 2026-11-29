@@ -1,7 +1,7 @@
 # SOT APP — Especificação (SPEC)
 
 > Documento técnico do app inteiro. Substitui o antigo `ESTRUTURA.md`.
-> Versão descrita: **v96** (29/11/2026). Ao mudar o app, atualize este arquivo, o `PLANO.md` e o `CHANGELOG.md`.
+> Versão descrita: **v97** (29/11/2026). Ao mudar o app, atualize este arquivo, o `PLANO.md` e o `CHANGELOG.md`.
 
 ---
 
@@ -87,7 +87,7 @@ Outros comportamentos:
 | | Condutas (PS) | `condutas.html` | Conduta inicial, "em tempo" intermediário e final, completo; procedimentos, imobilização, retorno, alta/internação |
 | | Novo Paciente | `novopac.html` | Linha nova do internograma a partir da anamnese colada, foto/print (OCR) ou digitação |
 | Ambulatório e documentos | Solicitador de Retornos | `retornos.html` | Dia do ambulatório, assistente, setor e data → texto para a recepção |
-| | AMB Internação | `ambint.html` → `evo.html?modo=amb` | Evolução do ambulatório pré-operatório; acha o paciente na Agenda pelo prontuário e manda os dados para o mapa |
+| | AMB Internação | `ambint.html` → `evo.html?modo=amb` | Evolução do ambulatório pré-operatório; acha o paciente na Agenda pelo prontuário e manda os dados para o mapa. Ao ler a evolução anterior, a linha de pré-ops vira os exames do mapa — aceita "PRÉ-OPS (data): …", "(data - EXTERNO)", erro de digitação ("PRÉO-OPS", "PREOPS") e "PRE-OPS data (exames)" (v97) |
 | | Evolução Ambulatorial | `evoamb.html` → `evo.html` | Mesmo atualizador de evolução do app |
 | | Solicitador de Avaliações | `avaliacao.html` | Pedido de avaliação anestésica/cardiológica (internados: vem preenchido da ficha) |
 | | Exames Updater | `exames.html` | Formata exames laboratoriais em linha |
@@ -95,13 +95,13 @@ Outros comportamentos:
 | Centro cirúrgico | Condutas Pós-Operatórias | `posop.html` | Programação pós-cirúrgica: região no boneco 3D, modelo do serviço, retorno, assinatura |
 | | Descrição Cirúrgica | `desccir.html` | 142 procedimentos com variações e passo a passo; vários procedimentos por cirurgia, OPME, material para exame, explante, neurovascular, controle de danos e verificação de coerência. |
 
-O **Mapa Cirúrgico** (`hub/mapa.html`) não aparece na lista do OrthoHub: abre pela aba **Agenda**, no dia escolhido.
+O **Mapa Cirúrgico** (`hub/mapa.html`) não aparece na lista do OrthoHub: abre pela aba **Agenda**, no dia escolhido. O botão **"Atualizar da Agenda, internograma e AMB Internação"** (v97) relê a Agenda e o internograma e busca na hora as fichas do AMB Internação do dia (que só completam campos vazios, com prontuário e nome iguais). Sem o botão, a ficha do AMB é buscada no máximo a cada 5 min por prontuário.
 
 ### 4.3 O que está pela metade
 
 - **Folha de visita impressa:** ~~falta teste real~~ — testada pessoalmente em 24/11 (preenchimento e leitura ok).
 - **Anamnese → Exame Físico → Condutas:** ~~só planejado~~ — encadeados no **Atendimento** (v80–v86): o dado desce de um para o outro e sai um texto só.
-- **Em teste no plantão (v88–v96):** ver `PLANO.md`, seção 1.
+- **Em teste no plantão (v88–v97):** ver `PLANO.md`, seção 1.
 
 ## 5. Regras do serviço embutidas no código
 

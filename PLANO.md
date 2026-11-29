@@ -1,10 +1,10 @@
 # PLANO — SOT APP
 
-Situação em **29/11/2026 — v96 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **29/11/2026 — v97 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
-Tudo da v88 à v96 está publicado e espera o uso real. Anotar o que falhar e trazer print.
+Tudo da v88 à v97 está publicado e espera o uso real. Anotar o que falhar e trazer print.
 - [ ] Mini-kanban em 2 aparelhos (quadro + Drive, Atendimento ↔ quadro, print do kanban do hospital).
 - [ ] Impressão (folha de visita e relatórios).
 - [ ] Atendimento do PS completo (Anamnese → Exame → Condutas, um Copiar só) e o molde para a 1ª evolução.
@@ -13,7 +13,8 @@ Tudo da v88 à v96 está publicado e espera o uso real. Anotar o que falhar e tr
 - [ ] Assinatura (ASS DR / ASS DRA / ASS EQUIPE).
 - [ ] Edema em cruzes e frases do Exame do PS iguais às do Evoluir.
 - [ ] Ícones novos (claro e escuro) e barra "Ver texto · Copiar".
-- [ ] Atualizador de Internograma no uso real (v67–v70; 1º uso pode pedir a Google Docs API).
+- [ ] Atualizador de Internograma no uso real
+- [ ] Mapa: botão "Atualizar da Agenda, internograma e AMB Internação"; AMB Internação lendo pré-ops com erro de digitação ou exames entre parênteses (reler a ficha do 30/11 com "Ler") (v67–v70; 1º uso pode pedir a Google Docs API).
 
 ## 2. Aprovado — aguardando a vez
 
@@ -31,7 +32,7 @@ Tudo da v88 à v96 está publicado e espera o uso real. Anotar o que falhar e tr
   - **ler a data do último exame no internograma:** o Claude precisa estudar os internogramas reais (só leitura, pelo leitor do app) e aprender como as datas de exame são escritas.
 
 ### Atualização da manhã
-- **Já coberta pelo Atualizador (conferido 29/11):** lista por paciente dos números que mudam hoje, "Para você resolver", avisos de exames e alta prevista, paciente repetido ala + ALTAS. Não vira programa novo.
+- **Já coberta pelo Atualizador (conferido 29/11):** lista por paciente dos números que mudam hoje, "Para você resolver", alta prevista (os avisos de exames saíram na v96), paciente repetido ala + ALTAS. Não vira programa novo.
 - **Divisão combinada (29/11):**
   - **Atualizador** = só os números do dia: DIH e dias das coisas (PO, POI → 1 PO, dias de fratura/queda/déficit) e cabeçalho.
   - **Enfermaria** = marcador (flag) de exames no paciente: intervalo 48 h padrão (especiais por paciente), "pedir hoje na rotina" / "atrasado", valores fora da referência.
@@ -120,6 +121,7 @@ Tudo da v88 à v96 está publicado e espera o uso real. Anotar o que falhar e tr
 
 ## 8. Histórico das etapas (mais recente primeiro)
 
+- ✅ v97 (publicada 29/11): Mapa — botão "Atualizar da Agenda, internograma e AMB Internação" busca a ficha do AMB Internação na hora. AMB Internação: linha de pré-ops lida também com erro de digitação ("PRÉO-OPS") e com os exames entre parênteses.
 - ✅ v96 (publicada 29/11): Atualizador só com DIH e dias das coisas; avisos de exames só na Enfermaria; documentação revisada inteira (PLANO, CHANGELOG, SPEC, LEIAME, GUIA).
 
 **Atendimento do PS e depois** — desenho fechado em 26/11/2026 (documento "Plano — Atendimento do PS" no Claude Docs); Condutas em 3 versões (v82–v84, combinado em 26/11):
