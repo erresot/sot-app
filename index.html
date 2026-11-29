@@ -654,7 +654,7 @@ html.escuro{--presc:#c7a2ff;--presc2:#2a2142}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v92</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v93</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -1393,7 +1393,17 @@ function verificar(p, hj, refDoc) {   // v73: refDoc = data do internograma lido
     if (/^(?:POT?\b|\d+\s*PO\b)/.test(A(cmb)) && o.cmbx) cmb = o.cmbx;
     return { cmb: cmb, muc: o.muc || (neg.muc ? 'NEGA' : ''), alergia: o.alergia || (neg.alergia ? 'NEGA' : '') };
   }
-  var API = { ap: ap, rotulo: rotulo };
+  // v92 (vinha do Evoluir): o que diz a alergia → {nega:true} · {desc:true} (não sabe) · {list:[…]} · null
+  function alergiaClasse(txt) {
+    if(!txt) return null; const U=A(txt);
+    if(/ALERGI\w*\s*:?\s*NAO SABE|NAO SABE (RELATAR|REFERIR)\s*$/.test(U)) return {desc:true};   // v92: antes do "nega" ("ALERGIA: NÃO SABE" saía como nega)
+    if(/(NEGA|SEM|NAO POSSUI|NKDA)\s+ALERGI|ALERGI\w*\s*:?\s*(NEGA|NAO|NENHUMA|SEM)\b/.test(U)) return {nega:true};
+    const m=U.match(/ALERGI\w*\s*(?:A|:)?\s*:?\s*([A-Z ,/E]+?)(?=\s*(?:\*|$|MUC|AP\b|CMB|ASS\b|H[AÁ]BITOS|CIRURGIA|\n|VICIOS|---))/) || U.match(/ALERGIC[OA]\s+A\s+([A-Z ,/E]+?)(?=\s*(?:\*|$|\n|MUC|EQ\.|ASS))/);
+    if(!m) return null;
+    const w=m[1].split(/[ ,/]+/).filter(x=>x.length>=4 && !/^(MEDICAMENTOS[AO]S?|ALERGIAS?|MEDICAMENTO|REFERE)$/.test(x));
+    return w.length?{list:w}:null;
+  }
+  var API = { ap: ap, rotulo: rotulo, alergiaClasse: alergiaClasse };
   G.SOTCAMPOS = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof self !== 'undefined' ? self : this);
@@ -2947,7 +2957,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '92';
+var VERSAO = '93';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }

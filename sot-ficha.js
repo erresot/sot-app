@@ -241,11 +241,9 @@
     Ms.forEach(function (m) { m.realizado.forEach(function (l) { if (/REDU[CÇ][AÃ]O|GESSO|TALA|TRA[CÇ][AÃ]O|SUTURA|DRENAGEM|ARTROCENTESE|PUN[CÇ][AÃ]O/i.test(l)) poe(String(l).split(/,|\. |\s(?:SOB|COM|POR|APÓS|APOS)\s/i)[0]); }); });
     return E;
   }
-  function mecanismo(ficha) {
+  function mecanismo(ficha) {   // v92: reconhecimento no motor sot-mecanismo.js (o mesmo vocabulário da Anamnese)
     var h = (ficha && ficha.momentos && ficha.momentos[0] && ficha.momentos[0].hma) || '';
-    var m = A(h).match(/\b(QUEDA DA PROPRIA ALTURA|QUEDA DE [A-Z ]{3,30}?|ACIDENTE (?:DE|COM) [A-Z ]{3,30}?|ATROPELAMENTO|AGRESSAO|ENTORSE|TRAUMA (?:DIRETO|TORCIONAL)|COLISAO [A-Z ]{3,30}?)(?=[,.;]|\s+(?:HA|EM|NO|NA|DIA|EVOLUINDO|COM)\b|$)/);
-    if (!m) return '';
-    var ini = A(h).indexOf(m[1]); return String(h).slice(ini, ini + m[1].length).toUpperCase();
+    return (G.SOTMEC || require('./sot-mecanismo.js')).achar(h);
   }
   var PARAGRAFO = {
     enf: 'AVALIO PACIENTE EM LEITO DE ENFERMARIA, EM BOM ESTADO GERAL, LÚCIDO E ORIENTADO EM TEMPO E ESPAÇO, REFERE DOR LEVE, BOA ACEITAÇÃO DA DIETA E ELIMINAÇÕES PRESENTES. HEMODINAMICAMENTE ESTÁVEL.',

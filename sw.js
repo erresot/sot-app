@@ -1,10 +1,10 @@
 /* SOT APP — funcionamento offline. O número da versão é carimbado pelo build (python3 build.py N). */
-var V = 'sot-v92';
+var V = 'sot-v93';
 var C_OCR = 'sot-ocr-1';        // leitor de fotos (12 MB): NÃO é apagado quando sai versão nova. Se trocar os arquivos do leitor, mude este nome.
 var C_FONTES = 'sot-fontes-2';  // letras dos programas (arquivos locais em hub/fonts): não mudam entre versões
-var ESSENCIAL = ['./', 'index.html', 'evo.html', 'GUIA.html', 'sot-campos.js', 'sot-pessoa.js', 'sot-datas.js', 'sot-med.js', 'sot-exames.js', 'sot-escala.js', 'sot-linha.js', 'sot-contadores.js', 'sot-ficha.js', 'sot-moldes.js', 'sot-kanban.js', 'sot-base.js', 'sot-regioes.js', 'sot-frases.js', 'sot-imob.js', 'sot-preop.js', 'sot-corpo3d.js', 'sot-trava.js', 'sot-enf.js', 'sot-mat.js', 'sync.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
-var RESTO = ['hub/atendimento.html', 'hub/kanban.html', 'hub/anamnese.html', 'hub/avaliacao.html', 'hub/condutas.html', 'hub/condutas-guia.html', 'hub/desccir.html', 'hub/evoamb.html', 'hub/exame.html', 'hub/exames.html', 'hub/mapa.html', 'hub/ambint.html', 'hub/novopac.html', 'hub/posop.html', 'hub/retornos.html', 'hub/cid10.txt', 'hub/ocr/sot-ocr.js', 'hub/sot-tema.css', 'hub/relatorio.html', 'hub/atualizador.html',   // v64: relatório (870 KB) também vai em segundo plano — abre sem internet desde a 1ª vez
-  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+var ESSENCIAL = ['./', 'index.html', 'evo.html', 'GUIA.html', 'sot-campos.js', 'sot-pessoa.js', 'sot-datas.js', 'sot-med.js', 'sot-exames.js', 'sot-escala.js', 'sot-linha.js', 'sot-contadores.js', 'sot-ficha.js', 'sot-moldes.js', 'sot-kanban.js', 'sot-base.js', 'sot-regioes.js', 'sot-frases.js', 'sot-imob.js', 'sot-preop.js', 'sot-corpo3d.js', 'sot-trava.js', 'sot-mecanismo.js', 'sot-enf.js', 'sot-mat.js', 'sync.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+var RESTO = ['hub/3d/three-r128.min.js', 'hub/3d/three-r160.module.min.js', 'hub/atendimento.html', 'hub/kanban.html', 'hub/anamnese.html', 'hub/avaliacao.html', 'hub/condutas.html', 'hub/condutas-guia.html', 'hub/desccir.html', 'hub/evoamb.html', 'hub/exame.html', 'hub/exames.html', 'hub/mapa.html', 'hub/ambint.html', 'hub/novopac.html', 'hub/posop.html', 'hub/retornos.html', 'hub/cid10.txt', 'hub/ocr/sot-ocr.js', 'hub/sot-tema.css', 'hub/relatorio.html', 'hub/atualizador.html',   // v64: relatório (870 KB) também vai em segundo plano — abre sem internet desde a 1ª vez
+
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'];
 var modoLento = 0;
 var LIMITE_MS = 3500;           // internet lenta: depois disso usa a cópia guardada (e atualiza por trás)

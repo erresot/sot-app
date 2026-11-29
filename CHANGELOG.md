@@ -1,6 +1,15 @@
 # CHANGELOG — SOT APP
 
-## v92 (em preparo, não publicada; leva a v91) — Unificação dos motores (auditoria de 28/11)
+## v93 (em preparo, não publicada) — Sobras de código da auditoria (28/11)
+Nenhum texto do prontuário mudou.
+- **Boneco 3D sem internet**: o three.js passa a ficar dentro do app (`hub/3d/`): Anamnese e Condutas (mesma versão de antes, r128) e Pós-op (r160). Antes vinham de cdnjs/jsdelivr na primeira vez.
+- **Assistentes no Pós-op**: quem opera qual região e o antibiótico de costume de cada um saíram do posop.html para o motor da escala (`SOTESCALA.POSOP`). Mudou um assistente: só a escala. Sem a escala, o Pós-op continua abrindo e avisa.
+- **Novo Paciente**: a lista de nomes de assistentes copiada no dicionário da leitura de foto saiu; os nomes já vinham da escala.
+- **Alergia**: a leitura "nega · não sabe · lista" saiu do Evoluir para o motor `sot-campos.js` (`alergiaClasse`). Corrigido: "ALERGIA: NÃO SABE" era lido como "nega".
+- **Mecanismo do trauma** (`sot-mecanismo.js`, novo): a lista da Anamnese e o reconhecimento no texto juntos. O molde passa a achar "acidente motociclístico", "esmagamento", "ferimento por arma de fogo", "mordedura"… (antes só "queda…", "acidente de…", "atropelamento"). O Novo Paciente (rótulos da linha do internograma) e o Evoluir ("é evento?") têm usos diferentes e ficam como estão.
+- `t_unif92` +3 conferências (mecanismo, alergia, assistentes) e confere o 3D local.
+
+## v92 (publicada 28/11; leva a v91) — Unificação dos motores (auditoria de 28/11)
 Nenhum texto do prontuário mudou: os testes que comparam letra por letra (Atendimento, enfermaria, molde, Condutas, luxações) passam iguais.
 - **Motor base `sot-base.js`** (novo): tirar acento, maiúsculas/minúsculas sem acento, proteção de HTML e junção de listas pelo id. Substitui as cópias locais em 30 lugares (Condutas, Anamnese, Atendimento, Exame, Exames, Mapa, Pós-op, Retornos, Atualizador, Descrição cirúrgica, Kanban, Novo Paciente, Relatório, Evoluir, AMB, app e os motores). Atendimento e Retornos protegiam o HTML sem as aspas: agora protegem.
 - **Datas (`sot-datas.js`)** ganhou `p2`, `hojeBR`, `isoDe(Date)`, `brDe(Date)`. Passam a usar o motor: Condutas, Atendimento, Anamnese, Mapa, Novo Paciente (hoje, dd/mm/aaaa, dias entre, somar dias), AMB (data sem ano), Montar evolução, app.

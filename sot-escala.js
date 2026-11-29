@@ -109,8 +109,22 @@ const diasDaEspecialidade = e => [...new Set(ESCALA.filter(x => x.e === UP(e)).m
 const doDia = d => ESCALA.filter(x => x.d === d);
 const fmt = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
 
+// v92: o que o Pós-op usa de cada assistente (antes ficava dentro do posop.html). Por id da pessoa (ou "pessoa@dia").
+//   reg = regiões do boneco que sugerem o assistente · atb = antibiótico de costume · atbClasse = exceções por tipo de cirurgia
+const POSOP_REG={fernando:["tornozelo","pe"],marcondes:["cervical","coluna"],emilio:["cervical","coluna"],
+ eduardo:["mao","antebraco"],eqmao:["mao","antebraco"],marcosv:["ombro","braco","cotovelo"],antoniassi:["quadril","bacia","coxa"],adriano:["quadril","coxa"],
+ silveira:["quadril"],eqquadril:["quadril"],laraya:["joelho"],ewerton:["joelho","perna","coxa"],eqjoelho:["joelho"],toma:["bacia"],
+ gustavo:["coluna"],rogerio:["coxa","perna","braco","antebraco"],"ederson@5":["coxa","perna"]};
+const POSOP_ATB={
+ fernando:"ATB EV ATÉ ALTA + VO 2 DIAS",marcondes:"ATB EV ATÉ ALTA + VO 3 DIAS",emilio:"ATB EV ATÉ ALTA + VO 2 DIAS",amilton:"ATB EV ATÉ ALTA",
+ eduardo:"ATB EV ATÉ ALTA + VO 2 DIAS",marcosv:"ATB EV ATÉ ALTA + VO 3 DIAS",antoniassi:"ATB EV ATÉ ALTA + VO 7 DIAS",adriano:"ATB EV ATÉ ALTA + VO 7 DIAS",
+ eqquadril:"ATB EV ATÉ ALTA + VO 7 DIAS",ewerton:"ATB EV ATÉ ALTA + VO 3 DIAS",eqjoelho:"ATB EV ATÉ ALTA + VO 3 DIAS",toma:"ATB EV ATÉ ALTA + VO 48 HORAS",
+ "ederson@4":"ATB CONFORME PROTOCOLO DA INSTITUIÇÃO","ederson@5":"ATB EV ATÉ ALTA + VO 48 HORAS",gustavo:"ATB EV ATÉ ALTA",rogerio:"ATB EV ATÉ ALTA + VO 3 DIAS"
+};
+const POSOP_ATB_CLASSE={ewerton:{artro:"ATB EV + VO POR UM TOTAL DE 72 HORAS"},marcondes:{coluna:"ATB EV ATÉ ALTA + VO 3 DIAS"},toma:{osteo:"ATB EV ATÉ ALTA + VO 7 DIAS"}};
 G.SOTESCALA = { PESSOAS, ESCALA, PLURAL, ORD, CURTO, DIAS,
   pessoas, porId, atendeNoDia, diasDe, pessoasDoDia, areasDoDia, areasTxt,
-  achar, proximaData, especialidades, diasDaEspecialidade, doDia, nomeSemTitulo, titulo, norm, fmt, quem, assinatura };
+  achar, proximaData, especialidades, diasDaEspecialidade, doDia, nomeSemTitulo, titulo, norm, fmt, quem, assinatura,
+  POSOP: { reg: POSOP_REG, atb: POSOP_ATB, atbClasse: POSOP_ATB_CLASSE } };
 if (typeof module !== 'undefined') module.exports = G.SOTESCALA;
 })(typeof window !== 'undefined' ? window : globalThis);

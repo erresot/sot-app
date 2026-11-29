@@ -86,7 +86,17 @@
     if (/^(?:POT?\b|\d+\s*PO\b)/.test(A(cmb)) && o.cmbx) cmb = o.cmbx;
     return { cmb: cmb, muc: o.muc || (neg.muc ? 'NEGA' : ''), alergia: o.alergia || (neg.alergia ? 'NEGA' : '') };
   }
-  var API = { ap: ap, rotulo: rotulo };
+  // v92 (vinha do Evoluir): o que diz a alergia → {nega:true} · {desc:true} (não sabe) · {list:[…]} · null
+  function alergiaClasse(txt) {
+    if(!txt) return null; const U=A(txt);
+    if(/ALERGI\w*\s*:?\s*NAO SABE|NAO SABE (RELATAR|REFERIR)\s*$/.test(U)) return {desc:true};   // v92: antes do "nega" ("ALERGIA: NÃO SABE" saía como nega)
+    if(/(NEGA|SEM|NAO POSSUI|NKDA)\s+ALERGI|ALERGI\w*\s*:?\s*(NEGA|NAO|NENHUMA|SEM)\b/.test(U)) return {nega:true};
+    const m=U.match(/ALERGI\w*\s*(?:A|:)?\s*:?\s*([A-Z ,/E]+?)(?=\s*(?:\*|$|MUC|AP\b|CMB|ASS\b|H[AÁ]BITOS|CIRURGIA|\n|VICIOS|---))/) || U.match(/ALERGIC[OA]\s+A\s+([A-Z ,/E]+?)(?=\s*(?:\*|$|\n|MUC|EQ\.|ASS))/);
+    if(!m) return null;
+    const w=m[1].split(/[ ,/]+/).filter(x=>x.length>=4 && !/^(MEDICAMENTOS[AO]S?|ALERGIAS?|MEDICAMENTO|REFERE)$/.test(x));
+    return w.length?{list:w}:null;
+  }
+  var API = { ap: ap, rotulo: rotulo, alergiaClasse: alergiaClasse };
   G.SOTCAMPOS = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof self !== 'undefined' ? self : this);

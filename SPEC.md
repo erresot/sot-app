@@ -240,6 +240,8 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `sot-preop.js` | **Motor** · checklists do pré-op (AMB e visita) e cirurgia de grande porte — v92 |
 | `sot-corpo3d.js` | **Motor** · cena e toque do corpo 3D (Anamnese, Condutas e Pós-op) — v92 |
 | `sot-trava.js` | Trava de senha dos programas (1º script do head) — v92 |
+| `sot-mecanismo.js` | **Motor** · mecanismo do trauma (lista da Anamnese + reconhecimento no texto) — v93 |
+| `hub/3d/` | three.js guardado no app (r128: Anamnese e Condutas; r160: Pós-op) — v93 |
 
 **Assinatura padrão (28/11):** ASS DR X · ASS DRA X (Dra. na escala) · ASS EQUIPE X — `SOTESCALA.assinatura`.
 | `sot-med.js` | **Motor** · medicamentos (anticoagulantes, condutas pré-op) |

@@ -1,4 +1,4 @@
-<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
+<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-base.js"></script><script src="../sot-datas.js"></script><script src="../sot-mecanismo.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <title>Anamnese PS Orto</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -331,7 +331,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:none}
 </div>
 
 <script src="../sot-enf.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="3d/three-r128.min.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -348,7 +348,7 @@ const CHAMADO=[['Sala Amarela','amarela'],['Sala Vermelha','vermelha'],['Enferma
 const ORIGEM=[['cross','CROSS','encaminhado via CROSS'],['esp','Demanda espontânea','por demanda espontânea'],['samu','SAMU','trazido pelo SAMU'],['resg','Resgate / Bombeiros','trazido pelo Resgate'],['transf','Transferência','transferido de outro serviço'],['int','Já internado','internado neste serviço']];
 const QUEM=[['da mãe','Mãe'],['do pai','Pai'],['do filho','Filho'],['da filha','Filha'],['do esposo','Esposo'],['da esposa','Esposa'],['do irmão','Irmão'],['da irmã','Irmã'],['do cuidador','Cuidador'],['da cuidadora','Cuidadora'],['de familiar','Familiar'],['da equipe do resgate','Resgate']];
 const QUEM_ANTIGO={'do(a) filho(a)':1,'do(a) cônjuge':1,'do(a) irmão(ã)':1,'do(a) cuidador(a)':1};
-const MECH=['queda da própria altura','queda de altura','acidente motociclístico','acidente automobilístico','atropelamento','acidente de bicicleta','trauma esportivo','acidente de trabalho','agressão física','esmagamento','ferimento por arma de fogo','ferimento por arma branca','mordedura'];
+const MECH=SOTMEC.LISTA;   // v92: lista no motor sot-mecanismo.js (a ficha reconhece as mesmas frases)
 const TIPO=['trauma direto','entorse','torção','queda sobre a mão espalmada','hiperextensão','trauma indireto','trauma axial'];
 const DATAOPT=[['hoje','Hoje'],['ontem','Ontem'],['dias','Há N dias'],['data','Outra data']];
 const APOS=[['esforço físico','Esforço físico'],['movimento brusco','Movimento brusco'],['carregar peso','Carregar peso'],['queda','Queda'],['__sem','Sem fator desencadeante']];

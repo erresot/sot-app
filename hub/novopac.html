@@ -632,7 +632,7 @@ secretaria estado saúde hospital clínicas faculdade medicina marília famema a
 santa casa cross regulação municipal unidade básica
 pompeia garça gália assis tupã ourinhos bastos oriente quintana herculândia ocauçu lupércio alvinlândia echaporã campos novos paulista ibirarema adamantina lucélia osvaldo cruz paraguaçu quatá rancharia cândido mota palmital platina pirajuí getulina guaimbé lins duartina fernão iacri parapuã rinópolis queiroz vera oscar bressane guarantã cafelândia pirapozinho presidente prudente bauru avaí júlio mesquita
 direito esquerdo superior inferior anterior posterior proximal distal
-ewerton everton marcondes emílio amilton maysa eduardo jacob marcos vinicius antoniassi adriano silveira laraya toma ederson gustavo rogério fernando salgado murade moreira fernandes romanini rodrigo garcia marcus gonzalez ricardo kida reinas freitas
+everton
 hcfamema famema sus faa ps orto ortopédico ortopédica tec mid mie msd mse amplitude indolor doloroso dolorosa aparentes aparente sinais integra vigil não sabe
 suas seus então porém além disso também quando onde como seu sua pelo pela para está estava sendo foi teve tem
 benedita souza paula
@@ -642,7 +642,7 @@ const DICT=new Map();
 function dictAdd(w){w=w.trim().toLowerCase();if(w.length<3||/\d/.test(w))return;const k=deacc(w).toUpperCase();if(!DICT.has(k)||/[^\x00-\x7f]/.test(w))DICT.set(k,w)}
 DICT_RAW.split(/\s+/).forEach(dictAdd);
 Object.values(ACC).forEach(dictAdd);
-[...MEC_LIST,...ASSIST,...CD_CHIPS].join(' ').split(/[\s\/]+/).forEach(dictAdd);
+[...MEC_LIST,...ASSIST,...CD_CHIPS].join(' ').split(/[\s\/]+/).forEach(dictAdd);   // v92: os nomes dos assistentes já vêm daqui (ASSIST = escala); a lista copiada no texto acima saiu
 const DICT_BY_LEN={};DICT.forEach((v,k)=>{(DICT_BY_LEN[k.length]=DICT_BY_LEN[k.length]||[]).push(k)});
 let BIG=null,BIG_BY_LEN={};const SUGC=new Map();
 function loadBig(){if(BIG)return;loadScript(new URL('ocr/lang/pt-words.js',location.href).href).then(()=>{if(!self.PT_WORDS)return;const M=new Map();self.PT_WORDS.forEach((w,i)=>{const k=deacc(w).toUpperCase();if(!M.has(k)){M.set(k,[w,i]);(BIG_BY_LEN[k.length]=BIG_BY_LEN[k.length]||[]).push(k)}});BIG=M;self.PT_WORDS=null;SUGC.clear();if($('#t-rev').classList.contains('on'))renderRev()}).catch(()=>{})}
