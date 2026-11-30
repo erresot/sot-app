@@ -1146,15 +1146,15 @@ if(window.SOTCIRDIA) SOTCIRDIA.montar(function(c){
   const L=SOTCIRDIA.lado(c.proc), all=MINE.map(m=>Object.assign({mine:true},m)).concat(TEMPLATES);
   const m=SOTCIRDIA.melhor(c.proc,all,t=>t.n+" "+t.d.proc);
   let msg;
-  if(m&&m.empate.length===1&&m.nota>=Math.min(2,m.total)){applyTpl(m.item);msg="→ modelo: "+m.item.n;}
+  if(m&&m.certo){applyTpl(m.item);msg="→ modelo: "+m.item.n;}   // o procedimento escrito é o do modelo (o texto do mapa pode ter abreviação)
   else{const w=SOTCIRDIA.palavras(c.proc);   // a busca dos modelos é por trecho: tenta do mais específico ao mais geral
     for(const q of [w.slice(1).join(" "),w.slice(-1)[0],w[0]]){if(!q)continue;$("tplSearch").value=q.toLowerCase();renderTemplates();if($("tplList").querySelector(".tpl"))break;}
+    $("proc").value="";   // nada do paciente anterior: o procedimento vem quando a pessoa escolher o modelo
     msg="⚠ escolha o modelo na lista (filtrada pelo procedimento)";}
-  if(L)setSide(L);
-  $("proc").value=SOTCIRDIA.semLado(c.proc).toUpperCase();
+  setSide(L||"");   // sem lado no mapa: fica sem lado (não herda o do paciente anterior)
   try{$("dt").value=SOTDATA.hojeISO();}catch(e){}
   readForm();update();
-  return msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa");
+  return msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa — marque o lado");
 });
 })();
 </script>

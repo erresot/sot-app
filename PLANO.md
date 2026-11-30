@@ -16,6 +16,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
 - [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
 - [ ] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
+- [ ] **v105:** escrever do jeito de sempre (abreviado, minúsculo) e ver se o retorno, a chegada e a faixa "Cirurgias de hoje" acertam; digitar rápido na barra de teclas.
 - [ ] v103: palavras que trocam — ver se aparece frase marcada que não deveria, ou frase comum que ainda não vira campo (mandar print).
 - [ ] v102: marcador de exames no card/ficha ("🧪 exames há N d", vigiados fora da referência, rotina por paciente) e último exame certo quando há várias coletas na mesma linha.
 - [ ] Atualizador de Internograma no uso real
@@ -214,6 +215,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 
 ## 8. Histórico das etapas (mais recente primeiro)
 
+- ✅ v105 (publicada 30/11): reteste com texto despadronizado — retorno lido de qualquer jeito (motor), Evolução Ambulatorial acha o retorno com CD:/listas/abreviações e a data certa da cirurgia, AMB lê "c/ muletas"/"cad. de rodas"/"acomp. da mãe", "Cirurgias de hoje" entende ESQ/DIR/(E)/ATQ/OS/RAFI e não chuta (limpa o do paciente anterior), teclas do PS com fila (digitar rápido não perde tecla; segurar não repete).
 - ✅ v104 (publicada 30/11): motor do retorno (`sot-retorno.js`) — Condutas e Pós-op escrevem igual (Pós-op no padrão do PS); Evolução Ambulatorial com retirada de pontos (cirurgia + 21 d), linha do RETORNO como campo e chegada/acompanhante; lista única de chegada (PS, AMB, retorno) e AMB sem padrão escondido; faixa "Cirurgias de hoje" (`sot-cirdia.js`) no Pós-op e na Descrição, sem login; teclas e combos do PS no Atendimento (`hub/teclas-ps.js`, só computador; condutas em revisão fora). Luva gessada no punho; tração cutânea sem peso.
 - ✅ v103 (publicada 30/11): palavras que trocam — 139 → 223 grupos no `sot-frases.js`; nos 119 textos reais, campos de toque 402 → 1054.
 - ✅ v99–v102 (publicadas 30/11): internação nova (cirurgia pelo nome, NO OPERA, UTI sugerida, R1/R2); condutas em blocos por região; datas com traço; marcador de exames.

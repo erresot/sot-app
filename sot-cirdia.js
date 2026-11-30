@@ -7,16 +7,28 @@
 'use strict';
 var A = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); };
 var PARE = { DE: 1, DA: 1, DO: 1, DAS: 1, DOS: 1, E: 1, EM: 1, A: 1, O: 1, AS: 1, OS: 1, COM: 1, SEM: 1, NA: 1, NO: 1, POR: 1, PARA: 1, '+': 1, X: 1 };
-function lado(p) { var u = A(p); return /BILATERA/.test(u) ? 'B' : /\bDIREIT[OA]\b/.test(u) ? 'D' : /\bESQUERD[OA]\b/.test(u) ? 'E' : ''; }
-function semLado(p) { return String(p || '').replace(/\s*,?\s*(?:[ÀA]|DO LADO|LADO)?\s*(DIREIT[OA]|ESQUERD[OA]|BILATERAL)\b\.?/gi, '').replace(/\s+/g, ' ').trim(); }
-function palavras(p) { return A(semLado(p)).replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1 && !PARE[w]; }); }
+/* lado escrito de qualquer jeito: "À ESQUERDA", "ESQ", "(E)", "LADO D", "... D" no fim, "BILAT" */
+var RE_B = /\bBILAT(?:ERAL)?\b|\bAMBOS\b/, RE_D = /\bDIREIT[OA]\b|\bDIR\.?(?=\s|$|[),.;])|\(\s*D\s*\)|\bLADO\s+D\b|\s[ÀA]?\s*D\s*$/, RE_E = /\bESQUERD[OA]\b|\bESQ\.?(?=\s|$|[),.;])|\(\s*E\s*\)|\bLADO\s+E\b|\s[ÀA]?\s*E\s*$/;
+function lado(p) { var u = A(p).replace(/\s+/g, ' ').trim(); var b = RE_B.test(u), d = RE_D.test(u), e = RE_E.test(u); return b || (d && e) ? 'B' : d ? 'D' : e ? 'E' : ''; }
+function semLado(p) { return String(p || '').replace(/\s*,?\s*(?:[ÀA]\s+|DO\s+LADO\s+|LADO\s+)?(DIREIT[OA]|ESQUERD[OA]|BILATERAL|BILAT\.?|DIR\.?|ESQ\.?)(?=\s|$|[),.;])/gi, '').replace(/\s*\(\s*[DEde]\s*\)/g, '').replace(/\s+(?:[ÀA]\s+)?[DEde]\s*$/, '').replace(/\s+/g, ' ').trim(); }
+/* abreviações comuns no mapa → palavras dos nomes dos modelos/procedimentos */
+var ABREV = { ATQ: 'ARTROPLASTIA TOTAL QUADRIL', PTQ: 'ARTROPLASTIA TOTAL QUADRIL', ATJ: 'ARTROPLASTIA TOTAL JOELHO', PTJ: 'ARTROPLASTIA TOTAL JOELHO', RAFI: 'REDUCAO FIXACAO',
+  OS: 'OSTEOSSINTESE', OSTEO: 'OSTEOSSINTESE', OSTEOSSINT: 'OSTEOSSINTESE', PROX: 'PROXIMAL', DIST: 'DISTAL', DIAF: 'DIAFISE', FX: 'FRATURA', LCA: 'LIGAMENTO CRUZADO ANTERIOR',
+  RMS: 'RETIRADA MATERIAL SINTESE', TORN: 'TORNOZELO', FEM: 'FEMUR', UMER: 'UMERO', ARTROSC: 'ARTROSCOPIA', ARTROPL: 'ARTROPLASTIA', TTO: 'TRATAMENTO', FIX: 'FIXACAO', EXT: 'EXTERNO' };
+function palavras(p) {
+  var ws = A(semLado(p)).replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/), out = [];
+  ws.forEach(function (w) { (ABREV[w] || w).split(' ').forEach(function (x) { if (x.length > 1 && !PARE[x] && out.indexOf(x) < 0) out.push(x); }); });
+  return out;
+}
 /* melhor item da lista pelo nome do procedimento: {item, nota, empate} — empate = há outro com a mesma nota */
 function melhor(proc, itens, texto) {
   var ws = palavras(proc); if (!ws.length) return null;
   var nota = itens.map(function (it) { var t = ' ' + A(texto(it)).replace(/[^A-Z0-9 ]/g, ' ') + ' '; var n = 0; ws.forEach(function (w) { if (t.indexOf(' ' + w) >= 0) n++; }); return [it, n]; })
     .filter(function (x) { return x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
   if (!nota.length) return null;
-  return { item: nota[0][0], nota: nota[0][1], total: ws.length, empate: nota.filter(function (x) { return x[1] === nota[0][1]; }).map(function (x) { return x[0]; }) };
+  var emp = nota.filter(function (x) { return x[1] === nota[0][1]; }).map(function (x) { return x[0]; });
+  // só serve para escolher sozinho quando TODAS as palavras do mapa estão no nome e não há empate (3 de 4 já escolheu "fêmur distal" para "rádio distal")
+  return { item: nota[0][0], nota: nota[0][1], total: ws.length, empate: emp, certo: nota[0][1] === ws.length && emp.length === 1 };
 }
 function lista() { try { return (G.parent && G.parent !== G && typeof G.parent.cirurgiasDoDia === 'function') ? G.parent.cirurgiasDoDia() || [] : []; } catch (e) { return []; } }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

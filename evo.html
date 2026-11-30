@@ -846,8 +846,8 @@ const AMB_RET = () => /[?&]ret=1\b/.test(location.search) && !window.__AMBMODO &
 function retLines(text){
   const out=[]; let off=0;
   for(const line of text.split("\n")){
-    const m=line.match(/^(\s*(?:[-–•*]\s*)?)((?:AP[ÓO]S\s+(?:A\s+)?ALTA,?\s*)?RETORNO\b(?!AR).*?)\s*$/i);
-    if(m && /AMBULAT|\bEM\s+\d+\s+(DIAS?|SEMANAS?|M[EÊ]S)|FEIRA|\b[ÀA]S\s+\d|\b[ÀA]S\s+(SEG|TER|QUA|QUI|SEX)/i.test(m[2]) && !/PRONTO.?SOCORRO|\bPS\b|INTERNA[ÇC]/i.test(m[2])){
+    const m=line.match(/^(\s*(?:(?:#\s*)?(?:CD|CONDUTAS?|PLANO|ORIENTA[ÇC][ÕO]ES)\s*[:\-–]\s*)?(?:[-–•*>]+\s*|\d{1,2}[).]\s*)?)((?:AP[ÓO]S\s+(?:A\s+)?ALTA,?\s*)?RETORN[OA]\b.*?)\s*$/i);
+    if(m && /AMBULAT|\bAMB\b|\d+\s*(DIAS?|SEMANAS?|SEM\b|M[EÊ]S|MESES)\b|FEIRA|\b(SEG|TER|QUA|QUI|SEX)\w*\b|\d{1,2}\/\d{1,2}/i.test(m[2]) && !/PRONTO.?SOCORRO|\bPS\b|INTERNA[ÇC]|EMERG[EÊ]NCIA|SE NECESS/i.test(m[2])){
       const start=off+m[1].length;
       out.push({start,end:start+m[2].length,seg:{type:"ret",label:"Retorno",orig:m[2],value:m[2],state:"pend",upper:isUpper(m[2]),o:SOTRETORNO.ler(m[2])}});
     }
@@ -870,7 +870,7 @@ function fimExame(text){
   const L=text.split("\n"); let off=0, dentro=false, fim=-1;
   for(const line of L){
     const t=line.trim(), U=upS(t).replace(/^[#\[>*\s]+/,"");
-    if(!dentro){ if(/^EXAME\s+FISICO/.test(U)){ dentro=true; if(U.replace(/^EXAME\s+FISICO\s*:?/,"").trim()) fim=off+line.trimEnd().length; } }
+    if(!dentro){ const h=U.match(/^(EXAME\s+FISICO(\s+ORTOPEDICO)?|EX\.?\s*FISICO|EF|E\.F\.?|AO\s+EXAME(\s+FISICO)?)\b\s*[:\-–]?/); if(h){ dentro=true; if(U.slice(h[0].length).trim()) fim=off+line.trimEnd().length; } }
     else{
       if(/^[-–—_=]{3,}$/.test(t) || /^(RADIOGRAF|RX\b|RAIO|CONDUTA|PLANO|CD\b|HD\b|HIPOTESE|EXAMES|LABORAT|TOMOGRAF|RESSON)/.test(U)) break;
       if(t) fim=off+line.trimEnd().length;
@@ -881,6 +881,11 @@ function fimExame(text){
 }
 /* v104: chegada e acompanhante no retorno — se a evolução não fala, oferece o campo no início do relato (depois de AP/alergias) */
 function inicioRelato(text){
+  if(!/ALERGI/i.test(text)){   // sem AP/alergias: o 1º parágrafo depois do primeiro "---"
+    const k=text.search(/\n[ \t]*[-–—_=]{3,}[ \t]*\r?\n/); if(k<0) return -1;
+    const r=text.slice(k+1).match(/^[ \t]*[-–—_=]{3,}[ \t]*\r?\n(?:[ \t]*\r?\n)*([ \t]*)/); if(!r) return -1;
+    const pos=k+1+r[0].length; const lin=text.slice(pos).split("\n")[0]; if(!lin.trim()||/^[-–—_=]{3,}/.test(lin.trim())) return -1; return pos;
+  }
   const L=text.split("\n"); let off=0, viuAl=false, depois=false;
   for(const line of L){
     const t=line.trim(), U=upS(t);
@@ -892,9 +897,14 @@ function inicioRelato(text){
   return -1;
 }
 function dataCirurgia(text){
-  const L=text.split("\n").slice(0,25);
-  const pega=re=>{ for(const l of L){ if(!re.test(upS(l))) continue; const m=l.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/); if(m){ const d=parseBR(m[1]); if(d) return d; } } return null; };
-  return pega(/\b(POT|POI|PO|POS-OPERATORIO)\b/) || pega(/OSTEOSS|ARTROPLAST|ARTRODESE|ARTROSCOP|CIRURGIA|PROCEDIMENTO|FIXACAO|REDUCAO|RECONSTRU|TENORRAFIA|RETIRADA DE MATERIAL|LIMPEZA/);
+  // a data que vem DEPOIS da palavra (PO/POT/POI ou o nome da cirurgia), até 120 letras — não a data da queda que vem antes;
+  // com mais de uma cirurgia, a mais recente que não está no futuro
+  const L=text.split("\n").slice(0,30), DT=/(\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?)/g;
+  const pega=re=>{ const ds=[];
+    for(const l of L){ const u=upS(l); let m; const r=new RegExp(re.source,"g");
+      while((m=r.exec(u))){ const resto=u.slice(m.index+m[0].length, m.index+m[0].length+120); const d1=(resto.match(DT)||[])[0]; const d=d1&&parseBR(d1); if(d && d<=new Date(EVAL.getTime()+864e5)) ds.push(d); } }
+    return ds.length? new Date(Math.max(...ds)) : null; };
+  return pega(/\b(POT|POI|PO|POS-OPERATORIO|POS OPERATORIO)\b/) || pega(/OSTEOSS|ARTROPLAST|ARTRODESE|ARTROSCOP|CIRURGIA|PROCEDIMENTO|FIXACAO|REDUCAO|RECONSTRU|TENORRAFIA|RETIRADA DE MATERIAL|LIMPEZA|RAFI\b|\bATQ\b|\bATJ\b/);
 }
 function analyze(text){
   text = text.normalize("NFC"); SRC=text; HIST=[]; SPELLFIXED=0;
@@ -928,11 +938,11 @@ function analyze(text){
   const inProt=c=>blocks.some(b=>c.start<b.end && c.end>b.start) || RETS.some(r=>c.start<r.end && c.end>r.start);
   const kept=cands.filter(c=>!inProt(c));
   for(const r of RETS) kept.push({start:r.start,end:r.end,prio:-1,seg:r.seg});
-  if(AMB_RET() && !/DEAMBUL|CADEIRA\s+DE\s+RODAS|\bMACA\b|ACOMPANHAD/i.test(text)){
+  if(AMB_RET() && !/DEAMBUL|CADEIRA\s+DE\s+RODAS|\bMACA\b|ACOMPANHAD|MULETA|ANDADOR|BENGALA|COMPARECE/i.test(text)){
     const ir=inicioRelato(text);
     if(ir>=0 && !blocks.some(b=>ir>=b.start && ir<b.end)) kept.push({start:ir,end:ir,prio:3,before:true,seg:{type:"cheg",label:"Chegada e acompanhante",state:"off",value:"",upper:isUpper(text.slice(ir,ir+80))}});
   }
-  if(AMB_RET() && !/RETIRADA\s+DE\s+PONTOS\s+EM\b/i.test(text)){
+  if(AMB_RET() && !/RETIRADA\s+DE\s+PONTOS\s+EM\b|PONTOS\s+RETIRADOS/i.test(text) && /PONTO|SUTURA|\bPOT?\b|\bPOI\b|OSTEOSS|ARTROPLAST|ARTRODESE|ARTROSCOP|CIRURGI|FERIDA\s+OPERAT|\bFO\b|\bRAFI\b/i.test(text)){
     const fe=fimExame(text);
     if(fe>=0 && !blocks.some(b=>fe>b.start && fe<=b.end)){ const dc=dataCirurgia(text);
       kept.push({start:fe,end:fe,prio:3,seg:{type:"pts",label:"Retirada de pontos",state:"off",value:"",upper:isUpper(text.slice(Math.max(0,fe-80),fe)),
@@ -2647,9 +2657,16 @@ function ler(){
   var sN=sexoNome(SEL&&SEL.nome);
   if(sN) $('sgSexo').setV(sN); else if(nF!==nM) $('sgSexo').setV(nF>nM?'F':'M');
   var ev=A(S.evo.join(' '));
+  /* v105: evolução escrita sem o parágrafo padrão ("pcte comparece c/ muletas, acompanhado da esposa"): procura a chegada só em frase de
+     comparecimento de hoje (comparece/retorna/vem/chega/avalio) — não no relato do trauma ("trazido em maca pelo SAMU") */
+  if(!/ACOM?A?PANHAD|ACOMP\.|DEAMBUL|MULET|ANDADOR|BENGALA|CADEIRA|CAD\.|MACA|RESTRIT/.test(ev)){
+    var fr=A(S.cab.concat(S.hma,S.ef,S.outros).join('\n')).split('\n').filter(function(f){ return (/\b(COMPARECE|RETORNA|VEM|VEIO|CHEGA|CHEGOU|AVALIO|EM CONSULTA)\b/.test(f)||/^\W*(PACIENTE|PCTE?|PTE)\b.{0,25}\b(DEAMBUL|MULET|ANDADOR|BENGALA|CADEIRA|CAD\.|MACA|RESTRIT|ACOMP|DESACOMP)/.test(f))&&!/SAMU|RESGATE|TRAZID|TRAUMA|QUEDA|ACIDENTE/.test(f); });
+    if(fr.length) ev=fr.join(' ');
+  }
+  ev=ev.replace(/\bACOMP\.?\s/g,'ACOMPANHADO ').replace(/\bC\/\s*/g,'COM ').replace(/\bS\/\s*/g,'SEM ');
   $('sgAcomp').setV(''); $('sgChegada').setV('');
-  if(/\bDESACOM?A?PANHAD/.test(ev)) $('sgAcomp').setV('DES'); else if(/\bACOM?A?PANHAD/.test(ev)){ $('sgAcomp').setV('ACO'); var qm=ev.match(/\bACOM?A?PANHAD[OA]\s+(PEL[OA]S?\s+[A-Z]+(?:\s+[A-Z]+)?)/); if(qm&&!$('acompQuem').value) $('acompQuem').value=qm[1].replace(/\s+(EM|DE|NA|NO|E)$/,''); }
-  $('sgChegada').setV(/MACA/.test(ev)?'EM MACA':/CADEIRA DE RODAS/.test(ev)?'EM CADEIRA DE RODAS':/MULET/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE MULETAS':/ANDADOR/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE ANDADOR':/BENGALA/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE BENGALA':/NAO DEAMBULA/.test(ev)?'NÃO DEAMBULA':/DEAMBULA\w*\s+COM\s+DIFICULDADE/.test(ev)?'DEAMBULANDO COM DIFICULDADE':/\bDEAMBULA/.test(ev)?'DEAMBULANDO':'');   // v104: sem achar → em branco (antes: "DEAMBULANDO" escondido)
+  if(/\bDESACOM?A?PANHAD/.test(ev)) $('sgAcomp').setV('DES'); else if(/\bACOM?A?PANHAD|\bACOMPANHANTE\b/.test(ev)){ $('sgAcomp').setV('ACO'); var qm=ev.match(/\bACOM?A?PANHAD[OA]\s+((?:PEL[OA]S?|D[EOA]S?|COM\s+(?:[OA]S?\s+)?)\s*[A-Z]+(?:\s+[A-Z]+)?)/); /* v104: "pela filha", "da esposa", "com o filho" */ if(qm&&!$('acompQuem').value) $('acompQuem').value=qm[1].replace(/\s+(EM|DE|NA|NO|E|COM|SEM)$/,'').replace(/\bMAE\b/,'MÃE').replace(/\bIRMAO\b/,'IRMÃO').replace(/\bIRMA\b/,'IRMÃ'); }
+  $('sgChegada').setV(/MACA/.test(ev)?'EM MACA':/CADEIRA|CAD\.?\s*DE\s*RODAS/.test(ev)?'EM CADEIRA DE RODAS':/MULET/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE MULETAS':/ANDADOR/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE ANDADOR':/BENGALA/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE BENGALA':/NAO DEAMBULA|SEM DEAMBULAR|RESTRIT[OA] AO LEITO/.test(ev)?'NÃO DEAMBULA':/DEAMBULA\w*\s+COM\s+DIFICULDADE/.test(ev)?'DEAMBULANDO COM DIFICULDADE':/\bDEAMBULA/.test(ev)?'DEAMBULANDO':'');   // v104: sem achar → em branco (antes: "DEAMBULANDO" escondido)
   lerConduta(S.cd);
   ativoLeu=true; conferirIdentidade(); gerar(); evoCarregar();
 }

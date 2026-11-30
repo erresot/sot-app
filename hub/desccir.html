@@ -1001,11 +1001,11 @@ if(window.SOTCIRDIA) SOTCIRDIA.montar(function(c){
   window.__cdLado=null;
   const L=SOTCIRDIA.lado(c.proc), m=SOTCIRDIA.melhor(c.proc,ALL,p=>p.n+" "+p.seg);
   let msg;
-  if(m&&m.empate.length===1&&m.nota>=Math.min(2,m.total)){changeProc(m.item.id);msg="→ "+m.item.n;}
-  else{const b=$("busca");b.value=SOTCIRDIA.palavras(c.proc).slice(0,2).join(" ").toLowerCase();setTimeout(()=>{b.dispatchEvent(new Event("input"));b.focus();},0);   /* depois do clique (o clique fora fecharia a lista) */msg="⚠ "+(m&&m.empate.length>1?m.empate.length+" procedimentos possíveis":"procedimento não achado")+": escolha na busca";}
+  if(m&&m.certo){changeProc(m.item.id);msg="→ "+m.item.n;}
+  else{const b=$("busca");   /* nome vago: a pessoa escolhe; enquanto isso a verificação de coerência acusa "lateralidade não informada" */b.value=SOTCIRDIA.palavras(c.proc).slice(0,2).join(" ").toLowerCase();setTimeout(()=>{b.dispatchEvent(new Event("input"));b.focus();},0);   /* depois do clique (o clique fora fecharia a lista) */msg="⚠ "+(m&&m.empate.length>1?m.empate.length+" procedimentos possíveis":"procedimento não achado")+": escolha na busca";}
   const LD=({D:"direito",E:"esquerdo",B:"bilateral"})[L];
-  if(L&&m&&m.empate.length===1&&m.nota>=Math.min(2,m.total)){I().lado=LD;renderAll();}
-  else window.__cdLado=LD||null;   // procedimento ainda não escolhido: o lado entra quando a pessoa escolher na busca (não vai para o procedimento que está na tela)
+  if(m&&m.certo){I().lado=LD||"";renderAll();}
+  else{ window.__cdLado=LD||null; I().lado=""; renderAll(); }   // procedimento ainda não escolhido: o lado da tela (do paciente anterior) sai; a verificação pede o lado   // procedimento ainda não escolhido: o lado entra quando a pessoa escolher na busca (não vai para o procedimento que está na tela)
   return msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa");
 });
 </script>

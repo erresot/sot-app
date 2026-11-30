@@ -45,7 +45,10 @@ function apertar(id, txt) {   // aperta o botão visível cujo texto (1ª linha)
   var bs = [].slice.call(d.querySelectorAll('button')).filter(function (b) { return b.offsetParent && A(b.innerText.split('\n')[0].trim()) === A(txt); });
   if (bs[0]) { bs[0].click(); return true; } return false;
 }
-function esperar(fn, n) { setTimeout(fn, n || 250); }
+/* v105: quem digita rápido (D e logo Q) não perde tecla: enquanto um passo espera a tela, as teclas entram numa fila e rodam na ordem */
+var PEND = 0, FILA = [];
+function esperar(fn, n) { PEND++; setTimeout(function () { try { fn(); } finally { PEND--; drenar(); } }, n || 250); }
+function drenar() { while (!PEND && !ocupado && FILA.length) tecla(FILA.shift()); }
 function toast(t) { var e = document.getElementById('tkToast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 3200); }
 function cd(fn) { var w = win('condutas'); try { return w.__condutas.proto(fn); } catch (e) { toast('Condutas: ' + e.message); } }
 function regsCd() { var w = win('condutas'); try { return w.__condutas.estado().regs; } catch (e) { return []; } }
@@ -223,7 +226,7 @@ function desfazer() {
     try { if (h.cd != null) wc.__condutas.proto(function (o) { var v = wc.JSON.parse(h.cd); Object.keys(o.S).forEach(function (k) { delete o.S[k]; }); Object.assign(o.S, v); }); } catch (e) {}
     var b = JSON.parse(h.barra); Object.keys(b).forEach(function (x) { S[x] = b[x]; });
     seguir(S.p); montar();
-    ocupado = false; toast('Desfeito: ' + h.rot);
+    ocupado = false; toast('Desfeito: ' + h.rot); FILA = []; drenar();
   }, 350);
 }
 function tirarRegiao(nome) {
@@ -241,7 +244,7 @@ function valida(k) {   // a tecla faz alguma coisa neste passo? (só então entr
 }
 function tecla(k) {
   k = k.toUpperCase();
-  if (ocupado) return;
+  if (ocupado || PEND) { if (k === 'ESCAPE' && ocupado) return; if (FILA.length < 12) FILA.push(k); return; }
   if (k === 'BACKSPACE') { desfazer(); return; }
   if (k === '/') { abrirBusca(); return; }
   var semGuardar = k === 'ESCAPE' || (mom() === '1' && (S.p === 1 || S.p === 0) && k === 'C' && !S.col);
@@ -293,6 +296,7 @@ function onKey(e) {
   if (document.getElementById('tkBusca').style.display === 'flex') return buscaKey(e);
   if (e.key === 'Escape' && emCampo(e.target)) { e.target.blur(); return; }
   if (emCampo(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.repeat) { e.preventDefault(); return; }   // tecla segurada não repete a ação
   var k = e.key === 'Enter' ? 'ENTER' : e.key === 'Escape' ? 'ESCAPE' : e.key === 'Backspace' ? 'BACKSPACE' : e.key;
   if (k.length === 1 || k === 'ENTER' || k === 'ESCAPE' || k === 'BACKSPACE') { e.preventDefault(); e.stopPropagation(); tecla(k); }
 }
@@ -302,9 +306,9 @@ setInterval(ligarQuadros, 800);
 document.addEventListener('keydown', onKey, true);
 /* trocar de momento ou "Novo paciente": a barra acompanha (o combo do 1º momento segue para o Em tempo) */
 document.addEventListener('click', function (e) {
-  var m = e.target.closest && e.target.closest('[data-mom]'); if (m) { setTimeout(function () { var keep = mom() === '2' ? { combo: S.combo, lado: S.lado, regs: S.regs } : {}; S = Object.assign(novoS(), keep); H = []; FIM = null; render(); }, 200); return; }
+  var m = e.target.closest && e.target.closest('[data-mom]'); if (m) { setTimeout(function () { var keep = mom() === '2' ? { combo: S.combo, lado: S.lado, regs: S.regs } : {}; S = Object.assign(novoS(), keep); H = []; FIM = null; FILA = []; render(); }, 200); return; }
   var nb = e.target.closest && e.target.closest('#novoPac');   // o app pede dois toques: a barra zera junto, só quando o app limpa de fato
-  if (nb && nb.classList.contains('armado')) setTimeout(function () { S = novoS(); H = []; FIM = null; fechaBusca(); render(); toast('Novo paciente: barra zerada'); }, 400);
+  if (nb && nb.classList.contains('armado')) setTimeout(function () { S = novoS(); H = []; FIM = null; FILA = []; fechaBusca(); render(); toast('Novo paciente: barra zerada'); }, 400);
 }, true);
 /* ---------- busca de combos ("/") ---------- */
 var sel = 0;
@@ -344,7 +348,7 @@ function aplica(c) {
         if (c.m1ini) cd(c.m1ini);
         if (c.m1fim) cd(function (o) { c.m1fim(o, o.S.regs[0]); });
         S.p = 8; ir(c.m1fim ? 'condutas' : 'anamnese');
-        semHist = false; ocupado = false; render(); montar();
+        semHist = false; ocupado = false; render(); montar(); drenar();
         toast(c.m1fim ? 'Combo aplicado (1º momento com alta) — confira a dor (EVA), antecedentes e o assistente. ⌫ desfaz tudo.'
           : 'Combo aplicado — falta a dor (EVA) e os antecedentes na Anamnese. Depois do RX: "Em tempo". ⌫ desfaz tudo.');
       }, 500);
