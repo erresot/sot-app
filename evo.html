@@ -239,6 +239,7 @@ input.date.naohoje{background:#c92a2a!important;color:#fff!important;font-weight
   <h2>4. Conduta pré-operatória</h2>
   <div class="row"><div><label for="amb_dr">Dr que orienta</label><input id="amb_dr" class="up" placeholder="ex.: EDERSON KIDA"></div><div><label for="amb_drData">Orientado em</label><input id="amb_drData" placeholder="dd/mm/aaaa"></div></div>
   <div class="row"><div style="grid-column:span 2"><label for="amb_proc">Procedimento</label><input id="amb_proc" class="up"></div><div><label for="amb_dataCx">Data da cirurgia</label><input id="amb_dataCx" type="date"></div></div>
+  <div id="amb_cxEsc"></div>
   <label for="amb_preops">Pré-operatórios — cole os exames (o app formata)</label><textarea id="amb_preops" style="min-height:52px" placeholder="ex.: HB 13,2 / HT 39 / PLAQ 354000 / CR 0,8 / FIB 358 / TP 11,6 / INR 0,95 / TTPA 23,1"></textarea>
   <div class="row"><div><label for="amb_preData">Data dos pré-ops</label><input id="amb_preData" placeholder="dd/mm/aa"></div><div><label class="chk" style="border:0;margin-top:26px"><input type="checkbox" id="amb_preExt"> Exames externos</label></div><div><label>Situação</label><div class="seg" id="amb_sgPre" data-v="lab"></div></div></div>
   <div class="chips" style="margin:4px 0"><label class="btn sm" style="margin:0">📷 Foto dos exames<input type="file" id="amb_fFotoPre" accept="image/*" hidden></label><span class="mini" id="amb_stFotoPre">ou cole um print com Ctrl+V na caixa acima</span></div>
@@ -465,8 +466,8 @@ const COUNTERS = [
   {label:"Dia de antibiótico (inserido)", kind:"d1", cat:"atb", missing:true, after:true, re:R("\\b(D)(?=\\s+(?:D[EO]\\s+)?(?:"+ABX+")\\b)")},
   {label:"Dia de antibiótico (inserido)", kind:"d1", cat:"atb", missing:true, prefixD:true, re:R("(?<=^[ \\t]*)((?:"+ABX+"))(?=\\b[^\\n]*?(?:\\bDI\\b|IN[ÍI]CIO)[^\\n]*?\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})","gimd")},
   // genérico: "5D PERDA DE FORÇA … 05/11/2026" — qualquer motivo, no início da linha e com data na mesma linha
-  {label:"Dia de evolução (nD)", kind:"d1", cat:"any", re:/(?<=^[ \t#>*-]*)(\d{1,2})\s?D(?=\s+[A-Za-zÀ-ÿ](?:(?!\n[ \t]*\n|\n[ \t]*-{3})[\s\S]){0,500}?\d{1,2}\/\d{1,2}\/\d{2,4})/gimd},
-  {label:"Dia de evolução (inserido)", kind:"d1", cat:"any", missing:true, re:/(?<=^[ \t#>*-]*)(D)(?=\s+[A-Za-zÀ-ÿ][^\n]*?\d{1,2}\/\d{1,2}\/\d{2,4})/gmd},
+  {label:"Dia de evolução (nD)", kind:"d1", cat:"any", re:/(?<=^[ \t#>*-]*)(\d{1,2})\s?D(?=\s+[A-Za-zÀ-ÿ](?:(?!\n[ \t]*\n|\n[ \t]*-{3})[\s\S]){0,500}?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d))/gimd},   // v100: data com barra ou traço (forma estrita)
+  {label:"Dia de evolução (inserido)", kind:"d1", cat:"any", missing:true, re:/(?<=^[ \t#>*-]*)(D)(?=\s+[A-Za-zÀ-ÿ][^\n]*?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d))/gmd},   // v100: data com barra ou traço (forma estrita)
   // tempo decorrido com unidade (retornos)
   {label:"Tempo decorrido", unit:true, re:R(NB+"(\\d{1,3})\\s+(SEMANAS?|MESES|M[ÊE]S|DIAS?)(?=\\s+(?:D[EAO]\\s+|AP[ÓO]S\\s+(?:[AO]\\s+)?)?(?:PO\\b|P[ÓO]S|FRATURA|TRAUMA|CIRURGIA|PROCEDIMENTO|QUEDA|ACIDENTE|LES[ÃA]O|EVOLU))")},
 ];
@@ -660,7 +661,9 @@ function protectedBlocks(text){
 /* =====================================================================
    DATAS DO TEXTO E CONTAGENS
    ===================================================================== */
-const DATE_RE = /(?<![\d\/.,-])(\d{1,2}\/\d{1,2}(?:\/(?:\d{4}|\d{2}))?|\d{1,2}[-.]\d{1,2}[-.](?:20\d{2}|2\d))(?![\d\/]|[.,-]\d)/g;
+// v100 (30/11): data com traço/ponto só na forma estrita (igual ao SOTDATA.barras): "9-11-2026", "09-11-26", "09.11.2026" —
+// diferencial do hemograma "(1-2-25)", "(0-0-0-75)" não é data (antes "(1-2-25)" passava como 01/02/2025)
+const DATE_RE = /(?<![\d\/.,-])(\d{1,2}\/\d{1,2}(?:\/(?:\d{4}|\d{2}))?|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\d{2}\.\d{2}\.(?:20\d{2}|2\d))(?![\d\/]|[.,-]\d)/g;
 /* data sem ano só vale se parecer data: não "1/3 distal", "EVA 7/10", "PA 12/8", "4/5", "1/2 cp" */
 function pareceData(line, m){
   const s=m[1]; if(/[\/.-]\d+[\/.-]\d+$/.test(s)) return true;
@@ -2484,7 +2487,7 @@ var NOME_M=/^(LUCA|JOSUA|ELIAS|JONAS|MATIAS|TOBIAS|ISAIAS|JEREMIAS|NICOLAS|THOMA
 var NOME_F=/^(BEATRIZ|RAQUEL|ISABEL|MABEL|RUTE|RUTH|INES|INÊS|LUZ|DALVA|ESTER|ESTHER|CARMEN|MIRIAM|LILIAN|SUELEN|KAREN|ELLEN|ELIZABETH|IRIS|ÍRIS|MARILENE|IRENE|ALINE|CRISTIANE|DAIANE|ELIANE|JOSIANE|SIMONE|LUCIENE|ROSIANE|TATIANE|VIVIANE|ADRIANE|ARIANE|JAQUELINE|JACQUELINE|CAROLINE|EDILENE|MARLENE|DIRCE|ALICE|CLARICE|BERENICE|EUNICE|DENISE|ELISE|LOUISE|LUIZE|NOEMI|NOEMIA|MERCEDES|DOLORES|LOURDES|NEIDE|CIDE|SOLANGE|IVONE|YVONE|CIBELE|GISELE|MICHELE|RAQUELE|ADELE|IVETE|ODETE|BERNADETE|ELISABETE|MARGARETE|CLEIDE|ZILDA|NAIR|ZULMIRA|GUIOMAR|HELEN|EVELYN)$/;
 function sexoNome(n){ var p=A(String(n||'').trim().split(/\s+/)[0]); if(!p||p.length<3) return ''; if(NOME_M.test(p)) return 'M'; if(NOME_F.test(p)) return 'F'; if(/A$/.test(p)) return 'F'; if(/O$/.test(p)) return 'M'; return ''; }
 function ler(){
-  var txt=$('ant').value; if(!txt.trim()) return;
+  var txt=SOTDATA.barras($('ant').value); if(!txt.trim()) return;   // v100: datas com traço ("09-11-2026") lidas como 09/11/2026
   var S=secoes(txt), ap=S.ap;
   var C=window.SOTCAMPOS?SOTCAMPOS.ap(ap.join('\n')):{cmb:'',muc:'',alergia:''};
   if(!C.cmb){ var kA=ap.findIndex(function(l){ return /^\W*(AP|CMB|COMORBIDADES?|ANTECEDENTES(\s+PESSOAIS)?)\W*$/.test(A(l).trim()); });
@@ -2521,17 +2524,30 @@ function corpoPreops(l){
   var m=r.match(/^\((.*)\)\s*\.?$/); if(m) r=m[1];
   return r.trim();
 }
+// v100 (30/11): conduta com mais de uma cirurgia (blocos por região, assistentes diferentes) — nenhuma se perde;
+// o retorno é de UMA cirurgia: vem a próxima (pela data) e o usuário pode trocar nos botões acima do procedimento.
+var AMB_CX=[], AMB_EXB=[];
+function escolherCx(k){
+  var c=AMB_CX[k]; if(!c) return;
+  $('proc').value=c.t; $('dataCx').value=c.d||''; if(c.dr) $('dr').value=c.dr; if(c.dd) $('drData').value=c.dd; datasPadrao(true);
+  var outras=AMB_CX.filter(function(x,i){ return i!==k; }).map(function(x){ return x.t+(x.d?' EM '+SOTDATA.br(x.d):'')+(x.dr?' (DR '+x.dr+')':''); });
+  $('extras').value=UP(outras.concat(AMB_EXB).join('\n'));
+  var box=$('cxEsc'); if(box) box.innerHTML='<div class="mini" style="margin:4px 0">Esta evolução tem '+AMB_CX.length+' cirurgias — o retorno é para qual?</div><div class="chips">'+AMB_CX.map(function(x,i){ return '<button type="button" class="chip'+(i===k?' on':'')+'" data-cx="'+i+'">'+esc(x.t)+(x.d?' · '+esc(SOTDATA.brCurto(x.d)):'')+(x.dr?' · DR '+esc(x.dr):'')+'</button>'; }).join('')+'</div>';
+}
+P.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-cx]'); if(b) escolherCx(+b.dataset.cx); });
 function lerConduta(L){
-  var extras=[], ultimoProc=-1, proc='', preops=[], noPre=false;
+  var extras=[], ultimoProc=-1, proc='', preops=[], noPre=false, cxs=[], blkDr='', blkData='';
+  AMB_CX=[]; AMB_EXB=[]; if($('cxEsc')) $('cxEsc').innerHTML='';
   L=L.map(function(l){ return l.replace(/^[\s\-–—•*\[\](|{!$]+/,'').replace(/^[IÍ](?=(RCH|UTI|AVISO|APA|RX|PR[EÉ]|ORIENT|SOLICIT))/,'').replace(/[\s,;|]+$/,'').trim(); }).filter(function(l){ return l&&!/^\W*$/.test(l); });
   L.forEach(function(l,i){
     var u=A(l);
     if(/^#?\s*(CONDUTAS?|CD|PROGRAMA[CÇ][AÃ]O)\s*:?\s*$/.test(u)) return;
-    if(SOTBASE.subCd(l)||SOTBASE.residente(l)) return;   // v99: subtítulo por região e "R1 NOME" não entram nos extras
+    if(SOTBASE.residente(l)) return;   // v99: "R1 NOME" não entra nos extras
+    if(SOTBASE.subCd(l)){ blkDr=''; blkData=''; return; }   // v99/v100: subtítulo por região abre um bloco (o assistente é o do bloco)
     if(noPre&&/^(CREAT\w*|GLIC\w*|HB|HT|CR|FIB\w*|TP|INR|TTPA|PLAQ|LEUCO|L\s|NA|K|UR|GLI\w*|PCR|TGO|TGP|T4|TSH)\b/.test(u)&&!/^(UTI|RCH|APA|AVISO)/.test(u)){ preops.push(l); return; }
     noPre=false;
     var mDr=u.match(/\bDR[A]?\.?\s+([A-Z][A-Z. ]{1,40}?)\s*(?:,|E DR|QUE|ORIENTA|EM\s+\d|:|$)/);
-    if(mDr&&/ORIENT|DISCUT/.test(u)&&!/ANESTESI/.test(u)){ if(!$('dr').value) $('dr').value=mDr[1].replace(/\s+(QUE|EM)$/,'').trim(); var dd=l.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/); if(dd&&!$('drData').value) $('drData').value=dd[1]; return; }
+    if(mDr&&/ORIENT|DISCUT/.test(u)&&!/ANESTESI/.test(u)){ blkDr=mDr[1].replace(/\s+(QUE|EM)$/,'').trim(); var bd=l.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/); blkData=bd?bd[1]:''; if(!$('dr').value) $('dr').value=mDr[1].replace(/\s+(QUE|EM)$/,'').trim(); var dd=l.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/); if(dd&&!$('drData').value) $('drData').value=dd[1]; return; }
     if(/^(ORIENTADA POR|CONDUTA ORIENTADA|CASO DISCUTIDO|DISCUTID)/.test(u)){ var d2=u.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/); if(d2&&!$('drData').value) $('drData').value=d2[1]; var n2=u.match(/(?:COM|POR)\s+(?:DR[A]?\.?\s+)?([A-Z][A-Z. ]{2,40}?)(?:\s+QUE|\s+EM|\s*:|$)/); if(n2&&!$('dr').value) $('dr').value=n2[1]; return; }
     // v97: aceita erro de digitação ("PRÉO-OPS", "PREOPS") e o formato "PRE-OPS dd/mm/aa (HB … / INR …)" com os exames entre parênteses
     if(/^PR[EÉ]O?[\s\-]*OPS?\b|^EXAMES PR[EÉ]/.test(u)){ var md=l.match(/\(?\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*\)?/); if(md) $('preData').value=md[1]; var corpo=corpoPreops(l); if(/SOLICIT|AGUARD|CHECAR|NOVOS/.test(u)&&!/\d+[.,]?\d*\s*\/|\bHB\s*\d/.test(u)){ $('sgPre').setV(/AGUARD/.test(u)?'aguardando':/CHECAR/.test(u)?'checar':'solicitados'); } else { if(corpo.trim()) preops.push(corpo); noPre=true; } if(/EXTERN/.test(u)) $('preExt').checked=true; return; }
@@ -2549,16 +2565,21 @@ function lerConduta(L){
     if(/^(ORIENTO RETORNO AO PRONTO|RETORNO (EM|AO) PS INTERNA|RETORNO AO PS PARA INTERNA|ORIENTA[CÇ][OÕ]ES GERAIS|ORIENTA[CÇ]OES GERAIS|PACIENTE( E (ACOMPANHANTE|FAMILIARES?|RESPONS\w+))? (PREVIAMENTE )?CIENTES? D|FAMILIARES CIENTES|RETORNO AO (PS|PRONTO) SE NECESS|ORIENTO SINAIS DE ALARME|ORIENTO SINAIS|INTERNA[CÇ][AÃ]O HOSPITALAR$|RETORNO EM AMBULATORIO ORTOPEDIA INTERNA)/.test(u)) return;
     var dP=l.match(/(?:EM|DIA|PARA)\s+(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*\.?$/i);
     if(RE_PROC.test(u)&&!/^(SOLICIT|COBRAR|RETORNO|ORIENTO)/.test(u)){
-      if(dP){ var p0=(ultimoProc===i-1&&!proc.match(/\d{1,2}\/\d{1,2}/)?proc+' ':'')+l.slice(0,l.length-dP[0].length).trim(); if(!$('proc').value||ultimoProc===i-1) $('proc').value=UP(p0.replace(/^[-\s]*(PROGRAMA[CÇ][AÃ]O CIR[UÚ]RGICA DE|PROGRAMAR)\s*/i,'')); if(!$('dataCx').value){ $('dataCx').value=isoDe(dP[1]); datasPadrao(true); } proc=''; return; }
+      if(dP){ var p0=(ultimoProc===i-1&&!proc.match(/\d{1,2}\/\d{1,2}/)?proc+' ':'')+l.slice(0,l.length-dP[0].length).trim(); cxs.push({t:UP(p0.replace(/^[-\s]*(PROGRAMA[CÇ][AÃ]O CIR[UÚ]RGICA DE|PROGRAMAR)\s*/i,'')),d:isoDe(dP[1]),dr:blkDr,dd:blkData}); if(!$('proc').value||ultimoProc===i-1) $('proc').value=UP(p0.replace(/^[-\s]*(PROGRAMA[CÇ][AÃ]O CIR[UÚ]RGICA DE|PROGRAMAR)\s*/i,'')); if(!$('dataCx').value){ $('dataCx').value=isoDe(dP[1]); datasPadrao(true); } proc=''; return; }
       if(i===L.length-1||!RE_PROC.test(A(L[i+1]||''))||/\d{1,2}\/\d{1,2}/.test(L[i+1])){ proc=l; ultimoProc=i; return; }
     }
-    if(ultimoProc===i-1&&proc&&dP){ $('proc').value=UP((proc+' '+l.slice(0,l.length-dP[0].length)).trim()); if(!$('dataCx').value){ $('dataCx').value=isoDe(dP[1]); datasPadrao(true); } proc=''; return; }
+    if(ultimoProc===i-1&&proc&&dP){ cxs.push({t:UP((proc+' '+l.slice(0,l.length-dP[0].length)).trim()),d:isoDe(dP[1]),dr:blkDr,dd:blkData}); $('proc').value=UP((proc+' '+l.slice(0,l.length-dP[0].length)).trim()); if(!$('dataCx').value){ $('dataCx').value=isoDe(dP[1]); datasPadrao(true); } proc=''; return; }
     if(proc&&ultimoProc===i-1){ extras.push(proc); proc=''; }
     extras.push(l);
   });
   if(proc) extras.push(proc);
   if(preops.length){ $('preops').value=preops.join(' / '); $('sgPre').setV('lab'); }
   $('extras').value=UP(extras.join('\n'));
+  if(cxs.length>1){   // v100: várias cirurgias — escolhe a próxima (pela data); as outras ficam nas "outras linhas"
+    AMB_CX=cxs; AMB_EXB=extras.slice();
+    var k=-1; cxs.forEach(function(c,i){ if(c.d&&c.d>=HOJE&&(k<0||c.d<cxs[k].d)) k=i; });
+    escolherCx(k<0?0:k);
+  }
 }
 $('btLer').addEventListener('click',ler);
 

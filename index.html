@@ -654,7 +654,7 @@ html.escuro{--presc:#c7a2ff;--presc2:#2a2142}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v99</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v100</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -853,9 +853,9 @@ function data(s, ref) {
 // v67: só olha os 90 primeiros caracteres depois do contador (no PDF duas linhas podem vir grudadas); aceita dd-mm-aaaa
 // v71: e, se não achou, a data entre parênteses no FIM da linha (descrições longas: "34 Po Rms … Quadril Esquerdo (21/10/2026)")
 function dataDaLinha(resto, ref) {
-  var fimL = String(resto).match(/\(\s*(\d{1,2}[\/-]\d{1,2}(?:[\/-]\d{2,4})?)\s*\)\s*\.?\s*$/);
+  var fimL = String(resto).match(/\(\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d)\s*\)\s*\.?\s*$/);   // v100: com traço só data completa — "Garden (3-4)", "(1-2)" não são data
   resto = resto.slice(0, 90);
-  var h = resto.match(/\(?\s*(\d{1,2}-\d{1,2}-\d{4})/); if (h) return data(h[1], ref);
+  var h = resto.match(/\(?\s*(\d{1,2}-\d{1,2}-(?:19|20)\d{2})(?![\d-])/); if (h) return data(h[1], ref);
   var m = resto.match(/\(?\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/) || resto.match(/\(\s*(\d{1,2}\/\d{1,2})\s*(?:\)|$)/) || resto.match(/(?:^|\s|-)(\d{1,2}\/\d{1,2})\s*\)?\s*\.?\s*$/);
   return m ? data(m[1], ref) : (fimL ? data(fimL[1], ref) : null);
 }
@@ -1195,6 +1195,7 @@ function defesaFicha(o) {
   return o;
 }
 function extrairCampos(p) {
+  Object.keys(p.cols || {}).forEach(function (k) { (p.cols[k] || []).forEach(function (x) { if (x && typeof x.t === 'string' && typeof SOTDATA !== 'undefined') x.t = SOTDATA.barras(x.t); }); });   // v100: datas com traço (PDF)
   var c = p.cols, o = { id: '', section: p.section, regs: [], avisos: [] };
   var L = linhas(c.local), resto = [];
   o.local = (L[0] || '').replace(/\s+/g, ' ');
@@ -1284,6 +1285,7 @@ function extrairCampos(p) {
 }
 // ===== datas =====
 function parseData(s, ref) {
+  s = typeof SOTDATA !== 'undefined' ? SOTDATA.barras(s) : String(s);   // v100
   var m = s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/); if (!m) return null;
   var y = m[3] ? +m[3] : ref.getFullYear(); if (y < 100) y += 2000;
   var d = new Date(y, +m[2] - 1, +m[1]);
@@ -1558,7 +1560,16 @@ function br(iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('
 function brCurto(iso) { if (!iso) return ''; var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1]; }
 function addDia(iso, n) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
 function diasEntre(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); }
-G.SOTDATA = { p2: p2, hojeISO: hojeISO, hojeBR: hojeBR, isoDe: isoDe, brDe: brDe, isoDeBR: isoDeBR, br: br, brCurto: brCurto, addDia: addDia, diasEntre: diasEntre };
+// v100 (30/11): data escrita com traço ou ponto → com barras, para os leitores entenderem. Regra ESTRITA (conferida em 139 textos reais):
+//   "9-11-2026" / "09-11-2026" (ano com 4 dígitos)  ·  "09-11-26" (dia e mês com 2 dígitos E ano 20–39)  ·  "09.11.2026" (ponto: dia e mês com 2 dígitos e ano de 4).
+// Nunca: diferencial do hemograma "(1-2-48)", "(0-0-0-75)", "(1-1-10-64)"; "C5-C6", "L4-L5", "6-8 SEMANAS", "Hb 9.5", "9,5", "1.21.255"; dia > 31 ou mês > 12.
+function barras(s) {
+  return String(s == null ? '' : s).replace(/(^|[^\d\/.\-])(?:(\d{1,2})-(\d{1,2})-((?:19|20)\d{2})|(\d{2})-(\d{2})-([23]\d)|(\d{2})\.(\d{2})\.((?:19|20)\d{2}))(?![\d\/]|[.\-,]\d)/g, function (m, a, d1, m1, y1, d2, m2, y2, d3, m3, y3) {
+    var d = d1 || d2 || d3, mo = m1 || m2 || m3, y = y1 || y2 || y3;
+    if (+d < 1 || +d > 31 || +mo < 1 || +mo > 12) return m; return a + d + '/' + mo + '/' + y;
+  });
+}
+G.SOTDATA = { barras: barras, p2: p2, hojeISO: hojeISO, hojeBR: hojeBR, isoDe: isoDe, brDe: brDe, isoDeBR: isoDeBR, br: br, brCurto: brCurto, addDia: addDia, diasEntre: diasEntre };
 if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTDATA;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -2730,6 +2741,7 @@ function limpa(t) { return String(t || '').replace(/\s+/g, ' ').replace(/^[-–�
 function extrairDoc(cels, section) {
   var o = { id: '', section: section, regs: [], avisos: [], flags: [], classifL: [], dxL: [], apL: { cmb: [], muc: [], alergia: [], outros: [] }, fonteTipo: 'doc' };
   o.bruto = cels.map(function (c) { return c.join('\n'); });
+  cels = cels.map(function (c) { return c.map(SOTDATA.barras); });   // v100: "09-11-2026" lida como 09/11/2026 (o bruto fica como no Doc)
   // ---- coluna 1: local / mecanismo / dih / leito / bandeiras
   var c0 = cels[0] || [], mec = [];
   // v74: a 1ª linha só é o LOCAL se parecer um lugar — linha colada pelo gerador começa por "Dih dd/mm" (local em branco)
@@ -3088,7 +3100,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '99';
+var VERSAO = '100';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -4036,15 +4048,20 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 var RE_CX = /\bAT[QJO]\b|\bPT[QJ]\b|\bPPQ\b|\bRMS\b|MANIPULA|BI[OÓ]PSIA|ECTOMIA|PLASTIA|\w+OTOMIA|CURETAG|FIXADOR|\bHASTE\b|RECONSTRU|\bREPARO\b|\bLCA\b|CIRURG|OSTEOSS|ARTROPLAST|ARTRODES|DESCOMPRESS|FIXA[CÇ]|\bRAFI\b|AMPUTA|DESBRID|LIMPEZA|REDU[CÇ][AÃ]O|ARTROSCOP|TENORRAF|ENXERT|\bCX\b|\bCC\b|PROCEDIMENTO|TRATAMENTO CIR|RETIRADA DE|FASCIOTOM|OSTEOTOM|PROTESE|PRÓTESE/i;
 function norm0(s) { return SOTBASE.A(s); }   // v92: motor base
 function proximaCx(p) {
-  var hoje = new Date(S.hoje + 'T12:00:00'), best = null;
+  // v100 (30/11): o paciente pode ter mais de uma cirurgia (blocos por região). Antes: pegava só a mais próxima e, se ela já
+  // estava feita (POI), achava que não havia mais cirurgia — a 2ª ficava sem alerta de Hb/pré-op. Agora: a 1ª ainda NÃO feita.
+  var hoje = new Date(S.hoje + 'T12:00:00'), L = [];
   (p.agenda || []).forEach(function (a) {
     if (!RE_CX.test(norm0(a.txt)) || /\b(RE)?DISCUTIR\b|AVALIAR NECESSIDADE|\?/.test(norm0(a.txt))) return;   // "discutir cx" ainda não é cirurgia marcada
     var m = a.txt.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/), d = m ? parseData(m[1], hoje) : null;
-    if (!best || a.dias < best.dias) best = { dias: a.dias, txt: a.txt, data: d };
+    L.push({ dias: a.dias, txt: a.txt, data: d });
   });
-  if (typeof agendaDaCx === 'function') { var a2 = agendaDaCx(p); if (a2 && (!best || a2.dias < best.dias)) best = a2; }
-  if (best && cxJaFeita(p, best)) { p._cxFeita = best; return null; }   // v62: internograma já mostra POI/PO desta cirurgia
-  p._cxFeita = null;
+  if (typeof agendaDaCx === 'function') { var a2 = agendaDaCx(p); if (a2) L.push(a2); }
+  L.sort(function (x, y) { return x.dias - y.dias; });
+  var feita = null, best = null;
+  L.forEach(function (c) { if (best) return; if (cxJaFeita(p, c)) feita = c; else best = c; });   // v62: internograma já mostra POI/PO desta cirurgia
+  p._cxs = L.map(function (c) { return { txt: c.txt, dias: c.dias, feita: cxJaFeita(p, c) }; });   // v100: todas, para a ficha
+  p._cxFeita = best ? null : feita;
   return best;
 }
 // v62: a cirurgia marcada já aconteceu? (o PO mais recente é do dia marcado ou depois). Bloco de pré-op esquecido no
@@ -4089,6 +4106,8 @@ function blocoPreOp(p) {
   var c = proximaCx(p), cx = propostaCx(p);
   var v = S.v[p.id] || {}, po = v.preop || {}, ac = anticoagEmUso(p), hb = ultimoLab(p, 'Hb');
   var h = '';
+  if (p._cxs && p._cxs.length > 1)   // v100: mais de uma cirurgia — mostra todas (feitas e pendentes)
+    h += '<div class="hint" style="margin:0 0 8px"><b>Cirurgias (' + p._cxs.length + '):</b> ' + p._cxs.map(function (x) { return (x.feita ? '✓ ' : '• ') + esc(curto(x.txt)) + (x.feita ? ' (feita)' : x.dias === 0 ? ' — hoje' : x.dias === 1 ? ' — amanhã' : x.dias > 1 ? ' — em ' + x.dias + ' dias' : ''); }).join(' · ') + '</div>';
   if (p._cxFeita) {   // v62
     h += '<div class="q" style="border-color:var(--ok)"><div class="lb">✓ Operado — internograma já mostra ' + esc(p.po.label) + '</div><div class="hint">O bloco de pré-operatório (' + esc(curto(p._cxFeita.txt)) + ') ainda está escrito no internograma: pode ser apagado ao atualizar.</div></div>';
   } else if (c || cx) {

@@ -72,6 +72,9 @@
     while (L.length && !L[0].trim()) L.shift();
     return L;
   }
+  function discTxt(d) { return d && d.nome ? 'DISCUTIDO E ORIENTADO POR ' + pessoa(d) + (d.data ? ' EM ' + d.data : '') : ''; }
+  // v100: a conduta tem blocos com assistente próprio? (só subtítulos, sem discutido/ASS dentro, continua no formato de uma conduta só)
+  function porBlocos(m) { return !!(m && Array.isArray(m.blocos) && m.blocos.some(function (b) { return (b.discutido && b.discutido.nome) || (b.ass && b.ass.nome); })); }
   function pessoa(p) { return (p && p.nome) ? ((p.tit || 'DR') + ' ' + String(p.nome).trim()).toUpperCase() : ''; }
   function escrever(m, opc) {
     m = m || {}; opc = opc || {};
@@ -97,12 +100,23 @@
     }
     var ou = linhas(m.outros); if (ou.length) bloco(ou);   // linhas sem bloco (formato antigo): nunca se perdem
     var rz = linhas(m.realizado); if (rz.length) bloco(['REALIZADO:'].concat(rz.map(function (l) { return marca(l, hifen); })));
-    var cd = linhas(m.conduta), disc = m.discutido && m.discutido.nome ? 'DISCUTIDO E ORIENTADO POR ' + pessoa(m.discutido) + (m.discutido.data ? ' EM ' + m.discutido.data : '') : '';
-    if (cd.length || disc) bloco(['# CONDUTA'].concat(disc ? [disc] : [], cd.map(function (l) { return marca(l, hifen); })));
+    var cd = linhas(m.conduta), disc = discTxt(m.discutido), PB = porBlocos(m);
+    if (PB) {   // v100: blocos por região com assistente próprio — cada um com título, discutido, linhas, R1/R2 e ASS
+      var CB = ['# CONDUTA'].concat(disc ? [disc] : [], linhas(m.geral).map(function (l) { return marca(l, hifen); }));
+      m.blocos.forEach(function (b, i) {
+        if (CB.length > 1 || i) CB.push('');
+        CB.push(b.titulo); var d = discTxt(b.discutido); if (d) CB.push(d);
+        linhas(b.conduta).forEach(function (l) { CB.push(marca(l, hifen)); });
+        linhas(b.residentes).forEach(function (l) { CB.push(l); });
+        if (b.ass && b.ass.nome) CB.push('ASS ' + pessoa(b.ass));
+      });
+      bloco(CB);
+    }
+    else if (cd.length || disc) bloco(['# CONDUTA'].concat(disc ? [disc] : [], cd.map(function (l) { return marca(l, hifen); })));
     if (m.emTempo && !res.length && B.length > 1) B.splice(0, 2, B[0] + '\n' + B[1]);   // em tempo sem resultado: sem "---" logo abaixo do cabeçalho
     var txt = B.join('\n' + SEP + '\n');
-    var rs = linhas(m.residentes);
-    if (m.ass && m.ass.nome) txt += '\n\n' + (rs.length ? rs.join('\n') + '\n' : '') + 'ASS ' + pessoa(m.ass);
+    var rs = linhas(m.residentes), af = PB ? m.assGeral : m.ass;
+    if (af && af.nome) txt += '\n\n' + (rs.length ? rs.join('\n') + '\n' : '') + 'ASS ' + pessoa(af);
     else if (rs.length) txt += '\n\n' + rs.join('\n');
     return txt;
   }
@@ -124,9 +138,9 @@
   var RE_SEP = /^\s*(?:[-–—_=]{3,}|\*{3,})\s*$/;
   var RE_ASS = /^\s*ASS(?:\.|INADO)?\s*:?\s*(DRA?\.?)\s+(.+?)\s*$/i;
   var RE_DISC = [
-    /^\s*(?:[-–—•·]\s+)?DISCUTIDO\s+E\s+ORIENTADO\s+(?:POR|COM)\s+(?:O\s+|A\s+)?(?:ASS\.?\s+)?(DRA?\.?)\s+(.+?)(?:\s+EM\s+(\d{2}\/\d{2}\/\d{4}))?\s*$/i,
-    /^\s*(?:[-–—•·]\s+)?DISCUTIDO\s+COM\s+(?:O\s+|A\s+)?(?:ASS\.?\s+)?(DRA?\.?)\s+(.+?)(?:\s+EM\s+(\d{2}\/\d{2}\/\d{4}))?\s*$/i,
-    /^\s*(?:[-–—•·]\s+)?CD\s+DISCUTIDA\s+E\s+ORIENTADA\s+(?:PEL[OA]\s+)?(?:ASS\.?\s+)?(DRA?\.?)\s+(.+?)(?:\s+EM\s+(\d{2}\/\d{2}\/\d{4}))?\s*$/i
+    /^\s*(?:[-–—•·]\s+)?DISCUTIDO\s+E\s+ORIENTADO\s+(?:POR|COM)\s+(?:O\s+|A\s+)?(?:ASS\.?\s+)?(DRA?\.?)\s+(.+?)(?:\s+EM\s+(\d{2}[\/-]\d{2}[\/-]\d{4}))?\s*$/i,
+    /^\s*(?:[-–—•·]\s+)?DISCUTIDO\s+COM\s+(?:O\s+|A\s+)?(?:ASS\.?\s+)?(DRA?\.?)\s+(.+?)(?:\s+EM\s+(\d{2}[\/-]\d{2}[\/-]\d{4}))?\s*$/i,
+    /^\s*(?:[-–—•·]\s+)?CD\s+DISCUTIDA\s+E\s+ORIENTADA\s+(?:PEL[OA]\s+)?(?:ASS\.?\s+)?(DRA?\.?)\s+(.+?)(?:\s+EM\s+(\d{2}[\/-]\d{2}[\/-]\d{4}))?\s*$/i
   ];
   // v89: frases da reavaliação (Condutas e Atendimento usam estas — não copiar)
   var REAV = { plena: 'AO REAVALIAR, PACIENTE REFERE MELHORA PLENA DO QUADRO APÓS ANALGESIA', parcial: 'AO REAVALIAR, PACIENTE REFERE MELHORA PARCIAL DO QUADRO APÓS ANALGESIA', nega: 'AO REAVALIAR, PACIENTE NEGA MELHORA DO QUADRO APÓS ANALGESIA' };
@@ -135,23 +149,24 @@
   var RE_REAV = /^\s*(?:AO\s+REAVALIAR|REAVALIO\s+PACIENTE|PACIENTE\s+REFERE\s+MELHORA|PACIENTE\s+NEGA\s+MELHORA)/i;
   var RE_RESULT = /^\s*(?:RADIOGRAFIAS?|RX|TC|TOMOGRAFIA|USG|ULTRASSONOGRAFIA|RM|RESSONANCIA|LABS?|EXAMES?\s+LABORATORIAIS|ECG)\b/;
   function novoMomento(emTempo) {
-    return { emTempo: !!emTempo, tipo: '', hma: [], ap: [], ef: [], resultados: [], reavaliacao: '', realizado: [], conduta: [], discutido: null, ass: null, residentes: [], outros: [] };
+    return { emTempo: !!emTempo, tipo: '', hma: [], ap: [], ef: [], resultados: [], reavaliacao: '', realizado: [], conduta: [], discutido: null, ass: null, residentes: [], blocos: [], geral: [], assGeral: null, outros: [] };
   }
   function pessoaDe(tit, nome) { return { tit: A(tit).replace(/\./g, ''), nome: String(nome).trim().toUpperCase() }; }
   function fecha(M) {
     ['hma', 'ef'].forEach(function (k) { M[k] = M[k].join('\n').replace(/^\n+|\n+$/g, ''); });
     M.ap = M.ap.filter(Boolean);
-    ['realizado', 'conduta', 'resultados', 'outros'].forEach(function (k) { M[k] = M[k].map(semMarca).filter(function (x) { return x.trim(); }); });
+    ['realizado', 'conduta', 'resultados', 'outros', 'geral'].forEach(function (k) { M[k] = M[k].map(semMarca).filter(function (x) { return x.trim(); }); });
+    M.blocos.forEach(function (b) { b.conduta = b.conduta.map(semMarca).filter(function (x) { return x.trim(); }); });
     if (G.SOTCAMPOS && M.ap.length) M.apCampos = G.SOTCAMPOS.ap(M.ap.join('\n'));
     M.final = !!M.ass;
     return M;
   }
   function ler(texto) {
-    var L = String(texto || '').replace(/\r/g, '').split('\n'), Ms = [], M = null, campo = null, tipo = '';
-    function abre(et) { if (M) Ms.push(fecha(M)); M = novoMomento(et); campo = et ? 'resultados' : null; }
+    var L = String(texto || '').replace(/\r/g, '').split('\n'), Ms = [], M = null, campo = null, tipo = '', B = null;
+    function abre(et) { if (M) Ms.push(fecha(M)); M = novoMomento(et); campo = et ? 'resultados' : null; B = null; }
     function poe(k, v) {
       if (k === 'hma' || k === 'ef') M[k].push(v);
-      else if (v.trim()) M[k].push(v.trim());
+      else if (v.trim()) { M[k].push(v.trim()); if (k === 'conduta') (B ? B.conduta : M.geral).push(v.trim()); }   // v100: linha vai também para o bloco aberto (ou para a parte geral)
     }
     for (var i = 0; i < L.length; i++) {
       var l = L[i], u = A(l).trim(), c = cabecalho(l), m, j;
@@ -159,11 +174,15 @@
       if (!M) abre(false);
       if (c && c[0].indexOf('tipo:') === 0) { M.tipo = c[0].slice(5); if (!tipo) tipo = M.tipo; campo = 'hma0'; continue; }
       if (c) { campo = c[0]; if (c[1]) poe(campo, c[1]); continue; }
-      if ((m = l.match(RE_ASS))) { M.ass = pessoaDe(m[1], m[2]); campo = null; continue; }
-      if ((campo === 'conduta' || campo === null) && residente(l)) { M.residentes.push(semMarca(l).trim()); continue; }   // v99
+      // v100 (30/11): conduta em blocos por região — "CONDUTA FÊMUR" abre um bloco com discutido, linhas, R1/R2 e ASS próprios
+      if (subCd(l) && campo !== 'hma' && campo !== 'hma0' && campo !== 'ef' && campo !== 'ap') {
+        B = { titulo: semMarca(l).trim(), discutido: null, conduta: [], residentes: [], ass: null }; M.blocos.push(B); M.conduta.push(B.titulo); campo = 'conduta'; continue;
+      }
+      if ((m = l.match(RE_ASS))) { var pa = pessoaDe(m[1], m[2]); M.ass = pa; if (B && B.discutido) { B.ass = pa; B = null; } else M.assGeral = pa; campo = null; continue; }   // o ASS é do bloco só quando o bloco tem o próprio "discutido"
+      if ((campo === 'conduta' || campo === null) && residente(l)) { (B && B.discutido ? B.residentes : M.residentes).push(semMarca(l).trim()); continue; }   // v99
       var disc = null;
       for (j = 0; j < RE_DISC.length && !disc; j++) if ((m = l.match(RE_DISC[j]))) disc = { tit: A(m[1]).replace(/\./g, ''), nome: String(m[2]).trim().toUpperCase(), data: m[3] || '' };
-      if (disc) { M.discutido = disc; if (campo !== 'conduta' && M.conduta.length === 0) campo = 'conduta'; continue; }
+      if (disc) { if (B && !B.discutido) B.discutido = disc; else M.discutido = disc; if (campo !== 'conduta' && M.conduta.length === 0) campo = 'conduta'; continue; }
       if (RE_SEP.test(l)) { campo = null; continue; }
       if (!u) { if (campo === 'hma' || campo === 'hma0' || campo === 'ef') M[campo === 'hma0' ? 'hma' : campo].push(''); continue; }
       if (RE_REAV.test(u) && M.emTempo && !M.reavaliacao) { M.reavaliacao = l.trim(); campo = null; continue; }
@@ -327,12 +346,16 @@
     Ms.forEach(function (m) { m.resultados.forEach(function (l) { if (/^\s*LABS?\b/i.test(l)) labs.push(l); else rx.push((hoje && !/\d{2}\/\d{2}\/\d{4}/.test(l) ? hoje + ': ' : '') + l); }); });
     if (rx.length) bloco(['RADIOGRAFIA'].concat(rx));
     bloco(labs);
-    var cd = (ult.discutido ? ['DISCUTIDO E ORIENTADO POR ' + pessoa(ult.discutido) + (ult.discutido.data ? ' EM ' + ult.discutido.data : '')] : []).concat(ult.conduta.map(function (l) { return subCd(l) ? l : '- ' + l; }));
+    var cd;
+    if (porBlocos(ult)) {   // v100: cada bloco leva o título e o "discutido" dele (sem ASS, como na evolução)
+      cd = (ult.discutido ? [discTxt(ult.discutido)] : []).concat(linhas(ult.geral).map(function (l) { return '- ' + l; }));
+      ult.blocos.forEach(function (b) { cd.push(b.titulo); if (b.discutido) cd.push(discTxt(b.discutido)); linhas(b.conduta).forEach(function (l) { cd.push('- ' + l); }); });
+    } else cd = (ult.discutido ? [discTxt(ult.discutido)] : []).concat(ult.conduta.map(function (l) { return subCd(l) ? l : '- ' + l; }));
     if (cd.length) bloco(['CONDUTA'].concat(cd));
     return L.join('\n');
   }
 
-  var API = { subCd: subCd, residente: residente, escrever: escrever, ler: ler, pendencias: pendencias, coluna: coluna, regioes: regioes, eventos: eventos, mecanismo: mecanismo, molde: molde, hmaMolde: hmaMolde, PARAGRAFO: PARAGRAFO, CAB: CAB, REAV: REAV, REGIOES: REGIOES };
+  var API = { porBlocos: porBlocos, subCd: subCd, residente: residente, escrever: escrever, ler: ler, pendencias: pendencias, coluna: coluna, regioes: regioes, eventos: eventos, mecanismo: mecanismo, molde: molde, hmaMolde: hmaMolde, PARAGRAFO: PARAGRAFO, CAB: CAB, REAV: REAV, REGIOES: REGIOES };
   G.SOTFICHA = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof self !== 'undefined' ? self : this);

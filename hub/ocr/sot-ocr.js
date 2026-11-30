@@ -412,7 +412,7 @@ S.ficha=function(text,hdr){
       if(((ehNomeL(kA)&&U[kA].trim()!==U[i].trim())||(ehNomeL(kB)&&U[kB].trim()!==U[i].trim()))&&/ANAMNESE EM|EVOLUCAO\s*EM/.test(perto)&&!/NASCIMENTO/.test(perto))continue;
       var viz=U.slice(Math.max(0,i-2),i+3).join(' | ');
       if(/\bPOR\s*($|\|)|ANAMNESE EM|EVOLUCAO EM|EVOLUCAOEM/.test(viz)&&!/PACIENTE/.test(U[i]))continue;   // nome de médico (Anamnese/Evolução … Por)
-      if(/^[A-Z' ]{10,60}$/.test(t0)&&t0.split(' ').length>=2&&t0.split(' ').length<=7&&!/HCFAMEMA|SECRETARIA|HOSPITAL|MEDICINA|ANAMNESE|URGENCIA|EMERGENCIA|SISTEMA|ATENDIMENTO|ORTOPEDIA|TRAUMATOLOGIA|FACULDADE|CLINICAS/.test(t0)){r.nome=lines[i].replace(/\s+idade\s*:?\s*\d+.*$/i,"").replace(/^\s*paciente\s*:?\s*\d*\s*/i,"").trim();break;}}}
+      if(/^[A-Z' ]{10,60}$/.test(t0)&&t0.split(' ').length>=2&&t0.split(' ').length<=7&&!/HCFAMEMA|SECRETARIA|HOSPITAL|MEDICINA|ANAMNESE|URGENCIA|EMERGENCIA|SISTEMA|ATENDIMENTO|ORTOPEDIA|TRAUMATOLOGIA|FACULDADE|CLINICAS|^CONDUTA\b|^CD\b|DISCUTID|INTERNACAO|^ASS\b/.test(t0)){r.nome=lines[i].replace(/\s+idade\s*:?\s*\d+.*$/i,"").replace(/^\s*paciente\s*:?\s*\d*\s*/i,"").trim();break;}}}
   if(!r.prontuario&&(m=all.match(/(?:PACIENTE|REGISTRO|PRONTUARIO|RGHC)\s*:?\s*(\d{5,9})/)))r.prontuario=m[1];
   if(!r.nome&&(m=T.match(/\bNome\s*:?\s*([A-Za-zÀ-ÿ' ]{6,})/i)))r.nome=m[1].trim();
   var allH=all+'\n'+deacc(String(hdr||'')).toUpperCase();

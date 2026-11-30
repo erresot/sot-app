@@ -19,9 +19,9 @@ function data(s, ref) {
 // v67: só olha os 90 primeiros caracteres depois do contador (no PDF duas linhas podem vir grudadas); aceita dd-mm-aaaa
 // v71: e, se não achou, a data entre parênteses no FIM da linha (descrições longas: "34 Po Rms … Quadril Esquerdo (21/10/2026)")
 function dataDaLinha(resto, ref) {
-  var fimL = String(resto).match(/\(\s*(\d{1,2}[\/-]\d{1,2}(?:[\/-]\d{2,4})?)\s*\)\s*\.?\s*$/);
+  var fimL = String(resto).match(/\(\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d)\s*\)\s*\.?\s*$/);   // v100: com traço só data completa — "Garden (3-4)", "(1-2)" não são data
   resto = resto.slice(0, 90);
-  var h = resto.match(/\(?\s*(\d{1,2}-\d{1,2}-\d{4})/); if (h) return data(h[1], ref);
+  var h = resto.match(/\(?\s*(\d{1,2}-\d{1,2}-(?:19|20)\d{2})(?![\d-])/); if (h) return data(h[1], ref);
   var m = resto.match(/\(?\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/) || resto.match(/\(\s*(\d{1,2}\/\d{1,2})\s*(?:\)|$)/) || resto.match(/(?:^|\s|-)(\d{1,2}\/\d{1,2})\s*\)?\s*\.?\s*$/);
   return m ? data(m[1], ref) : (fimL ? data(fimL[1], ref) : null);
 }

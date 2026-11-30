@@ -242,16 +242,18 @@ function sugerir(ef){
 /* ---- ficha ---- */
 function semGustilo(ef){ return String(ef||'').replace(/\s*Fratura exposta Gustilo-Anderson [^.]*\(classificação preliminar\)\./gi,'').replace(/\s*FRATURA EXPOSTA GUSTILO-ANDERSON [^.]*\(CLASSIFICAÇÃO PRELIMINAR\)\./g,''); }
 var REAV=SOTFICHA.REAV;   // v89: frases da reavaliação vêm do motor (as mesmas do Condutas)
+// v100: a conduta vai inteira (blocos por região com assistente próprio, parte geral, R1/R2)
+function cdCopia(m,x){ ['blocos','geral','assGeral','residentes'].forEach(function(k){ if(x&&x[k]!=null) m[k]=x[k]; }); return m; }
 function juntar1(a,e,c){
   var A=a?SOTFICHA.ler(a).momentos[0]:null, C=c?SOTFICHA.ler(c):{momentos:[]};
   var m={tipo:(A&&A.tipo)||'ps', hma:A?A.hma:'', ap:A?A.ap:[], ef:semGustilo(e), resultados:[], outros:A?A.outros.slice():[], realizado:[], conduta:[]};
   var M=C.momentos, extra=[];
   if(M.length){
     var ini=M[0].emTempo?null:M[0], resto=M[0].emTempo?M:M.slice(1);
-    if(ini){ m.realizado=ini.realizado; m.conduta=ini.conduta; m.resultados=ini.resultados; m.outros=m.outros.concat(ini.outros); }
+    if(ini){ m.realizado=ini.realizado; m.conduta=ini.conduta; m.resultados=ini.resultados; m.outros=m.outros.concat(ini.outros); m.discutido=ini.discutido; m.ass=ini.ass; cdCopia(m,ini); }
     if(!ini && resto.length===1){   // "fechar já": a conduta final entra no próprio 1º momento
       var r=resto[0]; m.resultados=r.resultados; m.outros=m.outros.concat(r.reavaliacao?[r.reavaliacao]:[],r.outros);
-      m.realizado=r.realizado; m.conduta=r.conduta; m.discutido=r.discutido; m.ass=r.ass; resto=[];
+      m.realizado=r.realizado; m.conduta=r.conduta; m.discutido=r.discutido; m.ass=r.ass; cdCopia(m,r); resto=[];
     }
     extra=resto;
   }
@@ -265,7 +267,7 @@ function juntar2(e,c){   // em tempo = evolução nova: só o que é deste momen
   var base=et.length?et[0]:(M[0]||{resultados:[],outros:[],realizado:[],conduta:[]});
   var efNovo=e&&e!==EST.efBase?semGustilo(e):'';
   var m={emTempo:true,resultados:base.resultados||[],reavaliacao:base.reavaliacao||'',ef:efNovo,outros:base.outros||[],
-    realizado:base.realizado||[],conduta:base.conduta||[],discutido:base.discutido,ass:base.ass};
+    realizado:base.realizado||[],conduta:base.conduta||[],discutido:base.discutido,ass:base.ass}; cdCopia(m,base);
   var vazio=!m.resultados.length&&!m.reavaliacao&&!m.ef&&!m.outros.length&&!m.realizado.length&&!m.conduta.length;
   if(vazio) return '';
   return [SOTFICHA.escrever(m)].concat(et.slice(1).map(function(x){return SOTFICHA.escrever(x);})).join('\n\n');
@@ -438,7 +440,7 @@ function novoAtendimento(){
   montar();
 }
 kbDesenhar();
-window.SOTATEND={novoAtendimento:novoAtendimento,quadro:quadro,kbPedido:kbPedido,abrirMolde:abrirMolde,textoMolde:textoMolde,montar:montar,ir:ir,momento:momento,lerAnterior:lerAnterior,texto:function(){montar();return ultimo;},estado:function(){return EST;}};
+window.SOTATEND={juntar1:juntar1,juntar2:juntar2,novoAtendimento:novoAtendimento,quadro:quadro,kbPedido:kbPedido,abrirMolde:abrirMolde,textoMolde:textoMolde,montar:montar,ir:ir,momento:momento,lerAnterior:lerAnterior,texto:function(){montar();return ultimo;},estado:function(){return EST;}};
 })();
 </script>
 </body></html>

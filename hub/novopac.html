@@ -338,7 +338,7 @@ const esc=SOTBASE.esc;
 /* ===================== PARSER ===================== */
 function parse(raw){
   const r={dx:[],pend:{},cdExtra:[],orientaExtra:[],warn:[],found:[]};
-  const txt=raw.replace(/\r/g,'').replace(/\t/g,' ');
+  const txt=SOTDATA.barras(raw.replace(/\r/g,'').replace(/\t/g,' '));   // v100: "09-11-2026" lida como 09/11/2026
   const U=deacc(txt).toUpperCase();
   let m;
   if(m=U.match(/PACIENTE\s*:?\s*(\d{4,9})/))r.reg=m[1];
@@ -460,23 +460,29 @@ function parse(raw){
     const cdLines=txt.slice(cdI).split('\n').slice(1);
     const hdr=txt.slice(cdI).split('\n')[0].replace(/^\s*(cd|conduta)\s*:?\s*/i,'');if(hdr.trim())cdLines.unshift(hdr);
     const PROC=/OSTEOSS|OSTEOSIN|ARTROPLAST|\bATQ\b|\bATJ\b|\bPTQ\b|\bPTJ\b|LIMPEZA|FIXADOR|REDUCAO|TENORRAF|ARTRODESE|DESCOMPRESS|BIOPSIA|AMPUTA|HASTE|\bRAFI\b|REVISAO|ARTROSCOP|RECONSTRU|SINTESE|EXPLORACAO|DESBRIDAM|FASCIOTOM|TRACAO ESQUEL|RESSEC|EXERESE|EXCIS|TENOLISE|NEUROLISE|SINOVECTOM|OSTEOTOM|ENXERT|RETIRADA DE MATERIAL|\bRMS\b|TENOTOM|ALONGAMENTO|TRANSFERENCIA TEND|CORRECAO/;
+    let BL=null;const blocos=[],cxs=[];   // v100: conduta em blocos por região ("CONDUTA FÊMUR" + discutido + linhas + ASS)
+    const Tt=x=>fmtCase(fixAcc(String(x).trim().toLowerCase()),'title');
     for(const L0 of cdLines){
       const L=L0.trim().replace(/^[^A-Za-zÀ-ÿ0-9#(]+/,'');if(!L||/^[-_=.]+$/.test(L))continue;
       const LU=deacc(L).toUpperCase();
-      if(SOTBASE.subCd(L)||SOTBASE.residente(L))continue;   // v99: "CONDUTA COLUNA"/"CONDUTA FÊMUR" (subtítulo) e "R1 NOME" não são itens da conduta
+      if(SOTBASE.residente(L)||/^#\s*(CONDUTA|CD)\b\s*:?\s*$/.test(LU))continue;   // v99: "R1 NOME" não é item; v100: título "# CONDUTA" da ficha também não
+      if(SOTBASE.subCd(L)){BL={tit:L.replace(/[:\s]+$/,''),ass:'',dt:'',itens:[],fechado:false};blocos.push(BL);continue}   // v100: abre um bloco
       if(/^APA\b/.test(LU)){r.pend.anest=/LIBERAD|APT|\bOK\b/.test(LU)?'OK':/SOLICITAD/.test(LU)?'Solicitado':'Checar';if(!/LIBERAD|APT|\bOK\b/.test(LU))r.cdExtra.push(fmtCase(L.toLowerCase(),'title'));continue}
       if((m=LU.match(/^(?:PRE.?OPS?|EXAMES?|LAB(?:ORATORIO)?)\s*(?:\(\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*\))?\s*:\s*(.*\d.*)$/))){
         const body=L.slice(LU.indexOf(m[2])).split('/').map(x=>fmtCase(x.trim().toLowerCase(),'title')).join(' / ');
         r.exames=(r.exames?r.exames+'\n':'')+(m[1]?m[1].split('/').slice(0,2).map(x=>x.padStart(2,'0')).join('/')+': ':'')+body;continue}
       if((m=LU.match(/(?:DISCUTID[OA]|ORIENTAD[OA])\s+(?:E\s+ORIENTAD[OA]\s+)?(?:COM|POR|PEL[OA])\s+(?:O\s+|A\s+)?(?:ASS\.?\s+)?(DRA?\.?\s*)?([A-Z]+(?:\s+(?!EM\b|QUE\b|E\b|NO\b|NA\b|DIA\b)[A-Z.]+)?)/))||(m=LU.match(/^(DRA?\.?\s*)([A-Z]+(?:\s+(?!ORIENTA\b|EM\b)[A-Z]+)?)\s+ORIENTA\b/))){
-        const nm=L.substr(LU.indexOf(m[2]),m[2].length);r.ass=((m[1]&&/DRA/.test(m[1]))?'Dra ':'Dr ')+fmtCase(nm.toLowerCase(),'title');
-        if(m=LU.match(/EM\s+(\d{2}\/\d{2}\/\d{2,4})/))r.dtDisc=fromBR(m[1]);
+        const nm=L.substr(LU.indexOf(m[2]),m[2].length),qm=((m[1]&&/DRA/.test(m[1]))?'Dra ':'Dr ')+fmtCase(nm.toLowerCase(),'title');
+        const md=LU.match(/EM\s+(\d{2}\/\d{2}\/\d{2,4})/);
+        if(BL&&!BL.fechado&&!BL.ass){BL.ass=qm;if(md)BL.dt=md[1];continue}   // v100: discutido do bloco
+        r.ass=qm;if(md)r.dtDisc=fromBR(md[1]);
         continue;
       }
-      if(m=LU.match(/^ASS\.?\s*(DRA?\.?\s*)?(.+)$/)){if(!r.ass){const nm=L.substr(LU.indexOf(m[2]),m[2].length);r.ass=((m[1]&&/DRA/.test(m[1]))?'Dra ':'Dr ')+fmtCase(nm.toLowerCase(),'title')}continue}
-      if(m=LU.match(/^(.*?)\s*(?:\(|-|:)\s*(CHECAR|SOLICITAR|SOLICITADO|SOLIC|OK|NO OPERA|PENDENTE|FEITO)\s*\)?\s*$/)){
-        const it=m[1],st={CHECAR:'Checar',SOLICITAR:'Solicitar',SOLICITADO:'Solicitado',SOLIC:'Solicitado',OK:'OK','NO OPERA':'No Opera',PENDENTE:'Checar',FEITO:'OK'}[m[2]];
+      if(m=LU.match(/^ASS\.?\s*(DRA?\.?\s*)?(.+)$/)){if(BL&&!BL.fechado){const nm=L.substr(LU.indexOf(m[2]),m[2].length);if(!BL.ass)BL.ass=((m[1]&&/DRA/.test(m[1]))?'Dra ':'Dr ')+fmtCase(nm.toLowerCase(),'title');BL.fechado=true;continue}if(!r.ass){const nm=L.substr(LU.indexOf(m[2]),m[2].length);r.ass=((m[1]&&/DRA/.test(m[1]))?'Dra ':'Dr ')+fmtCase(nm.toLowerCase(),'title')}continue}
+      if(m=LU.match(/^(.*?)\s*(?:\(|-|:)\s*(CHECAR|SOLICITAR|SOLICITADO|SOLIC|OK|NO OPERA|PENDENTE|FEITO|FAZER)\s*\)?\s*$/)){
+        const it=m[1],st={CHECAR:'Checar',SOLICITAR:'Solicitar',SOLICITADO:'Solicitado',SOLIC:'Solicitado',OK:'OK','NO OPERA':'No Opera',PENDENTE:'Checar',FEITO:'OK',FAZER:'Fazer'}[m[2]];
         const key=/PRE.?OP/.test(it)?'preops':/RCH|RESERVA/.test(it)?'rch':/UTI/.test(it)?'uti':/AVISO/.test(it)?'aviso':/AGENDA/.test(it)?'agenda':/CARDIO/.test(it)?'cardio':/ANEST|\bAPA\b/.test(it)?'anest':/TERMO/.test(it)?'termo':null;
+        if(BL&&!BL.fechado){BL.itens.push(Tt(L.slice(0,m[1].length))+' - '+st);continue}   // v100: pendência fica no bloco da cirurgia dela
         if(key)r.pend[key]=st;else r.cdExtra.push(fmtCase(fixAcc(L.slice(0,m[1].length).trim().toLowerCase()),'title')+' - '+st);
         continue;
       }
@@ -484,11 +490,31 @@ function parse(raw){
         let d='';const dm=LU.match(/\s+(?:EM|DIA|PARA)\s+(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/);
         let t=L;if(dm){d=fromBR(dm[1],yRef);t=L.slice(0,dm.index)+L.slice(dm.index+dm[0].length)}
         t=fmtCase(fixAcc(t.trim().toLowerCase()),'title');
+        cxs.push({t,d,bl:BL&&!BL.fechado?BL:null});   // v100: todas as cirurgias, cada uma com o bloco (assistente) dela
+        if(BL&&!BL.fechado)continue;
         if(!r.cx){r.cx=t;r.dtCx=d}else r.orientaExtra.push(t+(d?' Em '+br(d):''));
         continue;
       }
       if(/INTERNACAO HOSPITALAR|ORIENTACOES GERAIS|CIENTE|RISCOS E|COMPLICACOES|^ORIENTO\b|^EXAME FISICO|PSIQUICO|^DESCRICAO DA/.test(LU))continue;
+      if(BL&&!BL.fechado){BL.itens.push(Tt(L));continue}
       r.cdExtra.push(fmtCase(fixAcc(L.toLowerCase()),'title'));
+    }
+    // v100 (30/11, opção 2): coluna 4 = só a próxima cirurgia ("Dr X Orienta:") + "(Depois: …)"; coluna 5 = um bloco por região
+    if(blocos.length){
+      const ref=r.dih||todayISO(), ord=cxs.slice().sort((a,b)=>(a.d?(diff(ref,a.d)<0?2:0):1)-(b.d?(diff(ref,b.d)<0?2:0):1)||(a.d&&b.d?diff(b.d,a.d):0));
+      const prox=ord[0]||null;
+      if(prox){r.cx=prox.t;r.dtCx=prox.d;if(prox.bl&&prox.bl.ass)r.ass=prox.bl.ass;}
+      r.orientaExtra=r.orientaExtra.filter(x=>!cxs.some(c=>x.indexOf(c.t)===0));
+      cxs.filter(c=>c!==prox).forEach(c=>r.orientaExtra.push('(Depois: '+c.t+(c.d?' Em '+br(c.d):'')+')'));
+      if(!r.ass){const b0=blocos.find(b=>b.ass);if(b0)r.ass=b0.ass;}
+      blocos.forEach((b,i)=>{
+        if(i||r.cdExtra.length)r.cdExtra.push('...');
+        r.cdExtra.push(Tt(b.tit)+':');
+        if(b.ass)r.cdExtra.push('Discutido Com '+b.ass+(b.dt?' Em '+b.dt.split('/').slice(0,2).join('/'):''));
+        b.itens.forEach(x=>r.cdExtra.push('- '+x));
+        if(b.ass)r.cdExtra.push('- Ass '+b.ass);
+      });
+      r.blocos=blocos.map(b=>({tit:b.tit,ass:b.ass,cx:cxs.filter(c=>c.bl===b).map(c=>({t:c.t,d:c.d}))}));
     }
   }
   // data da cirurgia anterior à internação → procurar data citada no texto
