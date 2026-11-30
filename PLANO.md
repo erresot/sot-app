@@ -1,10 +1,10 @@
 # PLANO — SOT APP
 
-Situação em **30/11/2026 — v100 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **30/11/2026 — v101 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
-Tudo da v88 à v100 está publicado e espera o uso real. Anotar o que falhar e trazer print.
+Tudo da v88 à v101 está publicado e espera o uso real. Anotar o que falhar e trazer print.
 - [ ] Mini-kanban em 2 aparelhos (quadro + Drive, Atendimento ↔ quadro, print do kanban do hospital).
 - [ ] Impressão (folha de visita e relatórios).
 - [ ] Atendimento do PS completo (Anamnese → Exame → Condutas, um Copiar só) e o molde para a 1ª evolução.
@@ -14,7 +14,7 @@ Tudo da v88 à v100 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] Edema em cruzes e frases do Exame do PS iguais às do Evoluir.
 - [ ] Ícones novos (claro e escuro) e barra "Ver texto · Copiar".
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
-- [ ] v100: conduta em blocos por região ("Separar em blocos" na internação; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
+- [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
 - [ ] Atualizador de Internograma no uso real
 - [ ] Mapa: botão "Atualizar da Agenda, internograma e AMB Internação"; AMB Internação lendo pré-ops com erro de digitação ou exames entre parênteses (reler a ficha do 30/11 com "Ler") (v67–v70; 1º uso pode pedir a Google Docs API).
 
@@ -32,6 +32,7 @@ Tudo da v88 à v100 está publicado e espera o uso real. Anotar o que falhar e t
   - pacotes: **não fazer** (o sistema hospitalar já tem o botão de pedido certo);
   - **marcar valores fora da referência**: **já existe desde a v14** (`app/22-exames-ref.js`: valores fora da faixa em vermelho na ficha; etiqueta no card só para Hb ≤ 10 com cirurgia proposta). Falta só decidir se outros valores também viram etiqueta (flag) no card;
   - **ler a data do último exame no internograma:** o Claude precisa estudar os internogramas reais (só leitura, pelo leitor do app) e aprender como as datas de exame são escritas.
+  - ✅ **v102:** leitura de várias coletas na mesma linha (último exame atrasado em 26% das fichas → corrigido) e marcador feito (alerta 48 h sem pedido, rotina por paciente, vigiados fora da referência). Estudo: `treino/exames/` (só no ambiente de trabalho).
   - **Regra do marcador (30/11):** exame **sem "Solicitar"** no internograma e **48 h sem resultado** → alerta ("ficar esperto"). Exames vigiados: **Hb, Ht, Plq, INR, TAP/TP, TTPA, PCR, Na, K, Cr** (cirúrgicos e coagulação). Os mesmos ganham marca de fora da referência.
 
 ### Atualização da manhã

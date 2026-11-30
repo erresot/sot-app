@@ -1,6 +1,16 @@
 # CHANGELOG — SOT APP
 
-## v101 (30/11) — Blocos por região também na alta e no retorno em ambulatório
+## v102 (30/11) — Exames: leitura de várias coletas na mesma linha + marcador da enfermaria
+- **Estudo (30/11, só leitura, dados reais só no ambiente de trabalho):** 12 internogramas em PDF (15–30/11), lidos pelo leitor do app — 268 fichas, 224 com exames. Formatos: "dd/mm/aaaa:", "dd/mm:", "dd/mm/aa:", travessão "–", "(entrada)/(noite)", linha quebrada; **várias coletas na mesma linha** em 95 de 496 linhas; colegas já marcam fora da referência com "*Hb 9.8*".
+- **Correção:** o app lia só a 1ª data de cada linha da coluna de exames → o "último exame" ficava **atrasado em 53 de 203 fichas** (26%) e os avisos "sem resultado lançado" podiam sair à toa. Agora cada data que abre uma coleta vira um trecho (`trechosExames`): **218 de 224** batem com a leitura conferida; as 6 restantes são TSH/T4L (fora da rotina) e 1 caso em que o app achou uma coleta mais nova. "dd/mm: aguarda" conta como coleta feita.
+- **Marcador da enfermaria (decidido 29–30/11):** exames vigiados **Hb, Ht, Plaq, INR, TP/ATV, TTPA, PCR, Na, K, Cr**.
+  - **Alerta no card "🧪 exames há N d"** quando o último resultado tem **48 h ou mais** e **nada está marcado como solicitado** ("Solicitar/Solicitado/Aguarda/Colhido" depois do último resultado, ou "Solicitado" sem data). Internado sem nenhum exame e DIH ≥ 2 → "sem exames". Altas, interconsultas, Hm e PS não entram.
+  - **Rotina por paciente** na ficha: 24 h · **48 h (padrão)** · 72 h · semanal · sem rotina.
+  - **Fora da referência:** último valor de cada vigiado no card ("🧪 K 5.6↑ · INR 1.45↑") e na ficha; faixas novas para TP (> 14 s), ATV (< 70%) e TTPA (> 35 s), que também ficam vermelhas na lista de exames.
+  - No internograma real de 30/11 (24 pacientes): 2 alertas (leito 1315 · UTI B, último 26/11; leito 1321 · UTI B, último 25/11) — conferidos pelo leitor do app e pelo texto do PDF.
+- Testes `t_exames101` (19).
+
+## v101 (publicada 30/11) — Blocos por região também na alta e no retorno em ambulatório
 - Decisões de 30/11: **Pós-op e Retornos não mudam** (duas cirurgias são em tempos diferentes — o texto do POI vai para a evolução e é ajustado; retornos diferentes = dois papéis). Na alta/retorno do PS o assistente "depende" e o retorno pode ser por região ou um só; botão disponível, mas pouco usado.
 - **Condutas — alta e retorno em blocos** (mesmo botão "Separar em blocos por região", 2+ regiões): cada cartão com título, **assistente só se for outro** (aí o bloco ganha "DISCUTIDO … DR X" e "ASS DR X"), imobilização da região com lado e duração (ex.: "GESSO … À DIREITA 4 SEMANAS" num, "VELPEAU À ESQUERDA 3 SEMANAS" no outro), carga (membro inferior, em branco por padrão), coluna, **retorno do bloco** (dias, ambulatório, data) e outras linhas. Depois dos blocos: "ORIENTO CUIDADOS COM A IMOBILIZAÇÃO", analgesia, repouso, retorno geral (só se nenhum bloco tiver retorno próprio), sinais de alarme, PS, ciente e **um ASS do plantão** no fim.
 - **Motor da ficha:** linhas depois dos blocos (formato da alta/retorno) ficam na conduta (`fim`), na ordem — antes iriam para "outros". Atendimento copia `fim` junto.

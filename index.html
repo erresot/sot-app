@@ -654,7 +654,7 @@ html.escuro{--presc:#c7a2ff;--presc2:#2a2142}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v101</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v102</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -2925,7 +2925,7 @@ function limparPacientes(pids) {
   S.apagados = S.apagados || {};
   pids.forEach(function (pid) {
     ((S.fotos || {})[pid] || []).forEach(function (f) { if (f.driveId) (S.lixo = S.lixo || []).push(f.driveId); else if (!f.del) (S.lixoLid = S.lixoLid || []).push(f.lid); FDB.del(f.lid); });
-    delete S.fotos[pid]; delete S.evo[pid]; delete S.pend[pid]; if (S.pendDel) delete S.pendDel[pid]; if (S.rasc) delete S.rasc[pid]; if (S.donoSug) delete S.donoSug[pid];
+    delete S.fotos[pid]; delete S.evo[pid]; delete S.pend[pid]; if (S.pendDel) delete S.pendDel[pid]; if (S.rasc) delete S.rasc[pid]; if (S.exInt) delete S.exInt[pid]; if (S.donoSug) delete S.donoSug[pid];
     Object.keys(S.vis || {}).forEach(function (d) { delete S.vis[d][pid]; });
     S.apagados[pid] = agora;
   });
@@ -3096,11 +3096,12 @@ function moverDados(de, para) {
   if ((S.fotos || {})[de]) { var F = S.fotos[para] = S.fotos[para] || []; S.fotos[de].forEach(function (f) { if (!F.some(function (y) { return y.lid === f.lid; })) F.push(f); }); }
   if ((S.rasc || {})[de] && !S.rasc[para]) S.rasc[para] = S.rasc[de];
   if ((S.donoSug || {})[de] && !S.donoSug[para]) S.donoSug[para] = S.donoSug[de];   // v89
+  if ((S.exInt || {})[de] != null && (S.exInt || {})[para] == null) S.exInt[para] = S.exInt[de];   // v101
 }
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '101';
+var VERSAO = '102';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -3461,6 +3462,7 @@ function tagsPac(p) {
   t += tagPosOp(p);
   t += tagExames(p);
   t += tagHb(p);
+  t += tagMarcador(p);   // v101: marcador de exames (48 h sem resultado; vigiados fora da referência)
   if (!evoFeita(p) && !evoBase(p.id)) t += '<span class="tag">sem evolução anterior</span>';
   return t;
 }
@@ -3650,6 +3652,7 @@ function desenharFicha() {
   h += blocoAgendaPac(p);
   h += blocoExames(p);
   h += blocoPedidoExames(p);
+  h += blocoMarcador(p);   // v101
   h += blocoEvoAnterior(p);
   h += blocoEvoAlt(p);
   CAMPOS.forEach(function (c) { if (todos || !c.when || c.when(t)) h += campo(c, v); });
@@ -3909,6 +3912,9 @@ var LABREF = [
   { k: 'Mg', re: 'MG', min: 1.6, max: 2.6 },
   { k: 'Glic', re: 'GLIC|GLICEMIA', min: 70, max: 99 },
   { k: 'INR', re: 'INR|RNI', min: null, max: 1.2 },
+  { k: 'TP', re: 'TP', min: null, max: 14 },          // v101: coagulação (segundos)
+  { k: 'ATV', re: 'ATV', min: 70, max: null },        // v101: atividade de protrombina (%)
+  { k: 'TTPA', re: 'TTPA|TTPA?R', min: null, max: 35 },  // v101: segundos
   { k: 'Fibri', re: 'FIBRI|FIB|FIBRINOGENIO', min: 200, max: 400 },
   { k: 'TGO', re: 'TGO|AST', min: null, max: 40 },
   { k: 'TGP', re: 'TGP|ALT', min: null, max: 41 },
@@ -4312,14 +4318,32 @@ function blocoPosOp(p) {
      "24/11: Hb … Cr …"    → resultado
    Pendência automática só para "pedir hoje na rotina". O resto é aviso/informação. */
 var RE_LAB = /\b(HB|HT|LEUCO|LEU|PLAQ|CR|UR|NA|K|PCR|VHS|INR|TAP|TTPA|GLIC|MG|CA|FIB|ALB)\b/;
+/* v101 (30/11): uma linha pode ter VÁRIAS coletas ("17/11/2026: Hb … 18/11/2026: Hb …" — 95 de 496 linhas nos internogramas reais).
+   Antes só a 1ª data de cada linha valia e o último exame ficava atrasado em 26% das fichas. Agora cada data que abre uma coleta
+   (no começo da linha, ou no meio seguida de ":", "–", "-" ou "(entrada)") vira um trecho; texto antes da 1ª data é continuação. */
+var RE_ABRE_COLETA = /(^|[\s/;,.*])(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)(?=\s*(?:\([^)\d]{1,15}\)\s*)?[:–—-])/g;
+function trechosExames(L) {
+  var T = [];
+  (L || []).forEach(function (l0) {
+    var l = String(l0), cortes = [], m, ini = l.match(/^\s*\*?\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/);
+    if (ini) cortes.push(l.indexOf(ini[1]));
+    RE_ABRE_COLETA.lastIndex = 0;
+    while ((m = RE_ABRE_COLETA.exec(l))) { var pos = m.index + m[1].length; if (cortes.indexOf(pos) < 0) cortes.push(pos); }
+    cortes.sort(function (a, b) { return a - b; });
+    if (!cortes.length) { T.push(l); return; }
+    if (cortes[0] > 0 && l.slice(0, cortes[0]).trim()) T.push(l.slice(0, cortes[0]));   // continuação da linha anterior (sem data própria)
+    cortes.forEach(function (c, i) { T.push(l.slice(c, i + 1 < cortes.length ? cortes[i + 1] : l.length)); });
+  });
+  return T;
+}
 function pedidoExames(p, hj) {
   hj = SOTCONT.dia0(hj || hojeDate());
-  var L = p.exames || [], res = [], afazer = [], pedidos = [], semData = [];
+  var L = trechosExames(p.exames || []), res = [], afazer = [], pedidos = [], semData = [];
   L.forEach(function (l) {
-    var u = String(l).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), m = u.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/), d = m ? SOTCONT.data(m[1], hj) : null;
+    var u = String(l).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), m = u.match(/^\s*\*?\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/) || u.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/), d = m ? SOTCONT.data(m[1], hj) : null;
     var temLab = RE_LAB.test(u.replace(/SOLICIT\w*|NOVOS?|LABS?/g, ''));
     if (!d) { if (/SOLICITAD/.test(u)) semData.push(String(l).trim()); return; }
-    if (/SOLICITAD|PEDID|COLHID/.test(u) && !temLab) pedidos.push({ coleta: d, txt: String(l).trim() });
+    if (/SOLICITAD|PEDID|COLHID|AGUARD/.test(u) && !temLab) pedidos.push({ coleta: d, txt: String(l).trim() });
     else if (/SOLICITAR|PEDIR|COLHER/.test(u) && !temLab) afazer.push({ coleta: d, txt: String(l).trim() });
     else if (temLab) res.push(d);
   });
@@ -4339,6 +4363,55 @@ function pedidoExames(p, hj) {
   });
   semData.forEach(function (t) { o.info.push('"' + t.slice(0, 40) + '" sem data — urgência hoje ou rotina amanhã?'); });
   return o;
+}
+/* ===== v101 (30/11): MARCADOR de exames da enfermaria (decidido 29–30/11) =====
+   Exames vigiados (cirúrgicos e coagulação): Hb, Ht, Plaq, INR, TP/TAP/ATV, TTPA, PCR, Na, K, Cr.
+   Alerta quando NÃO há pedido marcado ("Solicitado/Solicitar/Aguarda/Colhido" depois do último resultado, ou "Solicitado" sem data)
+   e o último resultado tem 48 h ou mais (rotina padrão; 24 h, 72 h, semanal ou sem rotina escolhidos por paciente — S.exInt).
+   Fora da referência: o último valor de cada vigiado (faixas do LABREF). Corte = o que está escrito no internograma. */
+var VIGIA = ['Hb', 'Ht', 'Plaq', 'INR', 'TP', 'ATV', 'TTPA', 'PCR', 'Na', 'K', 'Cr'];
+var RE_VIGIA = /(^|[^A-Z])(HB|HGB|HT|HTC|PLAQ|PLQ|INR|RNI|TP|TAP|ATV|TTPAR?|PCR|NA|K|CR|CREAT)\s*\*?\s*:?\s*\*?\s*[\d<>]/;
+var EX_INT = [[24, '24 h'], [48, '48 h'], [72, '72 h'], [168, 'Semanal'], [0, 'Sem rotina']];
+function exIntDe(p) { var v = (S.exInt || {})[p.id]; return v == null ? 48 : +v; }
+function marcadorExames(p, hj) {
+  hj = SOTCONT.dia0(hj || hojeDate());
+  var T = trechosExames(p.exames || []), res = [], coberto = false, A = function (t) { return String(t).toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  T.forEach(function (l) {
+    var u = A(l), m = u.match(/^\s*\*?\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/), d = m ? SOTCONT.data(m[1], hj) : null;
+    if (d && RE_VIGIA.test(u.replace(/SOLICIT\w*/g, ''))) res.push(d);
+  });
+  var ult = res.length ? new Date(Math.max.apply(null, res)) : null;
+  T.forEach(function (l) {
+    var u = A(l); if (!/SOLICIT|PEDID|COLHID|AGUARD|COLHER|PEDIR/.test(u) || RE_VIGIA.test(u.replace(/SOLICIT\w*/g, ''))) return;
+    var m = u.match(/(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/), d = m ? SOTCONT.data(m[1], hj) : null;
+    if (!d || !ult || SOTCONT.dias(ult, d) > 0) coberto = true;   // pedido sem data, ou para depois do último resultado
+  });
+  var int = exIntDe(p), dias = ult ? SOTCONT.dias(ult, hj) : null, o = { ultimo: ult, dias: dias, int: int, coberto: coberto, alerta: '', fora: [] };
+  var internado = !p.alta && !p.ic && !p.hm && !p.ps;
+  if (int && !coberto && internado) {
+    if (ult && dias * 24 >= int) o.alerta = 'Sem exames há ' + dias + ' dia' + (dias > 1 ? 's' : '') + ' (último ' + ddmm(ult) + ') — nada marcado como solicitado';
+    else if (!ult && (p.dih || 0) >= 2) o.alerta = 'Sem exames no internograma (DIH ' + p.dih + ') — nada marcado como solicitado';
+  }
+  if (typeof ultimoLab === 'function') VIGIA.forEach(function (k) {
+    var x = ultimoLab(p, k), r = x && labRef(k); if (!x || !r) return;
+    var dir = r.min != null && x.v < r.min ? '↓' : r.max != null && x.v > r.max ? '↑' : ''; if (dir) o.fora.push({ k: k, txt: x.txt, dir: dir });
+  });
+  return o;
+}
+function tagMarcador(p) {
+  var o; try { o = marcadorExames(p); } catch (e) { return ''; }
+  var h = o.alerta ? '<span class="tag warn" title="' + esc(o.alerta) + '">🧪 ' + (o.ultimo ? 'exames há ' + o.dias + ' d' : 'sem exames') + '</span>' : '';
+  var F = o.fora.filter(function (f) { return !(f.k === 'Hb' && tagHb(p)); });   // Hb já tem etiqueta própria quando é crítico
+  if (F.length) h += '<span class="tag" title="Último valor fora da referência">🧪 ' + F.map(function (f) { return esc(f.k + ' ' + f.txt + f.dir); }).join(' · ') + '</span>';
+  return h;
+}
+function blocoMarcador(p) {
+  var o; try { o = marcadorExames(p); } catch (e) { return ''; }
+  var h = '<div class="hint" style="margin:-4px 2px 12px">';
+  if (o.alerta) h += '<b style="color:var(--warn)">⚠ ' + esc(o.alerta) + '</b><br>';
+  if (o.fora.length) h += 'Fora da referência (último valor): ' + o.fora.map(function (f) { return '<b>' + esc(f.k + ' ' + f.txt + f.dir) + '</b>'; }).join(' · ') + '<br>';
+  h += 'Rotina de exames: ' + EX_INT.map(function (x) { return '<button class="chip' + (o.int === x[0] ? ' on' : '') + '" data-exint="' + x[0] + '" style="min-height:34px;margin:2px">' + x[1] + '</button>'; }).join('');
+  return h + '</div>';
 }
 function pendExames(p, hj) { try { return pedidoExames(p, hj).pend; } catch (e) { return []; } }
 function tagExames(p) {
@@ -5327,6 +5400,7 @@ document.addEventListener('click', function (ev) {
   if (ds.agdia) { AG_DIA = ds.agdia; AG_VISTA = 'dia'; render(); var bb = document.querySelector('.agbar'); if (bb) bb.scrollIntoView({ block: 'start' }); return; }
   if (ds.agcopiar) { var ta = document.getElementById(ds.agcopiar); if (ta) { copiar(ta.value); toast('Texto copiado — cole no evento do Agenda'); } return; }
   if (ds.aval) { modalAvaliacao(ds.aval); return; }
+  if (ds.exint != null && atual) { S.exInt = S.exInt || {}; S.exInt[atual.id] = +ds.exint; save(); redesenhar(); return; }   // v101: rotina de exames por paciente
   if (ds.preop) { var vpo = S.v[atual.id]; vpo.preop = vpo.preop || {}; vpo.preop[ds.preop] = !vpo.preop[ds.preop]; save(); redesenhar(); return; }
   if ('sairsis' in ds) { sairDoSistema(); return; }
   if (ds.hub) { abrirHub(ds.hub); return; }
