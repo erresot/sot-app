@@ -87,16 +87,41 @@ const BUILTIN = [
   ["Sedestação", ["sedestando conforme orientado","sedestando com auxílio","ainda não sedestando"]],
   ["Movimentação em bloco", ["mantendo-se em movimentação em bloco conforme orientado","não mantendo movimentação em bloco"]],
 
+  // ===== v103 (30/11): palavras que trocam, levantadas em 119 fichas reais do serviço (PS, AMB Internação) + variações =====
+  // exame do PS / evolução
+  // (sem "com edema"/"com equimose" curtos: tomariam o lugar do "EDEMA ++/4" que vem logo depois)
+  ["Inspeção", ["sem sinais de equimose, edema ou desvios aparentes","sem sinais de equimose ou edema","sem desvios aparentes","sem deformidades aparentes",
+    "com desvios aparentes","com deformidade aparente"]],
+  ["Pele", ["pele íntegra","pele com escoriações","pele com ferimento corto-contuso","pele com flictenas","pele com lesão por pressão"]],
+  ["Crepitação", ["sem crepitações","com crepitações","sem crepitação","com crepitação"]],
+  ["Mobilidade anormal", ["sem mobilidade anormal","com mobilidade anormal"]],
+  ["Degrau", ["sem degraus palpáveis","sem degrau palpável","com degrau palpável"]],
+  ["Atitude do membro", ["sem encurtamento ou rotação do membro","membro encurtado e rodado externamente","encurtado e rodado externamente","membro encurtado","rodado externamente"]],
+  ["Dor à mobilização", ["sem dor à mobilização","com dor à mobilização","dor à mobilização ativa e passiva","dor à mobilização passiva"]],
+  ["Amplitude de movimento", ["amplitude de movimento preservada","amplitude de movimento reduzida","amplitude de movimento diminuída","amplitude de movimento reduzida por dor",
+    "amplitude de movimento não testada","amplitude de movimento não avaliada","ADM preservada","ADM reduzida","ADM reduzida por dor","ADM não testada"]],
+  ["Proeminências ósseas", ["indolor à palpação de proeminências ósseas","doloroso à palpação de proeminências ósseas","dolorosa à palpação de proeminências ósseas","dor à palpação de proeminências ósseas"]],
+  ["Musculatura paravertebral", ["musculatura paravertebral sem contratura","musculatura paravertebral com contratura","musculatura paravertebral indolor","musculatura paravertebral dolorosa à palpação",
+    "musculatura paravertebral sem crepitações","contratura de musculatura paravertebral"]],
+  ["Déficit neurológico", ["sem déficits neurológicos","sem déficit neurológico","com déficit neurológico","sem deficitis neurológicos"]],
+  ["Neurovascular (sigla)", ["NV preservado","NV alterado","NV distal preservado"]],
+  ["Pulsos distais", ["pulsos distais presentes","pulsos distais palpáveis","pulsos distais diminuídos","pulsos distais ausentes"]],
+  ["Sensibilidade e motricidade", ["sensibilidade e motricidade preservadas","sensibilidade e motricidade alteradas","sensibilidade e motricidade distais preservadas"]],
+  ["Reflexos", ["reflexos preservados","reflexos simétricos","hiporreflexia","hiper-reflexia","arreflexia"]],
+  ["Clônus", ["sem clônus","com clônus","clônus inesgotável"]],
+  // testes: "<teste> negativo/positivo" (o gênero segue o nome do teste)
+
   // ferida / curativo
-  ["Ferida operatória", ["ferida operatória limpa e seca","ferida operatória com secreção serosa","ferida operatória com secreção sero-hemática","ferida operatória com secreção sanguinolenta","ferida operatória com secreção purulenta","ferida operatória com hiperemia","ferida operatória com deiscência"]],
-  ["FO (sigla)", ["FO limpa e seca","FO com secreção serosa","FO com secreção sero-hemática","FO com secreção sanguinolenta","FO com secreção purulenta","FO com hiperemia","FO com deiscência"]],
+  ["Ferida operatória", ["ferida operatória limpa e seca","ferida operatória com secreção serosa","ferida operatória com secreção sero-hemática","ferida operatória com secreção sanguinolenta","ferida operatória com secreção purulenta","ferida operatória com hiperemia","ferida operatória com deiscência","ferida operatória em bom aspecto","ferida operatória em mau aspecto","ferida operatória cicatrizada"]],
+  ["FO (sigla)", ["FO limpa e seca","FO com secreção serosa","FO com secreção sero-hemática","FO com secreção sanguinolenta","FO com secreção purulenta","FO com hiperemia","FO com deiscência","FO em bom aspecto","FO em mau aspecto","FO cicatrizada"]],
   ["Bordas", ["bordas coaptadas","bordas com hiperemia","bordas com deiscência parcial"]],
   ["Curativo", ["curativo oclusivo","curativo oclusivo limpo e seco","curativo oclusivo com sujidade serosa","curativo oclusivo com sujidade sero-hemática","curativo oclusivo com sujidade sanguinolenta","curativo limpo e seco","curativo com sujidade serosa","curativo com sujidade sanguinolenta","curativo saturado"]],
   ["Curativo a vácuo", ["curativo a vácuo funcionante","curativo a vácuo não funcionante","curativo a vácuo com vazamento","terapia por pressão negativa funcionante","terapia por pressão negativa não funcionante"]],
   ["Enxerto", ["enxerto viável","enxerto com boa integração","enxerto com perda parcial","enxerto com sofrimento"]],
   ["Retalho", ["retalho viável","retalho com sofrimento","retalho com congestão venosa","retalho com sinais de isquemia"]],
   ["Aspecto ao retirar curativo", ["ao retirar, bom estado","ao retirar, com hiperemia local","ao retirar, com edema local","ao retirar, com sujidade"]],
-  ["Pontos", ["pontos íntegros sem deiscências","pontos íntegros","deiscência parcial de pontos","pontos retirados"]],
+  ["Pontos", ["pontos íntegros sem deiscências","pontos íntegros","deiscência parcial de pontos","pontos retirados",
+    "pontos sem sinais flogísticos","pontos levemente hiperemiados, sem deiscências","pontos hiperemiados","pontos com saída de secreção","pontos presentes"]],
   ["Secreção", ["sem saída de secreção ativa ou passiva","com saída de secreção serosa","com saída de secreção sero-hemática","com saída de secreção sanguinolenta","com saída de secreção purulenta","com saída de secreção serosa à expressão"]],
   ["Sinais flogísticos", ["sem sinais flogísticos","com sinais flogísticos","com hiperemia perincisional","com calor local"]],
   ["Dor à palpação", ["leve dor à palpação","moderada dor à palpação","intensa dor à palpação","sem dor à palpação"]],
@@ -121,6 +146,12 @@ const BUILTIN = [
   ["Neurovascular", ["sem déficits neurovasculares","sem déficit neurovascular","com déficit neurovascular"]],
   ["Neurovascular (curto)", ["neurovascular preservado","neurovascular alterado"]],
   ["TEC", ["TEC < 3 segundos","TEC > 3 segundos"]],
+  // v103 (30/11): as outras grafias do TEC que aparecem nas fichas do serviço — cada uma troca só "<" por ">" (mantém a grafia)
+  ["TEC", ["TEC < 3 seg","TEC > 3 seg"]],
+  ["TEC", ["TEC < 3 s","TEC > 3 s"]],
+  ["TEC", ["TEC < 3s","TEC > 3s"]],
+  ["TEC", ["TEC <3s","TEC >3s"]],
+  ["TEC", ["TEC < 3","TEC > 3"]],
   ["Panturrilhas", ["panturrilhas livres","panturrilhas empastadas"]],
   ["Imobilização (estado)", ["tala gessada bem posicionada","tala íntegra","gesso íntegro","imobilização íntegra","imobilização frouxa","imobilização danificada"]],
 
@@ -146,6 +177,39 @@ for(const a of ["radial","ulnar","braquial","femoral","poplíteo","pedioso","tib
   BUILTIN.push(["Pulso "+a, [`pulso ${a} palpável`,`pulso ${a} presente`,`pulso ${a} diminuído`,`pulso ${a} ausente`]]);
 for(const n of ["radial","mediano","ulnar","axilar","musculocutâneo","fibular","fibular comum","fibular profundo","fibular superficial","tibial","sural","safeno"])
   BUILTIN.push(["Nervo "+n, [`sensibilidade preservada em território do nervo ${n}`,`hipoestesia em território do nervo ${n}`,`parestesia em território do nervo ${n}`,`anestesia em território do nervo ${n}`]]);
+
+// v103 (30/11): testes do exame — "<TESTE> NEGATIVO/POSITIVO"
+for(const [t,f] of [["Hoffmann",0],["Hoffman",0],["Babinski",0],["Oppenheim",0],["leg-roll",0],["log-roll",0],["Lasègue",0],["Lachman",0],["McMurray",0],["Thompson",0],
+  ["Neer",0],["Hawkins",0],["Jobe",0],["Patte",0],["Speed",0],["Yergason",0],["Phalen",0],["Tinel",0],["Finkelstein",0],["Spurling",0],["Patrick",0],["FABER",0],
+  ["Trendelenburg",0],["squeeze test",0],["gaveta anterior",1],["gaveta posterior",1],["gaveta anterior do tornozelo",1],["manobra de apreensão",1],["regra de Ottawa",1],["Kleiger",0]])
+  BUILTIN.push(["Teste: "+t, f?[`${t} negativa`,`${t} positiva`]:[`${t} negativo`,`${t} positivo`]]);
+BUILTIN.push(["Teste: regras de Ottawa", ["regras de Ottawa negativas","regras de Ottawa positivas"]]);
+// v103 (30/11): anamnese do PS
+BUILTIN.push(
+  ["Demais queixas", ["nega demais queixas","nega outras queixas","nega demais queixas no momento","nega outras queixas no momento","refere outras queixas"]],
+  ["TCE", ["nega TCE","nega trauma cranioencefálico","nega trauma cranioencefálico (TCE)","refere TCE","refere trauma cranioencefálico"]],
+  ["Sintomas após o trauma", ["nega perda de consciência, vômitos ou convulsões","nega perda de consciência","refere perda de consciência","nega vômitos","refere vômitos","nega convulsões"]],
+  ["Outros traumas", ["nega demais traumas","nega outros traumas","refere outros traumas","nega traumas associados"]],
+  ["Alergia", ["nega alergias","nega alergia medicamentosa","nega alergias medicamentosas","refere alergia"]],
+  ["Anticoagulante (anamnese)", ["nega uso de medicação anticoagulante","nega uso de anticoagulante","em uso de medicação anticoagulante","em uso de anticoagulante"]],
+  ["Vícios", ["nega vícios","nega tabagismo","tabagista","ex-tabagista","nega etilismo","etilista","ex-etilista","nega uso de drogas ilícitas"]],
+  ["Deambulação após o trauma", ["deambulando após o trauma","incapacidade de deambular","incapaz de deambular","com dificuldade para deambular","deambulando com dificuldade"]],
+  ["Parestesia em sela", ["nega parestesia em sela","refere parestesia em sela"]],
+  ["Esfíncteres", ["nega alterações esfincterianas","nega incontinência fecal ou urinária","refere incontinência urinária","refere retenção urinária"]],
+// v103 (30/11): pré-operatório (AMB Internação)
+  ["Saúde basal", ["nega alterações da saúde basal","nega alterações de sua saúde basal","nega alterações em saúde basal","refere alterações da saúde basal"]],
+  ["Quadro gripal", ["nega quadro gripal","nega sintomas gripais","nega queixas respiratórias ou sintomas gripais","refere quadro gripal","refere sintomas gripais"]],
+  ["Piercing", ["nega uso de piercing","nega uso de piercings","em uso de piercing"]],
+  ["Postiços", ["nega uso de unha ou cabelo postiço","nega uso de cabelos ou cílios postiços","em uso de unha postiça","em uso de cílios postiços"]],
+  ["Intercorrências no período", ["nega intercorrências no período","refere intercorrências no período","sem intercorrências no período"]],
+  ["Liberação para cirurgia", ["liberado para cirurgia","liberada para cirurgia","não liberado para cirurgia","não liberada para cirurgia","aguardando liberação para cirurgia"]],
+// v103 (30/11): retorno no ambulatório
+  ["Consolidação (clínica)", ["sem dor à palpação do foco","com dor à palpação do foco","sem mobilidade no foco","com mobilidade no foco"]]
+);
+
+// v103 (30/11): "<imobilização> em bom/regular/mau estado" (retorno no ambulatório)
+for(const x of ["gesso","tala","tala gessada","bota","bota gessada","bota imobilizadora","robofoot","órtese","brace","tipoia","Velpeau","imobilizador","colar","colete","imobilização"])
+  BUILTIN.push([x.charAt(0).toUpperCase()+x.slice(1)+" (estado)", [`${x} em bom estado`,`${x} em regular estado`,`${x} em mau estado`,`${x} em bom estado de conservação`,`${x} em mau estado de conservação`]]);
 
 const IMOB = [
   "tala axilopalmar","tala AP","tala antebraquiopalmar","tala ABP","tala luva","tala luva com inclusão do polegar",

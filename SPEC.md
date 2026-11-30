@@ -247,7 +247,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `sot-mat.js` | **Motor** · material externo no exame físico (FK, fixadores, trações) — v90 |
 | `sot-base.js` | **Motor** · tirar acento, proteger HTML, juntar listas pelo id — v92; linhas especiais da conduta (`subCd`, `residente`) — v99. Carregar antes dos outros |
 | `sot-regioes.js` | **Motor** · regiões (nome, gênero, lado, segmento, reconhecimento, tradução Anamnese/Condutas/Exame) — v92 |
-| `sot-frases.js` | **Motor** · banco de frases do Evoluir (glossário) e imobilizações conhecidas — v92 |
+| `sot-frases.js` | **Motor** · banco de frases do Evoluir (glossário: 223 grupos / 1079 frases desde a v103, levantadas nas fichas do serviço) e imobilizações conhecidas — v92 |
 | `sot-imob.js` | **Motor** · imobilizações por segmento/região, regra da heparina, abreviações — v92 |
 | `sot-preop.js` | **Motor** · checklists do pré-op (AMB e visita) e cirurgia de grande porte — v92 |
 | `sot-corpo3d.js` | **Motor** · cena e toque do corpo 3D (Anamnese, Condutas e Pós-op) — v92 |

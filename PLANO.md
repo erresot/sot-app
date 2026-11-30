@@ -1,10 +1,10 @@
 # PLANO — SOT APP
 
-Situação em **30/11/2026 — v101 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **30/11/2026 — v102 publicada; v103 pronta (não publicada)**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
-Tudo da v88 à v101 está publicado e espera o uso real. Anotar o que falhar e trazer print.
+Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e trazer print.
 - [ ] Mini-kanban em 2 aparelhos (quadro + Drive, Atendimento ↔ quadro, print do kanban do hospital).
 - [ ] Impressão (folha de visita e relatórios).
 - [ ] Atendimento do PS completo (Anamnese → Exame → Condutas, um Copiar só) e o molde para a 1ª evolução.
@@ -15,6 +15,7 @@ Tudo da v88 à v101 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] Ícones novos (claro e escuro) e barra "Ver texto · Copiar".
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
 - [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
+- [ ] v102: marcador de exames no card/ficha ("🧪 exames há N d", vigiados fora da referência, rotina por paciente) e último exame certo quando há várias coletas na mesma linha.
 - [ ] Atualizador de Internograma no uso real
 - [ ] Mapa: botão "Atualizar da Agenda, internograma e AMB Internação"; AMB Internação lendo pré-ops com erro de digitação ou exames entre parênteses (reler a ficha do 30/11 com "Ler") (v67–v70; 1º uso pode pedir a Google Docs API).
 
@@ -72,6 +73,68 @@ Tudo da v88 à v101 está publicado e espera o uso real. Anotar o que falhar e t
   - sem modificador não age enquanto digita; não usar Ctrl+N/T/W; testar Alt+letra no Windows (menu do Chrome).
 - **Outras:** gestos no card (direita = visitado, esquerda = evoluído, segurar = copiar), "igual a ontem" a um toque, ditado nos campos livres (incerto: internet e termos médicos — testar antes).
 - **Ordem sugerida:** expansor → busca + combos → hotkeys → ícone/compartilhar. Para o protótipo: o usuário manda 10–15 frases do plantão e os 3 casos mais comuns do PS.
+
+### Teclas e combos no Atendimento do PS — protótipo fiel (30/11, **em teste**, nada no app)
+- **Onde:** cópia do app no ambiente de trabalho (`proto/fiel/`, barra `proto/fiel_teclas.js`), publicada só como artefato "Protótipo · teclas no Atendimento PS (fiel)". O app publicado **não** mudou. Na cópia: trava desligada, `__condutas.proto` (gancho só da barra).
+- **Como funciona:** barra à direita por cima do Atendimento real; as teclas apertam os botões da Anamnese, do Exame do PS e das Condutas, e o texto continua o do app. Dois momentos como no serviço:
+  - **1º momento:** lado (D/E, C = coluna) → região (letras; a mesma letra tira) → queixa → mecanismo → hoje/ontem + EVA → antecedentes (N = nega todos) → exame 1–6 + **ponto da dor** (lista do próprio Exame; edema/equimose seguem o lado do 1º ponto) → conduta inicial (⏎ solicito RX + analgesia · A alta sem RX).
+  - **Em tempo:** ficha anterior (ou região já vinda do 1º momento) → RX (achados da região; 0 = sem fratura) → conduta (I/A/R).
+  - **⌫ desfaz** a última tecla (Anamnese, Exame e Condutas voltam como estavam; um combo inteiro de uma vez); Esc volta o passo; lista "Marcado" com × por região; Novo paciente (2º toque) zera a barra junto.
+  - `/` = busca de combos (o que bate no nome vem antes); no Em tempo o combo do 1º momento aparece primeiro.
+- **16 combos** (lista do usuário, 30/11). O combo preenche anamnese + exame + conduta inicial; **dor (EVA) e antecedentes ficam para perguntar**. Assistente, datas e prazos ficam em branco (___).
+
+| Situação | 1º momento | Intermediária | Final (Em tempo) |
+|---|---|---|---|
+| Contusão (região marcada antes) | Solicito RX + analgesia EV + reavaliar | — | RX sem fratura · AINES + analgesia VO, repouso, crioterapia, sinais de alarme · alta |
+| Entorse tornozelo, Ottawa − | Fecha aqui: AINES, repouso, crioterapia · alta | — | — |
+| Entorse tornozelo, RX normal | Solicito RX | — | RX sem fratura · alta (sem imobilização) |
+| Rádio distal | Solicito RX | — | NV pré · redução incruenta sob bloqueio de hematoma (dedeiras) · controle satisfatório · gesso AP · NV pós · **gesso AP + luva gessada** · retorno 7 d com RX |
+| Metacarpo | Solicito RX | — | Achado escolhido · tala em goteira ulnar · retorno 7 d com RX |
+| Metatarso | Solicito RX | — | Achado escolhido · sem imobilização · retorno 7 d com RX |
+| Úmero proximal | Solicito RX | — | Velpeau · retorno 7 d com RX |
+| Clavícula | Solicito RX | — | Tipoia simples · retorno 7 d com RX |
+| Lombalgia sem déficits | Fecha aqui: sinais de alerta negados · AINES, repouso, crioterapia · alta | — | — |
+| Joelho (entorse/derrame) | Solicito RX | — | RX sem fratura · analgesia VO, repouso · retorno 7 d (sem imobilização) |
+| Fêmur proximal (um combo) | Solicito RX | — | Achado escolhido (colo/transtroc./subtroc.) · internação · osteossíntese ou artroplastia sugerida · pré-op, RCH, sem carga, anticoagulação |
+| Tornozelo bi/tri | Solicito RX | TC? (a decidir) | Tala suropodálica · internação · osteossíntese de tornozelo |
+| Tíbia diáfise (moto) | Solicito RX | — | Tala inguinomaleolar · internação · osteossíntese (haste) |
+| Fêmur diáfise (moto) | Solicito RX | — | NV pré/pós · **tração cutânea sem peso** · internação · haste |
+| Fratura exposta (região marcada antes) | Curativo estéril + tala provisória · RX, analgesia, VAT, antibioticoterapia, jejum, reavaliação seriada | — | Limpeza da ferida · internação · cirurgia na urgência · aviso CC |
+| Supracondiliana (criança) | Solicito RX | — | Pelo grau: T = tala axilopalmar + retorno 7 d · I = internação + cirurgia |
+
+- **Conferir com o usuário (pontos clínicos dos combos, 30/11):**
+  1. Exposta: o nome da cirurgia sai "osteossíntese (haste) na urgência" — deveria ser limpeza cirúrgica + estabilização (fixador externo ou definitiva); antibiótico genérico (Gustilo em branco); a limpeza aparece como feita no PS — é assim no serviço?
+  2. Tíbia: o app só tem tala **inguinomaleolar** para a perna; para diáfise de tíbia esperar-se-ia tala que inclua o pé (inguinopodálica) — falta na lista (mexe no `sot-imob.js`).
+  3. Tornozelo trimaleolar: TC antes (conduta intermediária)? Se luxado, falta a redução antes da tala.
+  4. Supracondiliana cirúrgica: sem tala provisória enquanto aguarda (mexe nas Condutas).
+  5. Metacarpo: goteira ulnar fixa no combo; base do 1º metacarpo (Bennett) pediria spica.
+  6. Metatarso e joelho: sem imobilização e sem orientação de carga.
+  7. Lombalgia: a alta padrão das Condutas diz "crioterapia" (lombalgia mecânica: calor local?) — texto padrão do app.
+  8. Entorse com RX normal: alta sem imobilização (bota/tornozeleira) — depende do grau.
+- **Mudanças no app que o protótipo pede (fazer só com o ok, na integração):** luva gessada liberada no punho (hoje as Condutas apagam a luva sozinhas); tração cutânea sem "COM ___ KG" (pedido do usuário, 30/11); gancho `__condutas.proto`. Em aberto: Novo paciente com 1 toque ou manter os 2 (segurança).
+- **Fora dos combos (de propósito):** "Ottawa negativo" e diagnósticos (contusão, lombalgia mecânica) não vão para o texto (decisão da v83: só a suspeita clínica); força "grau 5" com fratura segue em discussão.
+
+### Agilidade fora do PS (conversa de 30/11, nada feito)
+- **Evoluir (enfermaria):** nada a fazer — a visita (app ou folha lida pela foto) já troca os campos do dia; combo de "dia típico" inventaria o que a visita registra. Ideia guardada e **não pedida**: "fila" (copiou → abre o próximo paciente).
+- **Evolução Ambulatorial (retorno)** — o demorado é trocar datas e palavras genéricas (e o sistema do hospital, que não é nosso). Combinado:
+  1. **Palavras genéricas viram campos de toque** (mesmas teclas 1–9/M do Evoluir): acompanhado/desacompanhado, sem dor/com dor, gesso/tala em bom/mau estado, pontos íntegros / levemente hiperemiados sem deiscência, RX mantendo padrão.
+  2. **Botão "Retirada de pontos"** como o "+ RX de hoje": um clique põe no fim do exame físico `RETIRADA DE PONTOS EM dd/mm/aaaa` (padrão do serviço: **21 dias** após a cirurgia, quando os pontos estão ok; data editável).
+  3. **Conduta continua protegida** (o serviço mantém e muda só o necessário), mas a **linha do RETORNO vira campo**: ambulatório, dia da semana (2ª–6ª), em N semanas, "PARA REAVALIAÇÃO" sempre + a lista do "PARA" das Condutas (RX de controle, partes moles, troca/retirada de imobilização, retirada de pontos, avaliar TC/RM/USG/labs/punção/cultura, discutir com assistente/equipe, discutir conduta cirúrgica…). **Data entre parênteses opcional.**
+- **Retorno igual em tudo ("verificar em tudo"):** padrão = o das Condutas do PS (`RETORNO ÀS 3ª FEIRAS EM AMBULATÓRIO ORTOPEDIA GESSO (dd/mm/aaaa) PARA REAVALIAÇÃO + …`, data opcional). O Pós-op passa a escrever igual (hoje: `RETORNO EM AMBULATÓRIO DE CURATIVO EM 14 DIAS ÀS TERÇAS-FEIRAS PARA …`). Regra num **motor só** (`sot-retorno.js`: ambulatórios, dias, lista do PARA, formato, data) usado por Condutas, Pós-op e Evoluir; o Solicitador de Retornos já usa a escala.
+- **AMB Internação (parte 3, 30/11):** já é quase todo por toque e abre no mesmo evoluidor do ambulatório (datas, "+ RX de hoje", campos do exame) — nada específico a fazer, só:
+  - **sem padrão escondido em chegada/acompanhante:** hoje, se não acha na evolução anterior (só procura no parágrafo "AVALIO PACIENTE…"), escreve "DEAMBULANDO, DESACOMPANHADO" sem avisar (teste fictício: anterior "cadeira de rodas, acompanhado pela filha" → saiu o contrário). Passa a ficar em branco com alerta "confirme chegada e acompanhante";
+  - números dos pré-ops seguem a configuração do Exames Updater (vírgula/ponto; "PLAQ 230K" → "230000") — conferir a do serviço.
+- **Chegada e acompanhante iguais em todos os atendimentos (aprovado 30/11):** lista única num motor, usada no PS (Anamnese/Atendimento), no AMB Internação e no retorno (no retorno a barra oferece os dois campos mesmo se a evolução anterior não falar):
+  - chegada: deambulando · deambulando com dificuldade · com auxílio de muletas · com auxílio de andador · com auxílio de bengala · em cadeira de rodas · em maca · não deambula;
+  - acompanhante: desacompanhado(a) · acompanhado(a) por … (texto livre opcional).
+  - **Texto:** cada programa mantém o seu jeito de escrever (PS: "PACIENTE ACOMPANHADO." / "DEAMBULA COM DIFICULDADE."; AMB: "…, EM CADEIRA DE RODAS, ACOMPANHADO PELA FILHA.") — só as opções ficam iguais; as novas opções seguem a forma de cada um.
+- **Centro cirúrgico (parte 4, aprovado 30/11):** os dois programas já são rápidos por dentro (Pós-op: 117 modelos + busca; Descrição: 142 procedimentos + busca de material); o demorado é o sistema do hospital e a prescrição (fora do nosso controle). Descrição e pós-op são feitos **no computador, ao sair da cirurgia**.
+  - **Faixa "Cirurgias de hoje · mapa"** no topo do Pós-op e da Descrição (desenho: `proto/cc_posop_mapa.png`, `proto/cc_desc_mapa.png`): toque no paciente do mapa do dia → Pós-op escolhe o modelo pelo nome do procedimento + lado + data; Descrição abre o procedimento + lateralidade + data + equipe. Nome vago no mapa (ex.: fêmur proximal = DHS ou haste cefalomedular; tornozelo = maléolo/bi/tri) → mostra as opções, não chuta. Lado sempre conferido (a verificação de coerência continua). Sem mapa no aparelho (computador sem o app entrado) → a faixa não aparece e o programa segue como hoje.
+  - Teclas: `/` busca, números para as variações (como no PS). Retorno do pós-op no formato único (parte 2).
+  - Hoje os dois programas não recebem nada de fora (conferido no código): procedimento, lado, data e equipe são digitados em cada um.
+- **Palavras que trocam (30/11, aprovado):** quase tudo nos textos do serviço são palavras genéricas trocadas de um dia/paciente para outro → a maior alavanca é o vocabulário do Evoluir bater com o jeito que o serviço escreve. Estudo com 119 textos reais (ambiente de trabalho, `treino/ESTUDO_TERMOS_30-11.md`): das frases clínicas mais repetidas, a maioria não é reconhecida (ex.: "sem sinais de equimose, edema ou desvios aparentes" ~63 textos, "sem crepitações" 52, TEC em 5 grafias 46, "sem déficits neurológicos" 42, "nega demais queixas" 34, "nega TCE" 24…). Sem evoluções de retorno no estudo (conferir quando houver prints).
+  - **Motor único:** já existia (`sot-frases.js`, v92 — Evoluir, Montar evolução, material externo, molde). ✅ **v103 (feita, não publicada):** 139 → 223 grupos com as formas do estudo + variações (testes negativo/positivo, pré-op, retorno); nos 119 textos reais os campos de toque foram de 402 para 1054. Só reconhecimento — o texto escrito não muda. Falta conferir com evoluções reais de **retorno** quando houver prints.
+- **Ordem sugerida para fazer (uma etapa por versão):** (0) ✅ v103 palavras que trocam; (1) motor do retorno + Pós-op no padrão do PS; (2) Evolução Ambulatorial (palavras genéricas, retirada de pontos, linha do retorno); (3) chegada/acompanhante única + AMB sem padrão escondido; (4) faixa do mapa no Pós-op e na Descrição; (5) teclas/combos do PS no app (depois do teste do protótipo).
 
 ### Fichas do PS que viram internação (estudo de 29/11, 50 fichas reais)
 - Diferenças entre o texto real e as Condutas do app (o padrão foi combinado em 26/11; decidir item a item): **AVISO CC (NO OPERA)** (25/50 com aviso; o app só tem FAZER/OK), **cirurgia com nome e data** ("OSTEOSSÍNTESE DE FÊMUR PROXIMAL À ESQUERDA EM dd/mm/aaaa", 31/50) × "PROCEDIMENTO CIRÚRGICO (___) EM DATA A DEFINIR", ordem (DISCUTIDO → INTERNAÇÃO → CIRURGIA → PRÉ OPS → RCH → UTI → AVISO CC → SEM CARGA → ORIENTAÇÕES → CIENTE → ASS), UTI (16/50, idosos), anticoagulação/analgesia só em 12 e 17/50, "PRÉ OPS (CHECAR)", "CONDUTA COLUNA" em bloco separado no politrauma, "R1/R2" antes do ASS.
