@@ -38,7 +38,8 @@ const BUILTIN = [
   ["Acesso venoso", ["acesso venoso periférico pérvio","acesso venoso periférico sem sinais flogísticos","acesso venoso periférico com sinais flogísticos","acesso venoso periférico retirado","AVP pérvio","AVP retirado"]],
   ["Decúbito / posição", ["decúbito dorsal horizontal (DDH)","decúbito lateral direito (DLD)","decúbito lateral esquerdo (DLE)","decúbito dorsal horizontal","decúbito lateral direito","decúbito lateral esquerdo","decúbito elevado","sentado no leito","sentada no leito","sentado em poltrona","sentada em poltrona"]],
   ["Decúbito (sigla)", ["DDH","DLD","DLE"]],
-  ["Mobilidade / chegada", ["deambulando","deambulando com auxílio","deambulando sem auxílio","deambulando com muletas","deambulando com andador","em cadeira de rodas","em maca","restrito ao leito","restrita ao leito"]],
+  ["Mobilidade / chegada", ["deambulando","deambulando com auxílio","deambulando sem auxílio","deambulando com muletas","deambulando com andador","em cadeira de rodas","em maca","restrito ao leito","restrita ao leito",
+    "deambulando com dificuldade","deambulando com auxílio de muletas","deambulando com auxílio de andador","deambulando com auxílio de bengala","deambulando com bengala","não deambula"]],   // v104: lista única de chegada
   ["Lesão por pressão", ["sem lesões por pressão","sem lesão por pressão","lesão por pressão em região sacral","lesão por pressão em calcâneo direito","lesão por pressão em calcâneo esquerdo","lesão por pressão em calcâneo","lesão por pressão em região trocantérica","lesão por pressão em região glútea","lesão por pressão em região occipital"]],
 
   // exame geral curto
@@ -193,7 +194,7 @@ BUILTIN.push(
   ["Alergia", ["nega alergias","nega alergia medicamentosa","nega alergias medicamentosas","refere alergia"]],
   ["Anticoagulante (anamnese)", ["nega uso de medicação anticoagulante","nega uso de anticoagulante","em uso de medicação anticoagulante","em uso de anticoagulante"]],
   ["Vícios", ["nega vícios","nega tabagismo","tabagista","ex-tabagista","nega etilismo","etilista","ex-etilista","nega uso de drogas ilícitas"]],
-  ["Deambulação após o trauma", ["deambulando após o trauma","incapacidade de deambular","incapaz de deambular","com dificuldade para deambular","deambulando com dificuldade"]],
+  ["Deambulação após o trauma", ["deambulando após o trauma","incapacidade de deambular","incapaz de deambular","com dificuldade para deambular"]],
   ["Parestesia em sela", ["nega parestesia em sela","refere parestesia em sela"]],
   ["Esfíncteres", ["nega alterações esfincterianas","nega incontinência fecal ou urinária","refere incontinência urinária","refere retenção urinária"]],
 // v103 (30/11): pré-operatório (AMB Internação)
@@ -227,6 +228,19 @@ BUILTIN.push(["Tipo de imobilização", IMOB]);
 // frases antigas que o Evoluir ainda reconhece, mas que não se oferecem mais (montador, botões)
 var LEGADO = ['edema leve', 'edema moderado', 'edema importante'];
 function grupo(nome) { for (var i = 0; i < BUILTIN.length; i++) if (BUILTIN[i][0] === nome) return BUILTIN[i][1]; return null; }
-G.SOTFRASES = { GRUPOS: BUILTIN, IMOB: IMOB, grupo: grupo, LEGADO: LEGADO };
+/* v104 (30/11): chegada e acompanhante — lista única do PS (Anamnese), AMB Internação e retorno.
+   Cada programa escreve do seu jeito: ps = frase da Anamnese do PS (botão psL) · amb = trecho do AMB Internação / retorno. */
+var CHEGADA = [
+  { k: 'deamb', psL: 'Deambula', ps: 'Deambula sem auxílio.', amb: 'DEAMBULANDO', l: 'deambulando' },
+  { k: 'dific', psL: 'Com dificuldade', ps: 'Deambula com dificuldade.', amb: 'DEAMBULANDO COM DIFICULDADE', l: 'com dificuldade' },
+  { k: 'mulet', psL: 'Muletas', ps: 'Deambula com auxílio de muletas.', amb: 'DEAMBULANDO COM AUXÍLIO DE MULETAS', l: 'muletas' },
+  { k: 'andad', psL: 'Andador', ps: 'Deambula com auxílio de andador.', amb: 'DEAMBULANDO COM AUXÍLIO DE ANDADOR', l: 'andador' },
+  { k: 'beng', psL: 'Bengala', ps: 'Deambula com auxílio de bengala.', amb: 'DEAMBULANDO COM AUXÍLIO DE BENGALA', l: 'bengala' },
+  { k: 'cadeira', psL: 'Cadeira de rodas', ps: 'Admitido em cadeira de rodas.', amb: 'EM CADEIRA DE RODAS', l: 'cadeira de rodas' },
+  { k: 'maca', psL: 'Em maca', ps: 'Admitido em maca.', amb: 'EM MACA', l: 'maca' },
+  { k: 'nao', psL: 'Não deambula', ps: 'Não deambula desde o ocorrido.', amb: 'NÃO DEAMBULA', l: 'não deambula' }
+];
+var ACOMP = [{ k: 'DES', l: 'desacompanhado(a)', m: 'DESACOMPANHADO', f: 'DESACOMPANHADA' }, { k: 'ACO', l: 'acompanhado(a)', m: 'ACOMPANHADO', f: 'ACOMPANHADA' }];
+G.SOTFRASES = { GRUPOS: BUILTIN, IMOB: IMOB, grupo: grupo, LEGADO: LEGADO, CHEGADA: CHEGADA, ACOMP: ACOMP };
 if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTFRASES;
 })(typeof window !== 'undefined' ? window : globalThis);

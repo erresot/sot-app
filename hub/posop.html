@@ -312,7 +312,7 @@ footer{margin-top:18px;color:var(--muted);font-size:12px;max-width:80ch}
 <footer>Modelos montados a partir das evoluções de programação do serviço (revisados em nov/2026 com ~290 programações reais). Revise cada item com o assistente antes de registrar; condutas variam por caso. Meus modelos e assinatura ficam salvos só neste navegador.<span class="atualiz">última atualização das condutas pós-op: 23/11/2026</span></footer>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../sot-escala.js"></script>
+<script src="../sot-escala.js"></script><script src="../sot-retorno.js"></script><script src="../sot-cirdia.js"></script>
 <script>
 (function(){
 "use strict";
@@ -734,14 +734,14 @@ function firstReturn(base){
   if(!dia)return {date:em?from:null,dia:0};
   return {date:nextWeekday(from,dia),dia};
 }
+/* v104: retorno no padrão do PS (motor sot-retorno.js): "RETORNO EM 21 DIAS ÀS 4ª FEIRAS EM AMBULATÓRIO ORTOPEDIA CURATIVO (dd/mm/aaaa) PARA REAVALIAÇÃO + …"
+   REAVALIAÇÃO sempre (o paciente sempre é reavaliado); a data só com "Datas no retorno" marcado */
+const FIN_PARA={RX:"RADIOGRAFIA DE CONTROLE",CUR:"TROCA DE CURATIVO",REAV:"REAVALIAÇÃO",DISC:"DISCUTIR COM ASSISTENTE",AP:"AVALIAR RESULTADO DE ANATOMOPATOLÓGICO"};
 function retornoLine(base){
   const r=S.ret;if(!r.amb&&!r.dia&&!r.em)return "";
-  let s=(r.apos?"APÓS ALTA, ":"")+"RETORNO"+(r.amb?" EM AMBULATÓRIO DE "+r.amb.toUpperCase():"");
-  if(r.em)s+=" EM "+r.em+" DIAS";
-  if(r.dia)s+=" ÀS "+DIAS[Number(r.dia)];
-  const fins=FINS.filter(([k])=>r.fins.includes(k)).map(x=>x[1]);
-  if(fins.length)s+=" PARA "+fins.join(" + ");
-  if(r.data&&base){const fr=firstReturn(base);if(fr.date)s+=" (1º RETORNO "+fmt(fr.date)+")"}
+  const para=["REAVALIAÇÃO"].concat(FINS.filter(([k])=>r.fins.includes(k)&&k!=="REAV").map(([k])=>FIN_PARA[k]));
+  let data="";if(r.data&&base){const fr=firstReturn(base);if(fr.date)data=fmt(fr.date)}
+  let s=SOTRETORNO.linha({apos:r.apos,em:r.em,dia:Number(r.dia)||0,amb:r.amb,data:data,para:para});
   if(r.obs)s+=(/^\(/.test(r.obs.trim())?" ":". ")+r.obs.trim().toUpperCase();
   return s;
 }
@@ -1140,6 +1140,22 @@ ASST=store.get("pos-op-asst",[]).map(id=>ID_ANTIGO[id]||id).filter(id=>ESCALA.so
 renderFields();renderRegions();
 side="E";document.querySelectorAll("#side button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===side)));
 applyTpl(TEMPLATES.find(t=>t.id==="atq")); // exemplo inicial: ATQ esquerda
+/* v104 (30/11): faixa "Cirurgias de hoje" (motor sot-cirdia.js) — toque no paciente do mapa: modelo pelo procedimento, lado e data de hoje.
+   Sem mapa no aparelho (ou aberto fora do app) a faixa não aparece. Modelo duvidoso → filtra a lista para escolher; nunca chuta. */
+if(window.SOTCIRDIA) SOTCIRDIA.montar(function(c){
+  const L=SOTCIRDIA.lado(c.proc), all=MINE.map(m=>Object.assign({mine:true},m)).concat(TEMPLATES);
+  const m=SOTCIRDIA.melhor(c.proc,all,t=>t.n+" "+t.d.proc);
+  let msg;
+  if(m&&m.empate.length===1&&m.nota>=Math.min(2,m.total)){applyTpl(m.item);msg="→ modelo: "+m.item.n;}
+  else{const w=SOTCIRDIA.palavras(c.proc);   // a busca dos modelos é por trecho: tenta do mais específico ao mais geral
+    for(const q of [w.slice(1).join(" "),w.slice(-1)[0],w[0]]){if(!q)continue;$("tplSearch").value=q.toLowerCase();renderTemplates();if($("tplList").querySelector(".tpl"))break;}
+    msg="⚠ escolha o modelo na lista (filtrada pelo procedimento)";}
+  if(L)setSide(L);
+  $("proc").value=SOTCIRDIA.semLado(c.proc).toUpperCase();
+  try{$("dt").value=SOTDATA.hojeISO();}catch(e){}
+  readForm();update();
+  return msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa");
+});
 })();
 </script>
 

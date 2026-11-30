@@ -1,6 +1,6 @@
 # PLANO — SOT APP
 
-Situação em **30/11/2026 — v102 publicada; v103 pronta (não publicada)**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **30/11/2026 — v104 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
@@ -15,13 +15,15 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] Ícones novos (claro e escuro) e barra "Ver texto · Copiar".
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
 - [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
+- [ ] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
+- [ ] v103: palavras que trocam — ver se aparece frase marcada que não deveria, ou frase comum que ainda não vira campo (mandar print).
 - [ ] v102: marcador de exames no card/ficha ("🧪 exames há N d", vigiados fora da referência, rotina por paciente) e último exame certo quando há várias coletas na mesma linha.
 - [ ] Atualizador de Internograma no uso real
 - [ ] Mapa: botão "Atualizar da Agenda, internograma e AMB Internação"; AMB Internação lendo pré-ops com erro de digitação ou exames entre parênteses (reler a ficha do 30/11 com "Ler") (v67–v70; 1º uso pode pedir a Google Docs API).
 
 ## 2. Aprovado — aguardando a vez
 
-- Nada no momento. (29/11: a programação pós-op do Orienta → pendências/ficha já estava feita na v65; a eletiva não terá texto para o paciente — **só o retorno é entregue**; feriados: **ignorar**, a instituição tem feriados próprios — a véspera útil segue pulando só fim de semana e feriados nacionais fixos.)
+- Nada no momento — as 5 etapas aprovadas em 30/11 entraram na **v104** (ver seção 8). Antes: (29/11: a programação pós-op do Orienta → pendências/ficha já estava feita na v65; a eletiva não terá texto para o paciente — **só o retorno é entregue**; feriados: **ignorar**, a instituição tem feriados próprios — a véspera útil segue pulando só fim de semana e feriados nacionais fixos.)
 
 ## 3. Em discussão — decidir antes de fazer
 
@@ -34,6 +36,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   - **marcar valores fora da referência**: **já existe desde a v14** (`app/22-exames-ref.js`: valores fora da faixa em vermelho na ficha; etiqueta no card só para Hb ≤ 10 com cirurgia proposta). Falta só decidir se outros valores também viram etiqueta (flag) no card;
   - **ler a data do último exame no internograma:** o Claude precisa estudar os internogramas reais (só leitura, pelo leitor do app) e aprender como as datas de exame são escritas.
   - ✅ **v102:** leitura de várias coletas na mesma linha (último exame atrasado em 26% das fichas → corrigido) e marcador feito (alerta 48 h sem pedido, rotina por paciente, vigiados fora da referência). Estudo: `treino/exames/` (só no ambiente de trabalho).
+  - **Marcador conferido pelo usuário (30/11): OK como está — 48 h padrão e PCR no card.**
   - **Regra do marcador (30/11):** exame **sem "Solicitar"** no internograma e **48 h sem resultado** → alerta ("ficar esperto"). Exames vigiados: **Hb, Ht, Plq, INR, TAP/TP, TTPA, PCR, Na, K, Cr** (cirúrgicos e coagulação). Os mesmos ganham marca de fora da referência.
 
 ### Atualização da manhã
@@ -74,7 +77,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - **Outras:** gestos no card (direita = visitado, esquerda = evoluído, segurar = copiar), "igual a ontem" a um toque, ditado nos campos livres (incerto: internet e termos médicos — testar antes).
 - **Ordem sugerida:** expansor → busca + combos → hotkeys → ícone/compartilhar. Para o protótipo: o usuário manda 10–15 frases do plantão e os 3 casos mais comuns do PS.
 
-### Teclas e combos no Atendimento do PS — protótipo fiel (30/11, **em teste**, nada no app)
+### Teclas e combos no Atendimento do PS — ✅ no app desde a v104 (protótipo fiel de 30/11)
 - **Onde:** cópia do app no ambiente de trabalho (`proto/fiel/`, barra `proto/fiel_teclas.js`), publicada só como artefato "Protótipo · teclas no Atendimento PS (fiel)". O app publicado **não** mudou. Na cópia: trava desligada, `__condutas.proto` (gancho só da barra).
 - **Como funciona:** barra à direita por cima do Atendimento real; as teclas apertam os botões da Anamnese, do Exame do PS e das Condutas, e o texto continua o do app. Dois momentos como no serviço:
   - **1º momento:** lado (D/E, C = coluna) → região (letras; a mesma letra tira) → queixa → mecanismo → hoje/ontem + EVA → antecedentes (N = nega todos) → exame 1–6 + **ponto da dor** (lista do próprio Exame; edema/equimose seguem o lado do 1º ponto) → conduta inicial (⏎ solicito RX + analgesia · A alta sem RX).
@@ -111,7 +114,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   6. Metatarso e joelho: sem imobilização e sem orientação de carga.
   7. Lombalgia: a alta padrão das Condutas diz "crioterapia" (lombalgia mecânica: calor local?) — texto padrão do app.
   8. Entorse com RX normal: alta sem imobilização (bota/tornozeleira) — depende do grau.
-- **Mudanças no app que o protótipo pede (fazer só com o ok, na integração):** luva gessada liberada no punho (hoje as Condutas apagam a luva sozinhas); tração cutânea sem "COM ___ KG" (pedido do usuário, 30/11); gancho `__condutas.proto`. Em aberto: Novo paciente com 1 toque ou manter os 2 (segurança).
+- **Feito na v104:** luva gessada liberada no punho; tração cutânea sem "COM ___ KG"; gancho `__condutas.proto`; barra liga sozinha só em tela larga (botão "⌨ Teclas"). **Ainda em revisão com o usuário (tabela acima, 8 pontos):** no app, exposta sai sem nome de cirurgia/lavagem (lacuna), tíbia sem tala, goteira ulnar só no 5º metacarpo. Em aberto: Novo paciente com 1 toque ou manter os 2 (segurança).
 - **Fora dos combos (de propósito):** "Ottawa negativo" e diagnósticos (contusão, lombalgia mecânica) não vão para o texto (decisão da v83: só a suspeita clínica); força "grau 5" com fratura segue em discussão.
 
 ### Agilidade fora do PS (conversa de 30/11, nada feito)
@@ -133,8 +136,8 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   - Teclas: `/` busca, números para as variações (como no PS). Retorno do pós-op no formato único (parte 2).
   - Hoje os dois programas não recebem nada de fora (conferido no código): procedimento, lado, data e equipe são digitados em cada um.
 - **Palavras que trocam (30/11, aprovado):** quase tudo nos textos do serviço são palavras genéricas trocadas de um dia/paciente para outro → a maior alavanca é o vocabulário do Evoluir bater com o jeito que o serviço escreve. Estudo com 119 textos reais (ambiente de trabalho, `treino/ESTUDO_TERMOS_30-11.md`): das frases clínicas mais repetidas, a maioria não é reconhecida (ex.: "sem sinais de equimose, edema ou desvios aparentes" ~63 textos, "sem crepitações" 52, TEC em 5 grafias 46, "sem déficits neurológicos" 42, "nega demais queixas" 34, "nega TCE" 24…). Sem evoluções de retorno no estudo (conferir quando houver prints).
-  - **Motor único:** já existia (`sot-frases.js`, v92 — Evoluir, Montar evolução, material externo, molde). ✅ **v103 (feita, não publicada):** 139 → 223 grupos com as formas do estudo + variações (testes negativo/positivo, pré-op, retorno); nos 119 textos reais os campos de toque foram de 402 para 1054. Só reconhecimento — o texto escrito não muda. Falta conferir com evoluções reais de **retorno** quando houver prints.
-- **Ordem sugerida para fazer (uma etapa por versão):** (0) ✅ v103 palavras que trocam; (1) motor do retorno + Pós-op no padrão do PS; (2) Evolução Ambulatorial (palavras genéricas, retirada de pontos, linha do retorno); (3) chegada/acompanhante única + AMB sem padrão escondido; (4) faixa do mapa no Pós-op e na Descrição; (5) teclas/combos do PS no app (depois do teste do protótipo).
+  - **Motor único:** já existia (`sot-frases.js`, v92 — Evoluir, Montar evolução, material externo, molde). ✅ **v103 (publicada 30/11):** 139 → 223 grupos com as formas do estudo + variações (testes negativo/positivo, pré-op, retorno); nos 119 textos reais os campos de toque foram de 402 para 1054. Só reconhecimento — o texto escrito não muda. Falta conferir com evoluções reais de **retorno** quando houver prints.
+- **Feito:** (0) ✅ v103 palavras que trocam; (1)–(5) ✅ **v104** (motor do retorno + Pós-op, Evolução Ambulatorial, chegada/acompanhante, faixa do mapa, teclas e combos).
 
 ### Fichas do PS que viram internação (estudo de 29/11, 50 fichas reais)
 - Diferenças entre o texto real e as Condutas do app (o padrão foi combinado em 26/11; decidir item a item): **AVISO CC (NO OPERA)** (25/50 com aviso; o app só tem FAZER/OK), **cirurgia com nome e data** ("OSTEOSSÍNTESE DE FÊMUR PROXIMAL À ESQUERDA EM dd/mm/aaaa", 31/50) × "PROCEDIMENTO CIRÚRGICO (___) EM DATA A DEFINIR", ordem (DISCUTIDO → INTERNAÇÃO → CIRURGIA → PRÉ OPS → RCH → UTI → AVISO CC → SEM CARGA → ORIENTAÇÕES → CIENTE → ASS), UTI (16/50, idosos), anticoagulação/analgesia só em 12 e 17/50, "PRÉ OPS (CHECAR)", "CONDUTA COLUNA" em bloco separado no politrauma, "R1/R2" antes do ASS.
@@ -161,10 +164,10 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 
 ## 4. Para depois
 
-- Revisão programa a programa do OrthoHub — **aguardar** (virão novos projetos).
+- Revisão programa a programa do OrthoHub — **aguardar** (ideia anotada antes: rever cada programa do OrthoHub de ponta a ponta — textos, botões, coerência entre eles — quando os projetos novos assentarem; 30/11: não é urgente).
 - ~~Fotos de programação POI para treinar as Condutas Pós-Operatórias~~ — já usadas à parte na criação do Pós-Op (29/11: confirmado pelo usuário).
 - Planejador Cirúrgico (programa futuro do OrthoHub: planejamento, posicionamento, passo a passo).
-- Repositório privado para a fonte (possível no futuro).
+- Repositório privado para a fonte (possível no futuro): hoje o `erresot/sot-app` é **público** (o GitHub Pages grátis exige) e leva o app pronto; a fonte vai em zip para o Drive. Um 2º repositório **privado** guardaria a fonte com histórico de cada mudança. Opcional.
 
 ## 5. Decisões e costumes combinados
 
@@ -210,6 +213,10 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 | 14 | ~~Descrição Cirúrgica — correções feitas só no app~~ — o app é o oficial; o artefato é rascunho. Ao trazer novidades de rascunhos, integrar sem desfazer as correções daqui. | Resolvido por regra |
 
 ## 8. Histórico das etapas (mais recente primeiro)
+
+- ✅ v104 (publicada 30/11): motor do retorno (`sot-retorno.js`) — Condutas e Pós-op escrevem igual (Pós-op no padrão do PS); Evolução Ambulatorial com retirada de pontos (cirurgia + 21 d), linha do RETORNO como campo e chegada/acompanhante; lista única de chegada (PS, AMB, retorno) e AMB sem padrão escondido; faixa "Cirurgias de hoje" (`sot-cirdia.js`) no Pós-op e na Descrição, sem login; teclas e combos do PS no Atendimento (`hub/teclas-ps.js`, só computador; condutas em revisão fora). Luva gessada no punho; tração cutânea sem peso.
+- ✅ v103 (publicada 30/11): palavras que trocam — 139 → 223 grupos no `sot-frases.js`; nos 119 textos reais, campos de toque 402 → 1054.
+- ✅ v99–v102 (publicadas 30/11): internação nova (cirurgia pelo nome, NO OPERA, UTI sugerida, R1/R2); condutas em blocos por região; datas com traço; marcador de exames.
 
 - ✅ v98 (publicada 29/11): Novo Paciente lê melhor as fichas do PS (diagnóstico sem lixo, RX do "EM TEMPO", laudo de TC fora, conduta sem título e assinatura); Oppenheim no Exame; dispositivos invasivos na Anamnese; TC "no sistema" nas Condutas; testes sem dados reais. Estudo com 118 fotos reais de internações.
 - ✅ v97 (publicada 29/11): Mapa — botão "Atualizar da Agenda, internograma e AMB Internação" busca a ficha do AMB Internação na hora. AMB Internação: linha de pré-ops lida também com erro de digitação ("PRÉO-OPS") e com os exames entre parênteses.

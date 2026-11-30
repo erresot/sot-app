@@ -549,7 +549,7 @@ details.lab textarea{width:100%;margin-top:6px;padding:8px 10px;font-family:var(
 <script src="../sot-exames.js"></script>
 <script src="../sot-escala.js"></script>
 <script src="../sot-med.js"></script>
-<script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-mecanismo.js"></script><script src="../sot-imob.js"></script><script src="../sot-ficha.js"></script>
+<script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-mecanismo.js"></script><script src="../sot-imob.js"></script><script src="../sot-ficha.js"></script><script src="../sot-retorno.js"></script>
 <script>
 (function(){
 "use strict";
@@ -594,8 +594,8 @@ const REGRAS=['REGRA DO TORNOZELO DE OTTAWA NEGATIVA (SEM INDICAÇÃO DE RADIOGR
 const SOL=[['tc','TOMOGRAFIA COMPUTADORIZADA'],['usg','ULTRASSONOGRAFIA'],['rxc','RADIOGRAFIA DE CONTROLE'],['lab','EXAMES LABORATORIAIS']];
 const AGU=[['rxpos','RX controle pós-redução'],['tc','TC'],['usg','USG'],['laudo','Laudo'],['lab','Laboratoriais'],['disc','Discussão com assistente'],['analg','Reavaliar após analgesia'],['nv','NV seriado'],['jejum','Manter jejum']];
 // retorno
-const AMBS=['','GESSO','CURATIVO','PÉ E TORNOZELO','MÃO','OMBRO E COTOVELO','QUADRIL','JOELHO','COLUNA','PEDIÁTRICA','TUMOR','TRAUMA'];
-const PARA=['REAVALIAÇÃO','RADIOGRAFIA DE CONTROLE','AVALIAÇÃO DE PARTES MOLES','TROCA DE CURATIVO','TROCA DE IMOBILIZAÇÃO','RETIRADA DE IMOBILIZAÇÃO','RETIRADA DE PONTOS','AVALIAÇÃO DE MARCHA','CONTROLE ÁLGICO','AVALIAR TOMOGRAFIA','AVALIAR RESSONÂNCIA','AVALIAR ULTRASSONOGRAFIA','AVALIAR EXAMES LABORATORIAIS','AVALIAR RESULTADO DE PUNÇÃO','AVALIAR CULTURA','DISCUTIR COM ASSISTENTE','DISCUTIR COM EQUIPE','DISCUTIR CONDUTA CIRÚRGICA'];
+const AMBS=SOTRETORNO.AMBS;
+const PARA=SOTRETORNO.PARA;   // v104: lista do "PARA" no motor sot-retorno.js (Condutas, Pós-op e Evolução Ambulatorial)
 // antibiótico da fratura exposta — padrão da equipe (não alterar sem a equipe responsável)
 const ATB12='EV EM PS: VAT + CEFALOTINA 2 G 6/6H';
 const ATB3='EV EM PS: VAT + GENTAMICINA 240 MG DILUIR EM SF DE 250 ML 1 VEZ AO DIA + CLINDAMICINA 600 MG DILUIR EM SF DE 100 ML DE 6/6 HORAS';
@@ -697,16 +697,10 @@ function paraAuto(){
   return p;
 }
 const paraAtual=()=>S.ret.para||paraAuto();
-function retLine(){
-  const I=retInfo(); const P=ESC?ESC.ORD:['','2ª','3ª','4ª','5ª','6ª'];
-  let t='RETORNO';
-  if(I.dia) t+=' ÀS '+P[I.dia]+' FEIRAS'; else t+=' EM '+(parseInt(S.ret.dias,10)||LACUNA)+' DIAS';
-  if(I.fora&&!S.ret.foraOff) t+=' (FORA DO DIA DO ASSISTENTE)';
-  t+=' EM AMBULATÓRIO ORTOPEDIA'+(S.ret.amb?' '+S.ret.amb:'');
-  if(I.data) t+=' ('+fmtData(I.data)+')';
+function retLine(){   // v104: a linha sai do motor sot-retorno.js (mesmo texto de antes)
+  const I=retInfo();
   const para=paraAtual().map(x=>x==='DISCUTIR COM EQUIPE'?'DISCUTIR COM EQUIPE '+(S.ret.discEq||LACUNA):x);
-  if(para.length) t+=' PARA '+para.join(' + ');
-  return t;
+  return SOTRETORNO.linha({dia:I.dia, em:I.dia?'':(parseInt(S.ret.dias,10)||LACUNA), fora:I.fora&&!S.ret.foraOff, amb:S.ret.amb, data:I.data?fmtData(I.data):'', para:para});
 }
 // v85: cirurgia eletiva — texto para o paciente no modelo do Retornos (a suspensão de remédios fica só na ficha)
 function textoEletiva(){
@@ -1131,7 +1125,7 @@ function blocoSaidaTexto(b,hif){
   if(b.imob) it(U(b.imob)+lad+(dur(b.imobSem,b.imobUn)||' ATÉ SEGUNDA ORDEM'));
   if(b.col) it('DDH + MOVIMENTO EM BLOCO ATÉ SEGUNDA ORDEM');
   if(b.carga) it(b.carga);
-  if(retBloco(b)) it('RETORNO'+(b.retDias?' EM '+b.retDias+' DIAS':'')+' EM AMBULATÓRIO ORTOPEDIA'+(b.retAmb?' '+b.retAmb:'')+(b.retData?' ('+dataBR(b.retData)+')':''));
+  if(retBloco(b)) it(SOTRETORNO.linha({em:b.retDias, amb:b.retAmb, data:b.retData?dataBR(b.retData):''}));   // v104: motor do retorno
   String(b.extra||'').split('\n').map(x=>U(x)).filter(Boolean).forEach(it);
   if(A) L.push('ASS '+A.tit+' '+(A.nome||LACUNA));
   return L;
@@ -1318,7 +1312,7 @@ const PROCS=[
   d:()=>({tipo:'TRANSTIBIAL',diam:'',peso:'',anest:'ANESTESIA LOCAL',anVol:''}),
   f:o=>[['tipo','Tipo','sel',['TRANSTIBIAL','CALCÂNEA','SUPRACONDILIANA DO FÊMUR','CUTÂNEA']],o.tipo!=='CUTÂNEA'?['diam','Fio de Steinmann (mm)','txt','EX.: 4,0']:null,['peso','Peso (kg)','num'],o.tipo!=='CUTÂNEA'?AN_F[0]:null],
   txt:o=>{const r=S.regs.find(x=>REG[x.k].seg==='MMII');const mb=r&&r.side?' NO MEMBRO INFERIOR '+(r.side==='D'?'DIREITO':'ESQUERDO'):'';
-    if(o.tipo==='CUTÂNEA') return ['INSTALADA TRAÇÃO CUTÂNEA'+mb+' COM '+(pos(o.peso)||LACUNA)+' KG'];
+    if(o.tipo==='CUTÂNEA') return ['INSTALADA TRAÇÃO CUTÂNEA'+mb+(pos(o.peso)?' COM '+pos(o.peso)+' KG':'')];   // v104 (30/11): cutânea sem peso, a não ser que se escreva
     const ponto={TRANSTIBIAL:'NA TÍBIA PROXIMAL, DISTAL E POSTERIOR À TUBEROSIDADE ANTERIOR DA TÍBIA, NO SENTIDO LATERAL PARA MEDIAL',CALCÂNEA:'NO CALCÂNEO, NO SENTIDO MEDIAL PARA LATERAL','SUPRACONDILIANA DO FÊMUR':'NO FÊMUR DISTAL (SUPRACONDILIANA), NO SENTIDO MEDIAL PARA LATERAL'}[o.tipo];
     return [comAnest(o,'PASSAGEM DE FIO DE STEINMANN DE '+L_(o.diam)+' MM '+ponto+' + CURATIVO NOS ORIFÍCIOS + INSTALADA TRAÇÃO ESQUELÉTICA '+o.tipo+mb+' COM '+(pos(o.peso)||LACUNA)+' KG')];}},
  {k:'sutura',n:'Sutura de FCC',
@@ -1937,6 +1931,7 @@ window.__condutas={gerar:gerar,
     if(o.muc!=null&&(!U(S.mucEl)||S.mucEl===o.mucAntes)){S.mucEl=o.muc;$('mucEl').value=S.mucEl;}   // não passa por cima do que o médico digitou
     if(o.fase)S.fase=o.fase;
     update();}};
+window.__condutas.proto=fn=>{const r=fn({S,PR,RX,REG,nomeReg});writeForm();update();return r;};   // v104: barra de teclas do Atendimento (teclas-ps.js)
 writeForm();initMap();update();
 })();
 </script>

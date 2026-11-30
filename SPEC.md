@@ -81,19 +81,19 @@ Outros comportamentos:
 |---|---|---|---|
 | Enfermaria | Atualizador de Internograma (v67) | `atualizador.html` | Números do dia (DIH, dias de fratura/queda/déficit, PO, POI → 1 PO) e cabeçalho; "Para você resolver"; cópia no Drive e comparação. Só lê o internograma oficial |
 | Pronto-socorro | Mini-kanban PS (v88) | `kanban.html` | Quadro da equipe no PS (opcional), sincronizado pelo Drive; print do kanban do hospital |
-| | Atendimento (v81) | `atendimento.html` | 1º momento (Anamnese → Exame → Conduta) e Em tempo (Anterior → Exame → Conduta) numa tela; cada passo é o programa de hoje aberto dentro dela (os "Copiar" de dentro ficam escondidos). Ficha montada pelo `sot-ficha.js` e copiada com um botão. O dado desce: região/lado da Anamnese (`window.__anamnese.estado()`) → Condutas (`window.__condutas.aplicar`) e Exame (`go`); NV alterado → REAVALIAÇÃO SERIADA; exposição óssea → VAT, ANTIBIOTICOTERAPIA, ORIENTO JEJUM, seriada; Gustilo fora da ficha. Em tempo: cola a ficha anterior, `SOTFICHA.ler`/`regioes`/`pendencias` preparam o Condutas (intermediário) e o Exame; "Ao reavaliar" (plena/parcial/nega); `# EF` só se o exame mudou. Os três programas sozinhos geram o texto de antes. |
+| | Atendimento (v81) | `atendimento.html` | 1º momento (Anamnese → Exame → Conduta) e Em tempo (Anterior → Exame → Conduta) numa tela; cada passo é o programa de hoje aberto dentro dela (os "Copiar" de dentro ficam escondidos). Ficha montada pelo `sot-ficha.js` e copiada com um botão. O dado desce: região/lado da Anamnese (`window.__anamnese.estado()`) → Condutas (`window.__condutas.aplicar`) e Exame (`go`); NV alterado → REAVALIAÇÃO SERIADA; exposição óssea → VAT, ANTIBIOTICOTERAPIA, ORIENTO JEJUM, seriada; Gustilo fora da ficha. Em tempo: cola a ficha anterior, `SOTFICHA.ler`/`regioes`/`pendencias` preparam o Condutas (intermediário) e o Exame; "Ao reavaliar" (plena/parcial/nega); `# EF` só se o exame mudou. Os três programas sozinhos geram o texto de antes. **v104:** barra de teclas e combos (`teclas-ps.js`): 1º momento e Em tempo por teclas, ⌫ desfaz, `/` 16 combos; liga sozinha só em tela larga, botão "⌨ Teclas". |
 | | Anamnese | `anamnese.html` | História por toques: chamado, mecanismo, evolução, dor no boneco 3D (só PS desde a v94) |
 | | Exame Físico | `exame.html` | Exame por segmento: "tudo normal" e marcar só o alterado |
 | | Condutas (PS) | `condutas.html` | Conduta inicial, "em tempo" intermediário e final, completo; procedimentos, imobilização, retorno, alta/internação |
 | | Novo Paciente | `novopac.html` | Linha nova do internograma a partir da anamnese colada, foto/print (OCR) ou digitação. Na ficha de URGÊNCIA/EMERGÊNCIA (v98): diagnóstico só de linhas que começam como diagnóstico, da radiografia ("RADIOGRAFIA COM EVIDÊNCIA/SINAIS DE …", também no EM TEMPO) e de "HD: …"; laudo de TC/RM colado não vira diagnóstico; conduta achada mesmo sem o título ("DISCUTIDA E ORIENTADA POR DR X", "DR X ORIENTA", "INTERNAÇÃO HOSPITALAR") |
 | Ambulatório e documentos | Solicitador de Retornos | `retornos.html` | Dia do ambulatório, assistente, setor e data → texto para a recepção |
-| | AMB Internação | `ambint.html` → `evo.html?modo=amb` | Evolução do ambulatório pré-operatório; acha o paciente na Agenda pelo prontuário e manda os dados para o mapa. Ao ler a evolução anterior, a linha de pré-ops vira os exames do mapa — aceita "PRÉ-OPS (data): …", "(data - EXTERNO)", erro de digitação ("PRÉO-OPS", "PREOPS") e "PRE-OPS data (exames)" (v97) |
-| | Evolução Ambulatorial | `evoamb.html` → `evo.html` | Mesmo atualizador de evolução do app |
+| | AMB Internação | `ambint.html` → `evo.html?modo=amb` | Evolução do ambulatório pré-operatório; acha o paciente na Agenda pelo prontuário e manda os dados para o mapa. Ao ler a evolução anterior, a linha de pré-ops vira os exames do mapa — aceita "PRÉ-OPS (data): …", "(data - EXTERNO)", erro de digitação ("PRÉO-OPS", "PREOPS") e "PRE-OPS data (exames)" (v97) **v104:** chegada/acompanhante da lista única; sem achar na evolução anterior → `___` e alerta (sem padrão escondido). |
+| | Evolução Ambulatorial | `evoamb.html` → `evo.html?ret=1` | Mesmo atualizador de evolução do app. **v104 (só com `ret=1`):** botão "Retirada de pontos" (tecla P; cirurgia + 21 dias) no fim do exame físico; linha do RETORNO como campo (ambulatório, dia, prazo, "PARA", data opcional — motor `sot-retorno.js`), o resto da conduta protegido; "+ Chegada e acompanhante" quando a evolução não fala disso |
 | | Solicitador de Avaliações | `avaliacao.html` | Pedido de avaliação anestésica/cardiológica (internados: vem preenchido da ficha) |
 | | Exames Updater | `exames.html` | Formata exames laboratoriais em linha |
 | | Realizador de Relatórios | `relatorio.html` (+ `cid10.txt`) | Relatório de ortopedia com busca de CID-10 |
-| Centro cirúrgico | Condutas Pós-Operatórias | `posop.html` | Programação pós-cirúrgica: região no boneco 3D, modelo do serviço, retorno, assinatura |
-| | Descrição Cirúrgica | `desccir.html` | 142 procedimentos com variações e passo a passo; vários procedimentos por cirurgia, OPME, material para exame, explante, neurovascular, controle de danos e verificação de coerência. |
+| Centro cirúrgico | Condutas Pós-Operatórias | `posop.html` | Programação pós-cirúrgica: região no boneco 3D, modelo do serviço, retorno, assinatura **v104:** retorno no padrão do PS (motor `sot-retorno.js`); faixa "Cirurgias de hoje" (modelo pelo procedimento, lado, data). |
+| | Descrição Cirúrgica | `desccir.html` | 142 procedimentos com variações e passo a passo; vários procedimentos por cirurgia, OPME, material para exame, explante, neurovascular, controle de danos e verificação de coerência. **v104:** faixa "Cirurgias de hoje" (procedimento e lateralidade; nome vago → busca, sem chutar). |
 
 O **Mapa Cirúrgico** (`hub/mapa.html`) não aparece na lista do OrthoHub: abre pela aba **Agenda**, no dia escolhido. O botão **"Atualizar da Agenda, internograma e AMB Internação"** (v97) relê a Agenda e o internograma e busca na hora as fichas do AMB Internação do dia (que só completam campos vazios, com prontuário e nome iguais). Sem o botão, a ficha do AMB é buscada no máximo a cada 5 min por prontuário.
 
@@ -247,8 +247,10 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `sot-mat.js` | **Motor** · material externo no exame físico (FK, fixadores, trações) — v90 |
 | `sot-base.js` | **Motor** · tirar acento, proteger HTML, juntar listas pelo id — v92; linhas especiais da conduta (`subCd`, `residente`) — v99. Carregar antes dos outros |
 | `sot-regioes.js` | **Motor** · regiões (nome, gênero, lado, segmento, reconhecimento, tradução Anamnese/Condutas/Exame) — v92 |
-| `sot-frases.js` | **Motor** · banco de frases do Evoluir (glossário: 223 grupos / 1079 frases desde a v103, levantadas nas fichas do serviço) e imobilizações conhecidas — v92 |
+| `sot-frases.js` | **Motor** · banco de frases do Evoluir (glossário: 223 grupos / 1079 frases desde a v103, levantadas nas fichas do serviço), imobilizações conhecidas e (v104) lista única de chegada/acompanhante (`CHEGADA`, `ACOMP`) — v92 |
 | `sot-imob.js` | **Motor** · imobilizações por segmento/região, regra da heparina, abreviações — v92 |
+| `sot-retorno.js` | **Motor** · linha do retorno no ambulatório (padrão das Condutas do PS: dia, ambulatório, data opcional, "PARA"), leitura das linhas antigas — Condutas, Pós-op, Evolução Ambulatorial — v104 |
+| `sot-cirdia.js` | **Motor** · faixa "Cirurgias de hoje" do Pós-op e da Descrição (lê `cirurgiasDoDia()` do app: Agenda guardada + internograma; sem login funciona) — v104 |
 | `sot-preop.js` | **Motor** · checklists do pré-op (AMB e visita) e cirurgia de grande porte — v92 |
 | `sot-corpo3d.js` | **Motor** · cena e toque do corpo 3D (Anamnese, Condutas e Pós-op) — v92 |
 | `sot-trava.js` | Trava de senha dos programas (1º script do head) — v92 |
@@ -307,7 +309,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 
 ### 9.3 `hub/`
 
-Programas da tabela 4.2, mais `mapa.html` (Mapa Cirúrgico), `condutas-guia.html` (Guia das Condutas, com exemplos gerados na hora — v94), `3d/` (three.js local — v93), `sot-tema.css` (tema comum), `cid10.txt` (lista de CID), `fonts/` e `ocr/` (leitor de fotos Tesseract) — **não mexer** em `fonts/` e `ocr/`.
+Programas da tabela 4.2, mais `mapa.html` (Mapa Cirúrgico), `condutas-guia.html` (Guia das Condutas, com exemplos gerados na hora — v94), `3d/` (three.js local — v93), `sot-tema.css` (tema comum), `teclas-ps.js` (barra de teclas e combos do Atendimento — v104), `cid10.txt` (lista de CID), `fonts/` e `ocr/` (leitor de fotos Tesseract) — **não mexer** em `fonts/` e `ocr/`.
 
 ### 9.4 Onde colocar coisa nova
 

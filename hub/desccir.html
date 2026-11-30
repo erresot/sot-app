@@ -992,5 +992,22 @@ if(framed){$("bTxt").classList.add("hid");$("bPrint").classList.add("hid")}
  $("upper").checked=S.upper;renderAll()})();
 
 </script>
+<script src="../sot-cirdia.js"></script>
+<script>
+/* v104 (30/11): faixa "Cirurgias de hoje" (motor sot-cirdia.js) — toque no paciente do mapa: procedimento e lateralidade.
+   Nome vago no mapa (ex.: fêmur proximal = DHS ou haste) → abre a busca com as opções; nunca chuta. O lado segue na verificação de coerência. */
+if(window.SOTCIRDIA){ const _cp=changeProc; changeProc=function(pid){ _cp(pid); if(window.__cdLado){ I().lado=window.__cdLado; window.__cdLado=null; renderAll(); } }; }
+if(window.SOTCIRDIA) SOTCIRDIA.montar(function(c){
+  window.__cdLado=null;
+  const L=SOTCIRDIA.lado(c.proc), m=SOTCIRDIA.melhor(c.proc,ALL,p=>p.n+" "+p.seg);
+  let msg;
+  if(m&&m.empate.length===1&&m.nota>=Math.min(2,m.total)){changeProc(m.item.id);msg="→ "+m.item.n;}
+  else{const b=$("busca");b.value=SOTCIRDIA.palavras(c.proc).slice(0,2).join(" ").toLowerCase();setTimeout(()=>{b.dispatchEvent(new Event("input"));b.focus();},0);   /* depois do clique (o clique fora fecharia a lista) */msg="⚠ "+(m&&m.empate.length>1?m.empate.length+" procedimentos possíveis":"procedimento não achado")+": escolha na busca";}
+  const LD=({D:"direito",E:"esquerdo",B:"bilateral"})[L];
+  if(L&&m&&m.empate.length===1&&m.nota>=Math.min(2,m.total)){I().lado=LD;renderAll();}
+  else window.__cdLado=LD||null;   // procedimento ainda não escolhido: o lado entra quando a pessoa escolher na busca (não vai para o procedimento que está na tela)
+  return msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa");
+});
+</script>
 </body>
 </html>

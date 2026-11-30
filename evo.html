@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script src="sot-trava.js"></script><script src="sot-frases.js"></script><script src="sot-base.js"></script><script src="sot-icones.js"></script><script src="sot-datas.js"></script><script>window.__EMBED=true;window.__AMBMODO=/[?&]modo=amb\b/.test(location.search)</script><script src="sot-campos.js"></script>
+<head><script src="sot-trava.js"></script><script src="sot-frases.js"></script><script src="sot-retorno.js"></script><script src="sot-base.js"></script><script src="sot-icones.js"></script><script src="sot-datas.js"></script><script>window.__EMBED=true;window.__AMBMODO=/[?&]modo=amb\b/.test(location.search)</script><script src="sot-campos.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evolução Diária — Atualizador</title>
@@ -352,7 +352,7 @@ input.date.naohoje{background:#c92a2a!important;color:#fff!important;font-weight
     </div>
     <div class="keys" id="keysBar">
       <span><kbd>N</kbd>/<kbd>↓</kbd> próximo pendente</span><span><kbd>M</kbd> manter</span><span><kbd>1</kbd>–<kbd>9</kbd> escolher opção</span>
-      <span><kbd>Enter</kbd> abrir</span><span><kbd>R</kbd> RX</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> copiar</span><span><kbd>?</kbd> todos os atalhos</span>
+      <span><kbd>Enter</kbd> abrir</span><span><kbd>R</kbd> RX</span><span><kbd>P</kbd> pontos</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> copiar</span><span><kbd>?</kbd> todos os atalhos</span>
     </div>
     <div id="summary"></div>
     <div class="warnbar hidden" id="copyWarn">
@@ -410,6 +410,7 @@ input.date.naohoje{background:#c92a2a!important;color:#fff!important;font-weight
     <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Copiar evolução (na tela inicial: analisar)</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Desfazer / refazer</td></tr>
     <tr><td><kbd>R</kbd></td><td>RX de hoje / nova seção de RX</td></tr>
+    <tr><td><kbd>P</kbd></td><td>Retirada de pontos (ambulatório: fim do exame físico, cirurgia + 21 dias)</td></tr>
     <tr><td><kbd>Shift</kbd>+<kbd>M</kbd></td><td>Manter todos os pendentes</td></tr>
     <tr><td><kbd>E</kbd></td><td>Voltar para editar o texto</td></tr>
     <tr><td><kbd>?</kbd></td><td>Mostrar / esconder esta lista</td></tr>
@@ -839,6 +840,62 @@ function prepText(text){
   scanDates(text);
   INPATIENT = /LEITO|ENFERMARIA|INTERNAD|INTERNACAO|\bDIH\b|SALA (AMARELA|VERMELHA)/.test(upS(text)) && !/AMBULAT|\bAMB\b/.test(upS(text));
 }
+/* v104 (30/11): retorno no ambulatório — a linha do RETORNO vira campo (o resto da conduta continua protegido)
+   e o botão "Retirada de pontos" no fim do exame físico. Só na Evolução Ambulatorial (nunca na enfermaria nem no AMB Internação). */
+const AMB_RET = () => /[?&]ret=1\b/.test(location.search) && !window.__AMBMODO && !!window.SOTRETORNO;   // só na Evolução Ambulatorial (hub/evoamb.html)
+function retLines(text){
+  const out=[]; let off=0;
+  for(const line of text.split("\n")){
+    const m=line.match(/^(\s*(?:[-–•*]\s*)?)((?:AP[ÓO]S\s+(?:A\s+)?ALTA,?\s*)?RETORNO\b(?!AR).*?)\s*$/i);
+    if(m && /AMBULAT|\bEM\s+\d+\s+(DIAS?|SEMANAS?|M[EÊ]S)|FEIRA|\b[ÀA]S\s+\d|\b[ÀA]S\s+(SEG|TER|QUA|QUI|SEX)/i.test(m[2]) && !/PRONTO.?SOCORRO|\bPS\b|INTERNA[ÇC]/i.test(m[2])){
+      const start=off+m[1].length;
+      out.push({start,end:start+m[2].length,seg:{type:"ret",label:"Retorno",orig:m[2],value:m[2],state:"pend",upper:isUpper(m[2]),o:SOTRETORNO.ler(m[2])}});
+    }
+    off+=line.length+1;
+  }
+  return out;
+}
+function splitBlocks(text,blocks,R){
+  for(const r of R){
+    const i=blocks.findIndex(b=>r.start>=b.start&&r.end<=b.end); if(i<0) continue;
+    const b=blocks[i], a={...b,end:r.start,rx:false}, c={...b,start:r.end,conduta:false,rx:false}, parts=[];
+    if(text.slice(a.start,a.end).trim()) parts.push(a);
+    if(c.end>c.start && text.slice(c.start,c.end).trim()) parts.push(c);
+    if(b.rx && parts.length) parts[parts.length-1].rx=true;
+    blocks.splice(i,1,...parts);
+  }
+}
+/* fim do exame físico (onde entra a retirada de pontos) e data da cirurgia (+21 dias) */
+function fimExame(text){
+  const L=text.split("\n"); let off=0, dentro=false, fim=-1;
+  for(const line of L){
+    const t=line.trim(), U=upS(t).replace(/^[#\[>*\s]+/,"");
+    if(!dentro){ if(/^EXAME\s+FISICO/.test(U)){ dentro=true; if(U.replace(/^EXAME\s+FISICO\s*:?/,"").trim()) fim=off+line.trimEnd().length; } }
+    else{
+      if(/^[-–—_=]{3,}$/.test(t) || /^(RADIOGRAF|RX\b|RAIO|CONDUTA|PLANO|CD\b|HD\b|HIPOTESE|EXAMES|LABORAT|TOMOGRAF|RESSON)/.test(U)) break;
+      if(t) fim=off+line.trimEnd().length;
+    }
+    off+=line.length+1;
+  }
+  return fim;
+}
+/* v104: chegada e acompanhante no retorno — se a evolução não fala, oferece o campo no início do relato (depois de AP/alergias) */
+function inicioRelato(text){
+  const L=text.split("\n"); let off=0, viuAl=false, depois=false;
+  for(const line of L){
+    const t=line.trim(), U=upS(t);
+    if(!viuAl){ if(/ALERGI/.test(U)) viuAl=true; }
+    else if(!depois){ if(/^[-–—_=]{3,}$/.test(t)) depois=true; }
+    else if(t && !/^[-–—_=]{3,}$/.test(t)) return off+(line.length-line.trimStart().length);
+    off+=line.length+1;
+  }
+  return -1;
+}
+function dataCirurgia(text){
+  const L=text.split("\n").slice(0,25);
+  const pega=re=>{ for(const l of L){ if(!re.test(upS(l))) continue; const m=l.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/); if(m){ const d=parseBR(m[1]); if(d) return d; } } return null; };
+  return pega(/\b(POT|POI|PO|POS-OPERATORIO)\b/) || pega(/OSTEOSS|ARTROPLAST|ARTRODESE|ARTROSCOP|CIRURGIA|PROCEDIMENTO|FIXACAO|REDUCAO|RECONSTRU|TENORRAFIA|RETIRADA DE MATERIAL|LIMPEZA/);
+}
 function analyze(text){
   text = text.normalize("NFC"); SRC=text; HIST=[]; SPELLFIXED=0;
   prepText(text);
@@ -866,8 +923,21 @@ function analyze(text){
   }
 
   const blocks=protectedBlocks(text);
-  const inProt=c=>blocks.some(b=>c.start<b.end && c.end>b.start);
+  const RETS = AMB_RET() ? retLines(text) : [];
+  if(RETS.length) splitBlocks(text,blocks,RETS);
+  const inProt=c=>blocks.some(b=>c.start<b.end && c.end>b.start) || RETS.some(r=>c.start<r.end && c.end>r.start);
   const kept=cands.filter(c=>!inProt(c));
+  for(const r of RETS) kept.push({start:r.start,end:r.end,prio:-1,seg:r.seg});
+  if(AMB_RET() && !/DEAMBUL|CADEIRA\s+DE\s+RODAS|\bMACA\b|ACOMPANHAD/i.test(text)){
+    const ir=inicioRelato(text);
+    if(ir>=0 && !blocks.some(b=>ir>=b.start && ir<b.end)) kept.push({start:ir,end:ir,prio:3,before:true,seg:{type:"cheg",label:"Chegada e acompanhante",state:"off",value:"",upper:isUpper(text.slice(ir,ir+80))}});
+  }
+  if(AMB_RET() && !/RETIRADA\s+DE\s+PONTOS\s+EM\b/i.test(text)){
+    const fe=fimExame(text);
+    if(fe>=0 && !blocks.some(b=>fe>b.start && fe<=b.end)){ const dc=dataCirurgia(text);
+      kept.push({start:fe,end:fe,prio:3,seg:{type:"pts",label:"Retirada de pontos",state:"off",value:"",upper:isUpper(text.slice(Math.max(0,fe-80),fe)),
+        date:dc?fmtBR(new Date(dc.getTime()+21*864e5)):"__/__/____",temCx:!!dc}}); }
+  }
   for(const b of blocks){
     kept.push({start:b.start,end:b.end,prio:-1,seg:{type:"prot",value:text.slice(b.start,b.end)}});
     if(b.rx) kept.push({start:b.end,end:b.end,prio:3,seg:{type:"rx",label:"Radiografia de hoje",upper:b.upper,date:fmtBR(EVAL),opt:null,value:"",state:"off"}});
@@ -948,6 +1018,10 @@ function render(focusIdx){
     if(s.type==="text") h+=esc(v);
     else if(s.type==="prot") h+=`<span class="prot" title="Seção protegida — não é alterada">${esc(v)}</span>`;
     else if(s.type==="gw") h+= v===s.orig ? esc(v) : `<span class="g" title="Concordância de gênero (era: ${esc(s.orig)})">${esc(v)}</span>`;
+    else if(s.type==="cheg") h+= s.state==="off" ? `<span class="f rxoff" data-i="${i}" tabindex="0" role="button">+ Chegada e acompanhante</span> `
+                                               : `<span class="f chg" data-i="${i}" tabindex="0" role="button" title="Chegada e acompanhante">${esc(v)}</span>`;
+    else if(s.type==="pts") h+= s.state==="off" ? `<span class="f rxoff" data-i="${i}" tabindex="0" role="button">+ Retirada de pontos</span>`
+                                               : `<span class="f chg" data-i="${i}" tabindex="0" role="button" title="Retirada de pontos">${esc(v)}</span>`;
     else if(s.type==="rx") h+= s.state==="off" ? `<span class="f rxoff" data-i="${i}" tabindex="0" role="button">${s.newSection?"+ Seção de RX":"+ RX de hoje"}</span>${s.newSection&&!s.atEnd?"\n":""}`
                                                : `<span class="f chg" data-i="${i}" tabindex="0" role="button" title="Radiografia de hoje">${esc(v)}</span>`;
     else h+=`<span class="f ${s.state}" data-i="${i}" tabindex="0" role="button" title="${esc(s.label+(s.ctx?" ("+s.ctx+")":"")+(s.note?" — "+s.note:""))}">${esc(v)}</span>`;
@@ -956,7 +1030,7 @@ function render(focusIdx){
   updateProgress(); renderSpell(); renderAlerts(); renderSummary(); saveDraft();
   if(focusIdx!=null){ const el=view.querySelector(`[data-i="${focusIdx}"]`); el && el.focus({preventScroll:true}); }
 }
-const reviewable = s => s.type==="opt"||s.type==="num"||(s.type==="counter"&&s.flag);
+const reviewable = s => s.type==="opt"||s.type==="num"||s.type==="ret"||(s.type==="counter"&&s.flag);
 function updateProgress(){
   const fields=segs.filter(reviewable);
   const done=fields.filter(s=>s.state!=="pend").length, chg=fields.filter(s=>s.state==="chg").length;
@@ -1205,6 +1279,8 @@ function renderSummary(){
       L.push(`${esc(s.label)}${s.ctx?` <span class="note">(${esc(s.ctx)})</span>`:""}: ${esc(gend(s.orig))} → <b>${esc(v)}</b>${trend}`);
     }
     else if(s.type==="ins") L.push(`Inserido da visita: <b>${esc(v.trim())}</b>`);
+    else if(s.type==="cheg" && s.state==="chg") L.push(`Chegada e acompanhante: <b>${esc(s.value.trim())}</b>`);
+    else if(s.type==="pts" && s.state==="chg") L.push(`Retirada de pontos: <b>${esc(s.date)}</b>`);
     else if(s.type==="rx" && s.state==="chg") L.push(`${s.newSection?"Nova seção de RX":"RX"}: <b>${esc(v.split("\n").map(l=>l.trim()).filter(l=>l && !/^[-–—]{3,}$/.test(l)).pop()||"")}</b>`);
   }
   const g=segs.filter(s=>s.type==="gw"&&segValue(s)!==s.orig).length + segs.filter(s=>s.type==="opt"&&gend(s.raw)!==s.raw).length;
@@ -1289,6 +1365,35 @@ function openPop(i){
     const rm=$("rxRemove"); rm&&rm.addEventListener("click",ev=>{ev.stopPropagation(); pushHistory(); s.value=""; s.opt=null; s.state="off"; closePop(); render();});
     pop.querySelector("[data-rx]").focus(); return;
   }
+  if(s.type==="pts"){
+    h+=`<div class="other" style="margin:0 0 8px"><input type="text" class="date" id="ptsDate" value="${esc(s.date)}" aria-label="Data"></div>`;
+    h+=`<div class="opts"><button data-pts="1"><kbd>1</kbd>Pôr “${esc((s.upper?"RETIRADA DE PONTOS EM ":"Retirada de pontos em ")+s.date)}”</button></div>`;
+    h+=`<div class="hint">${s.temCx?"Data = cirurgia + 21 dias (padrão do serviço, quando os pontos estão ok).":"Não achei a data da cirurgia no texto — escreva a data (ou deixe __/__/____)."} Entra no fim do exame físico.</div>`;
+    if(s.state!=="off") h+=`<div class="opts" style="margin-top:6px"><button id="ptsRm">Remover a retirada de pontos</button></div>`;
+    pop.innerHTML=h; pop.style.display="block"; placePop(el);
+    const put=()=>{ pushHistory(); s.date=$("ptsDate").value.trim()||"__/__/____"; s.value="\n"+(s.upper?"RETIRADA DE PONTOS EM ":"Retirada de pontos em ")+s.date; s.state="chg"; closePop(); render(i); };
+    pop.querySelector("[data-pts]").addEventListener("click",ev=>{ev.stopPropagation(); put();});
+    $("ptsDate").addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); put(); } });
+    const rm=$("ptsRm"); rm&&rm.addEventListener("click",ev=>{ev.stopPropagation(); pushHistory(); s.value=""; s.state="off"; closePop(); render();});
+    pop.querySelector("[data-pts]").focus(); return;
+  }
+  if(s.type==="ret"){ retPop(s,i,el,h); return; }
+  if(s.type==="cheg"){
+    const F=SOTFRASES, sel=s.sel||{c:"",a:""};
+    const desenha=()=>{
+      let x=h+`<div class="hint" style="margin:0 0 6px">Chegada</div><div>`+F.CHEGADA.map(c=>`<button class="small${sel.c===c.k?" cur":""}" data-cc="${c.k}" style="margin:2px">${sel.c===c.k?"✓ ":""}${esc(c.l)}</button>`).join("")+`</div>`;
+      x+=`<div class="hint" style="margin:8px 0 6px">Acompanhante</div><div>`+F.ACOMP.map(a=>`<button class="small${sel.a===a.k?" cur":""}" data-ca="${a.k}" style="margin:2px">${sel.a===a.k?"✓ ":""}${esc(a.l)}</button>`).join("")+`</div>`;
+      x+=`<div class="opts" style="margin-top:8px"><button id="chOk"${sel.c&&sel.a?"":" disabled"}>Pôr no início do relato</button>${s.state!=="off"?`<button id="chRm">Remover</button>`:""}</div>`;
+      pop.innerHTML=x; pop.style.display="block"; placePop(el);
+      pop.querySelectorAll("[data-cc]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation(); sel.c=b.dataset.cc; desenha();}));
+      pop.querySelectorAll("[data-ca]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation(); sel.a=b.dataset.ca; desenha();}));
+      const ok=$("chOk"); ok&&ok.addEventListener("click",ev=>{ev.stopPropagation(); if(!(sel.c&&sel.a)) return; pushHistory();
+        const c=F.CHEGADA.find(x=>x.k===sel.c), a=F.ACOMP.find(x=>x.k===sel.a), t="PACIENTE "+c.amb+", "+(SEX==="f"?a.f:a.m)+". ";
+        s.sel=sel; s.value=s.upper?t:t.charAt(0)+t.slice(1).toLowerCase(); s.state="chg"; closePop(); render(i); });
+      const rm=$("chRm"); rm&&rm.addEventListener("click",ev=>{ev.stopPropagation(); pushHistory(); s.value=""; s.state="off"; closePop(); render();});
+    };
+    desenha(); return;
+  }
   if(s.type==="opt"){
     const cur=norm(gend(s.raw)), prev=norm(gend(s.orig)); let k=0;
     h+='<div class="opts">';
@@ -1338,6 +1443,38 @@ function openPop(i){
     pop.querySelectorAll("[data-atbrm]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation(); pushHistory(); s.atb=s.atb.filter((_,j)=>j!==+b.dataset.atbrm); s.state=optState(s); closePop(); render(i);}));
   }
   (s.type==="opt"?pop.querySelector("button[data-v]"):s.scale!=null?pop.querySelector("[data-grade].cur")||pop.querySelector("[data-grade]"):inp)?.focus();
+}
+/* v104: menu da linha do retorno — ambulatório, dia, prazo, data (opcional) e "PARA"; a linha sai no padrão do motor sot-retorno.js */
+function retPop(s,i,el,h){
+  const R=SOTRETORNO, o=Object.assign({dia:0,em:"",un:"DIAS",amb:"",data:"",para:[],apos:false},s.o||{});
+  if(!o.para.some(x=>/^REAVALIA/.test(upS(x)))) o.para=["REAVALIAÇÃO"].concat(o.para);
+  let comData=!!o.data;
+  const dataDe=()=>{ let d=new Date(EVAL.getTime()); const n=parseInt(o.em,10)||0; d=new Date(d.getTime()+n*(o.un==="SEMANAS"?7:o.un==="MESES"?30:1)*864e5);
+    if(o.dia){ while(d.getUTCDay()!==o.dia) d=new Date(d.getTime()+864e5); } return fmtBR(d); };
+  const linha=()=>{ const t=R.linha(Object.assign({},o,{data:comData?dataDe():"",prazo:false})); return s.upper?t:t.charAt(0)+t.slice(1).toLowerCase(); };
+  const chip=(attr,v,lbl,on)=>`<button class="small${on?" cur":""}" ${attr}="${esc(String(v))}" style="margin:2px">${on?"✓ ":""}${esc(lbl)}</button>`;
+  const desenha=()=>{
+    let x=h+`<div class="hint" style="margin:0 0 6px">Ambulatório</div><div>`+R.AMBS.map(a=>chip("data-ramb",a,a||"(geral)",upS(R.amb(o.amb))===upS(a))).join("")+`</div>`;
+    x+=`<div class="hint" style="margin:8px 0 6px">Dia</div><div>`+[0,1,2,3,4,5].map(d=>chip("data-rdia",d,d?R.ORD[d]+" feira":"sem dia",o.dia===d)).join("")+`</div>`;
+    x+=`<div class="hint" style="margin:8px 0 6px">Em</div><div>`+[["7","DIAS"],["10","DIAS"],["14","DIAS"],["21","DIAS"],["1","SEMANAS"],["2","SEMANAS"],["3","SEMANAS"],["4","SEMANAS"],["6","SEMANAS"],["8","SEMANAS"],["3","MESES"],["",""]]
+      .map(([n,u])=>chip("data-rem",n+"|"+u,n?n+" "+(n==="1"?u.slice(0,-1):u).toLowerCase():"sem prazo",String(o.em)===n&&(!n||o.un===u))).join("")+`</div>`;
+    x+=`<div class="hint" style="margin:8px 0 6px">Para (a reavaliação sempre vai)</div><div>`+R.PARA.map(p=>chip("data-rpara",p,p.toLowerCase(),o.para.some(y=>upS(y)===upS(p)))).join("")+`</div>`;
+    x+=`<label style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="rData"${comData?" checked":""}> pôr a data (${esc(dataDe())})</label>`;
+    x+=`<div class="hint" style="margin:6px 0">Fica assim:</div><div style="font-family:var(--mono,monospace);font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px">${esc(linha())}</div>`;
+    x+=`<div class="opts" style="margin-top:8px"><button id="rOk"><kbd>↵</kbd>Usar esta linha</button><button data-v="${esc(s.orig)}"><kbd>1</kbd>Manter como estava</button></div>`;
+    pop.innerHTML=x; pop.style.display="block"; placePop(el);
+    const re=()=>desenha();
+    pop.querySelectorAll("[data-ramb]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation(); o.amb=b.dataset.ramb; re();}));
+    pop.querySelectorAll("[data-rdia]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation(); o.dia=+b.dataset.rdia; re();}));
+    pop.querySelectorAll("[data-rem]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation(); const [n,u]=b.dataset.rem.split("|"); o.em=n; o.un=u||"DIAS"; re();}));
+    pop.querySelectorAll("[data-rpara]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation(); const p=b.dataset.rpara; if(/^REAVALIA/.test(upS(p))) return;
+      const k=o.para.findIndex(y=>upS(y)===upS(p)); if(k>=0) o.para.splice(k,1); else o.para.push(p); re();}));
+    $("rData").addEventListener("change",ev=>{ comData=ev.target.checked; re(); });
+    $("rOk").addEventListener("click",ev=>{ev.stopPropagation(); s.o=Object.assign({},o,{data:comData?dataDe():""}); setPlain(i,linha(),true);});
+    pop.querySelector("button[data-v]").addEventListener("click",ev=>{ev.stopPropagation(); setPlain(i,s.orig,true);});
+    $("rOk").focus();
+  };
+  desenha();
 }
 function closePop(){
   if(pop) pop.style.display="none";
@@ -1495,7 +1632,7 @@ function gotoPending(from,dir){
 function keepField(i){
   const s=segs[i]; if(!s) return;
   if(s.type==="opt") setOpt(i, gend(s.raw), true);
-  else if(s.type==="num"||s.type==="counter") setPlain(i, segValue(s), true);
+  else if(s.type==="num"||s.type==="counter"||s.type==="ret") setPlain(i, segValue(s), true);
 }
 function pickOption(i,n){
   const s=segs[i]; if(!s) return;
@@ -1543,6 +1680,7 @@ document.addEventListener("keydown",ev=>{
   if(/^[0-9]$/.test(k) && i>=0 && segs[i] && segs[i].scale!=null){ ev.preventDefault(); if(+k<=segs[i].scale) setPlain(i,k,true); return; }
   if(/^[1-9]$/.test(k) && i>=0){ ev.preventDefault(); pickOption(i,+k); return; }
   if(k==="r"||k==="R"){ const r=segs.findIndex(s=>s.type==="rx"); if(r>=0){ ev.preventDefault(); openPop(r); } return; }
+  if(k==="p"||k==="P"){ const r=segs.findIndex(s=>s.type==="pts"); if(r>=0){ ev.preventDefault(); openPop(r); } return; }
   if(k==="e"||k==="E"){ ev.preventDefault(); $("btnBack").click(); return; }
 });
 
@@ -2377,8 +2515,9 @@ function isoDe(txt,ref){ return SOTDATA.isoDeBR(txt,ref||HOJE); }   // v92: moto
 function seg(id,ops,def){ var el=$(id); el.dataset.v=def; el.innerHTML=ops.map(function(o){return '<button type="button" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>';}).join('');
   var marca=function(){ [].forEach.call(el.children,function(b){ b.classList.toggle('on',b.dataset.v===el.dataset.v); }); };
   el.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; el.dataset.v=b.dataset.v; marca(); gerar(); }); el.setV=function(v){ el.dataset.v=v; marca(); }; marca(); }
-seg('sgChegada',[['DEAMBULANDO','deambulando'],['DEAMBULANDO COM AUXÍLIO DE MULETAS','muletas'],['DEAMBULANDO COM AUXÍLIO DE ANDADOR','andador'],['EM CADEIRA DE RODAS','cadeira de rodas'],['EM MACA','maca']],'DEAMBULANDO');
-seg('sgAcomp',[['DES','desacompanhado(a)'],['ACO','acompanhado(a)']],'DES');
+// v104: lista única de chegada/acompanhante (motor sot-frases.js) e sem padrão escondido: sem marcar, fica "___" e o alerta pede para confirmar
+seg('sgChegada',SOTFRASES.CHEGADA.map(function(c){return [c.amb,c.l];}),'');
+seg('sgAcomp',SOTFRASES.ACOMP.map(function(c){return [c.k,c.l];}),'');
 seg('sgSexo',[['M','masculino'],['F','feminino']],'M');
 seg('sgPre',[['lab','com resultados'],['solicitados','solicitados'],['aguardando','aguardando'],['checar','checar']],'lab');
 var LINHAS=[['uti','UTI',[['','—'],['SOLICITAR','solicitar'],['SOLICITADO','solicitado'],['OK','ok'],['NÃO NECESSÁRIA','não precisa']]],
@@ -2508,8 +2647,9 @@ function ler(){
   var sN=sexoNome(SEL&&SEL.nome);
   if(sN) $('sgSexo').setV(sN); else if(nF!==nM) $('sgSexo').setV(nF>nM?'F':'M');
   var ev=A(S.evo.join(' '));
+  $('sgAcomp').setV(''); $('sgChegada').setV('');
   if(/\bDESACOM?A?PANHAD/.test(ev)) $('sgAcomp').setV('DES'); else if(/\bACOM?A?PANHAD/.test(ev)){ $('sgAcomp').setV('ACO'); var qm=ev.match(/\bACOM?A?PANHAD[OA]\s+(PEL[OA]S?\s+[A-Z]+(?:\s+[A-Z]+)?)/); if(qm&&!$('acompQuem').value) $('acompQuem').value=qm[1].replace(/\s+(EM|DE|NA|NO|E)$/,''); }
-  $('sgChegada').setV(/MACA/.test(ev)?'EM MACA':/CADEIRA DE RODAS/.test(ev)?'EM CADEIRA DE RODAS':/MULET/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE MULETAS':/ANDADOR/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE ANDADOR':'DEAMBULANDO');
+  $('sgChegada').setV(/MACA/.test(ev)?'EM MACA':/CADEIRA DE RODAS/.test(ev)?'EM CADEIRA DE RODAS':/MULET/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE MULETAS':/ANDADOR/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE ANDADOR':/BENGALA/.test(ev)?'DEAMBULANDO COM AUXÍLIO DE BENGALA':/NAO DEAMBULA/.test(ev)?'NÃO DEAMBULA':/DEAMBULA\w*\s+COM\s+DIFICULDADE/.test(ev)?'DEAMBULANDO COM DIFICULDADE':/\bDEAMBULA/.test(ev)?'DEAMBULANDO':'');   // v104: sem achar → em branco (antes: "DEAMBULANDO" escondido)
   lerConduta(S.cd);
   ativoLeu=true; conferirIdentidade(); gerar(); evoCarregar();
 }
@@ -2681,7 +2821,7 @@ $('preDias').addEventListener('click',function(e){ var b=e.target.closest('[data
 /* ---------------- texto final ---------------- */
 function gerar(){
   var F=V('sgSexo')==='F', menor=$('menor').checked, a=function(m,f){return F?f:m;};
-  var acomp=V('sgAcomp')==='DES'?a('DESACOMPANHADO','DESACOMPANHADA'):a('ACOMPANHADO','ACOMPANHADA')+($('acompQuem').value.trim()?' '+UP($('acompQuem').value.trim()):'');
+  var acomp=V('sgAcomp')==='DES'?a('DESACOMPANHADO','DESACOMPANHADA'):V('sgAcomp')==='ACO'?a('ACOMPANHADO','ACOMPANHADA')+($('acompQuem').value.trim()?' '+UP($('acompQuem').value.trim()):''):'___';
   var cx=$('dataCx').value, quem=menor?'RESPONSÁVEL CIENTE':'PACIENTE '+a('CIENTE','CIENTE');
   var T=[];
   T.push('# AMB INTERNAÇÃO #');
@@ -2691,7 +2831,7 @@ function gerar(){
   if($('hma').value.trim()){ T.push('---'); T.push(UP($('hma').value.trim())); }
   T.push('---');
   var q=UP($('queixa').value.trim());
-  T.push('AVALIO PACIENTE EM RETORNO NO AMBULATÓRIO DE ORTOPEDIA – INTERNAÇÃO, '+V('sgChegada')+', '+acomp+'. '+quem+' DO PROCEDIMENTO CIRÚRGICO PROPOSTO, BEM COMO DA DATA DE SUA REALIZAÇÃO ('+br(cx)+'). '+
+  T.push('AVALIO PACIENTE EM RETORNO NO AMBULATÓRIO DE ORTOPEDIA – INTERNAÇÃO, '+(V('sgChegada')||'___')+', '+acomp+'. '+quem+' DO PROCEDIMENTO CIRÚRGICO PROPOSTO, BEM COMO DA DATA DE SUA REALIZAÇÃO ('+br(cx)+'). '+
     (q?q.replace(/\.?$/,'. '):'')+'NEGA ALTERAÇÕES RECENTES DO ESTADO GERAL DE SAÚDE EM RELAÇÃO AO SEU ESTADO BASAL. NEGA QUEIXAS RESPIRATÓRIAS OU SINTOMAS GRIPAIS. NEGA NÁUSEAS, VÔMITOS OU ALTERAÇÕES DO HÁBITO INTESTINAL. NEGA USO DE CABELOS OU CÍLIOS POSTIÇOS, BEM COMO DE PIERCINGS.');
   if($('ef').value.trim()){ T.push('---'); T.push(UP($('ef').value.trim())); }
   if($('outros').value.trim()){ T.push('---'); T.push(UP($('outros').value.trim())); }
@@ -2723,6 +2863,7 @@ function alertas(P){
   var r=[], w=[], i=[], u=A($('proc').value+' '+$('cab').value);
   var idA=$('idAviso').querySelector('.alerta'); if(idA) r.push(idA.textContent.replace(/^⚠\s*/,''));
   if(!$('dataCx').value) r.push('Sem data da cirurgia.');
+  if(!V('sgChegada')||!V('sgAcomp')) r.push('Confirme chegada e acompanhante (não achei na evolução anterior).');
   if(!SEL||!SEL.reg) w.push('Paciente sem prontuário escolhido: a ficha não vai para o mapa.');
   ['cmb','muc','alergia'].forEach(function(k){ if(!$(k).value.trim()) w.push(({cmb:'AP/CMB',muc:'MUC',alergia:'Alergia'})[k]+' em branco — perguntar (escreva NEGA se nega).'); });
   if(P&&P.data&&$('dataCx').value){ var d=isoDe(P.data,$('dataCx').value); if(d){ var dias=Math.round((new Date($('dataCx').value)-new Date(d))/864e5); if(dias>30) w.push('Pré-ops de '+P.data+' — '+dias+' dias antes da cirurgia: considerar novos exames.'); } }

@@ -654,7 +654,7 @@ html.escuro{--presc:#c7a2ff;--presc2:#2a2142}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v103</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v104</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -3101,7 +3101,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '103';
+var VERSAO = '104';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -5028,6 +5028,27 @@ window.addEventListener('message', function (e) {
     });
   }
 });
+/* v104 (30/11): cirurgias do dia para a faixa "Cirurgias de hoje" do Pós-op e da Descrição cirúrgica (motor sot-cirdia.js).
+   Funciona sem login: usa a Agenda que já está guardada no aparelho e as cirurgias marcadas no internograma. Só leitura. */
+function cirurgiasDoDia(iso) {
+  iso = iso || hojeISO(); var out = [], vistos = {};
+  try {
+    eventosAgenda().filter(function (ev) { return ev.data === iso; }).forEach(function (ev) {
+      var p = pacientePorEvento(ev);
+      out.push({ nome: p ? p.nome : String(ev.titulo || '').replace(/^\s*[\(\[][^\)\]]*[\)\]]\s*/, ''), reg: (p && p.registro) || ev.P || '', idade: p ? p.idade || '' : '',
+        proc: ev.proc || '', ass: ev.ass || (p ? assDe(p) : ''), hora: horaMapa(ev), leito: p ? p.leito || '' : '', fonte: 'agenda' });
+      if (p) vistos[p.id] = 1;
+    });
+  } catch (e) { ERR.log('cir-dia-agenda', e); }
+  try {
+    (S.pacientes || []).forEach(function (p) {
+      if (vistos[p.id] || p.alta || typeof cxIG !== 'function') return;
+      var c = cxIG(p).filter(function (x) { return x.data === iso; })[0];
+      if (c) out.push({ nome: p.nome, reg: p.registro || '', idade: p.idade || '', proc: c.proc || '', ass: assDe(p) || '', hora: '', leito: p.leito || '', fonte: 'internograma' });
+    });
+  } catch (e) { ERR.log('cir-dia-ig', e); }
+  return out.filter(function (c) { return c.proc; });
+}
 
 // ===================== v24: SEGURAR ALTA · Laudos (OCR) · RX POI =====================
 var RE_SEGURA = /\bSEGUR(?:AR|A|EM|O)\s+(?:A\s+)?ALTA\b|\bN[AÃ]O\s+(?:DAR|DE|D[ÊE]|PODE\s+(?:TER|DAR|RECEBER)|TEM|TER)\s+ALTA\b|\bSEM\s+ALTA\b|\bALTA\s+(?:SUSPENSA|BLOQUEADA|SEGURADA|CANCELADA|PROIBIDA|CONTRAINDICADA|N[AÃ]O\s+AUTORIZADA)\b|\bALTA\s+(?:S[ÓO]|SOMENTE|APENAS|SOMENTE\s+AP[ÓO]S|CONDICIONADA)\s+(?:AP[ÓO]S|COM|QUANDO|SE)\b|\bAGUARD(?:AR|A)\s+(?:\S+\s+){0,3}?(?:PARA|ANTES\s+D[AE])\s+(?:A\s+)?ALTA\b|\bALTA\s+(?:AGUARDA|AGUARDANDO|DEPENDE|PENDENTE)\b|\bSEGURAR\s+(?:O\s+|A\s+)?PACIENTE\b|\bN[AÃ]O\s+LIBERAR\b|\bAGUARDAR\s+LIBERA[ÇC][AÃ]O\s+(?:DO\s+|DA\s+)?(?:ASSISTENTE|CHEFE|DR)/;

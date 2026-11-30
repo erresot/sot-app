@@ -1,4 +1,4 @@
-<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-datas.js"></script><script src="../sot-mecanismo.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
+<!doctype html><html><head><script src="../sot-trava.js"></script><script src="../sot-corpo3d.js"></script><script src="../sot-regioes.js"></script><script src="../sot-frases.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-datas.js"></script><script src="../sot-mecanismo.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <title>Anamnese PS Orto</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -335,8 +335,9 @@ const NEG_TR=['tce','pc','vomito','convulsoes','rnc','fs','sela','incont','dtora
 const NEG_TR_D=['tce','pc','vomito','convulsoes','outrostraumas','demais'];
 
 const EX={
- deamb:{l:'Marcha / chegada',o:[['Deambula','Deambula sem auxílio.'],['Com dificuldade','Deambula com dificuldade.'],['Não deambula','Não deambula desde o ocorrido.'],['Em maca','Admitido em maca.']]},
- deamb2:{l:'Marcha / chegada',o:[['Deambula','Deambula sem auxílio.'],['Com dificuldade','Deambula com dificuldade.'],['Não deambula','Não deambula.'],['Em maca','Admitido em maca.']]},
+ // v104: lista única de chegada (motor sot-frases.js: SOTFRASES.CHEGADA — a mesma do AMB Internação e do retorno)
+ deamb:{l:'Marcha / chegada',o:SOTFRASES.CHEGADA.map(c=>[c.psL,c.ps])},
+ deamb2:{l:'Marcha / chegada',o:SOTFRASES.CHEGADA.map(c=>[c.psL,c.k==='nao'?'Não deambula.':c.ps])},
  dom:{l:'Membro dominante',o:[['Destro','Destro.'],['Canhoto','Canhoto.']]},
  ferida:{l:'Ferida',o:[['Sem ferida','Sem ferimentos associados.'],['Escoriação','Escoriação em topografia do trauma.'],['Corto-contusa','Ferida corto-contusa em topografia do trauma.'],['Exposição óssea','Ferida com exposição óssea.']]},
  tetano:{l:'Antitetânica',o:[['Em dia','Vacina antitetânica em dia.'],['Desatualizada','Vacina antitetânica desatualizada.'],['Desconhecida','Desconhece situação vacinal antitetânica.']]},
