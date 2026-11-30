@@ -1,6 +1,12 @@
 # CHANGELOG — SOT APP
 
-## v100 (30/11) — Conduta em blocos com assistente próprio (etapa 1); Novo Paciente, AMB e Enfermaria com várias cirurgias (etapa 2); Condutas em blocos (etapa 3); datas com traço
+## v101 (30/11) — Blocos por região também na alta e no retorno em ambulatório
+- Decisões de 30/11: **Pós-op e Retornos não mudam** (duas cirurgias são em tempos diferentes — o texto do POI vai para a evolução e é ajustado; retornos diferentes = dois papéis). Na alta/retorno do PS o assistente "depende" e o retorno pode ser por região ou um só; botão disponível, mas pouco usado.
+- **Condutas — alta e retorno em blocos** (mesmo botão "Separar em blocos por região", 2+ regiões): cada cartão com título, **assistente só se for outro** (aí o bloco ganha "DISCUTIDO … DR X" e "ASS DR X"), imobilização da região com lado e duração (ex.: "GESSO … À DIREITA 4 SEMANAS" num, "VELPEAU À ESQUERDA 3 SEMANAS" no outro), carga (membro inferior, em branco por padrão), coluna, **retorno do bloco** (dias, ambulatório, data) e outras linhas. Depois dos blocos: "ORIENTO CUIDADOS COM A IMOBILIZAÇÃO", analgesia, repouso, retorno geral (só se nenhum bloco tiver retorno próprio), sinais de alarme, PS, ciente e **um ASS do plantão** no fim.
+- **Motor da ficha:** linhas depois dos blocos (formato da alta/retorno) ficam na conduta (`fim`), na ordem — antes iriam para "outros". Atendimento copia `fim` junto.
+- Teste `t_cdblocos100` ampliado (17).
+
+## v100 (publicada 30/11) — Conduta em blocos com assistente próprio (etapa 1); Novo Paciente, AMB e Enfermaria com várias cirurgias (etapa 2); Condutas em blocos (etapa 3); datas com traço
 - Formato combinado em 30/11: `CONDUTA FÊMUR` → `DISCUTIDO E ORIENTADO POR DR X EM dd/mm/aaaa` → linhas → (R1/R2) → `ASS DR X`; depois `CONDUTA JOELHO` com o Dr Y etc. INTERNAÇÃO fica na parte geral (1º bloco); PRÉ-OPS/UTI no bloco da cirurgia que precisa; nome do bloco livre ("CONDUTA FÊMUR" ou "CONDUTA FÊMUR ESQUERDO").
 - **Antes (levantamento de 30/11):** com 3 blocos e 3 assistentes, o motor da ficha deixava só o último assistente e o Copiar do Atendimento **tirava os blocos 2 e 3 da conduta** (subiam para cima); o molde da 1ª evolução levava só o 1º bloco.
 - **Agora (`sot-ficha.js`):** cada momento tem `blocos` (título, discutido, linhas, R1/R2, ASS) e `geral` (linhas antes do 1º bloco); `escrever` devolve os blocos na ordem, cada um com o seu ASS (sem ASS repetido no fim); ler → escrever → ler dá o mesmo texto; o molde leva todos os blocos com título e "discutido" (sem ASS). O ASS só é do bloco quando o bloco tem o próprio "discutido" — a conduta de um assistente com subtítulos (v99) continua igual.

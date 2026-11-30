@@ -1081,11 +1081,13 @@ function assNome(txt,idx){
 // ===== v100 (30/11): conduta em BLOCOS por região — internação com 2+ regiões e condutas/assistentes diferentes =====
 // Cada bloco: "CONDUTA <REGIÃO>" → "DISCUTIDO E ORIENTADO POR DR X EM dd/mm/aaaa" → linhas → "ASS DR X". INTERNAÇÃO na parte geral;
 // pré-ops/RCH/UTI/aviso CC no bloco da cirurgia; analgesia, orientações e ciente no último bloco. Só quando o usuário separa.
-const blocosAtivos=()=>S.desf==='intern'&&ehFinal()&&S.blocos.length>0&&S.regs.length>=2;
-function novoBloco(r){const R=REG[r.k]||{seg:''};return{tit:'CONDUTA '+nomeReg(r),reg:r.k,side:r.side||'',ass:S.ass||'',disc:'',cam:R.seg==='COLUNA'?'cons':'cir',cirNome:'',cirData:'',urg:false,preop:'chk',rch:'SOLICITAR',cc:'FAZER',uti:null,eq:'',imob:'',carga:R.seg==='MMII'?'SEM CARGA ATÉ SEGUNDA ORDEM':'',col:R.seg==='COLUNA',antic:null,extra:''};}
+const blocosSaida=()=>S.desf==='alta'||S.desf==='conserv';   // v100: alta / retorno em ambulatório (pouco usado)
+const blocosAtivos=()=>(S.desf==='intern'||blocosSaida())&&ehFinal()&&S.blocos.length>0&&S.regs.length>=2;
+function novoBloco(r){const R=REG[r.k]||{seg:''};return{tit:'CONDUTA '+nomeReg(r),reg:r.k,side:r.side||'',ass:blocosSaida()?'':(S.ass||''),imobSem:'',imobUn:'SEMANAS',retDias:'',retAmb:'',retData:'',disc:'',cam:R.seg==='COLUNA'?'cons':'cir',cirNome:'',cirData:'',urg:false,preop:'chk',rch:'SOLICITAR',cc:'FAZER',uti:null,eq:'',imob:'',carga:R.seg==='MMII'?'SEM CARGA ATÉ SEGUNDA ORDEM':'',col:R.seg==='COLUNA',antic:null,extra:''};}
 function separarBlocos(){
   S.blocos=S.regs.map(novoBloco);
-  const b0=S.blocos[0]; if(U(S.cirNome)){b0.cirNome=S.cirNome;b0.cirData=S.cirData;b0.urg=S.urg;b0.cc=S.ccSt||'FAZER';}
+  if(blocosSaida()) S.blocos.forEach(b=>{b.carga='';});   // na alta/retorno a carga vem em branco (escolhe por região)
+  const b0=S.blocos[0]; if(!blocosSaida()&&U(S.cirNome)){b0.cirNome=S.cirNome;b0.cirData=S.cirData;b0.urg=S.urg;b0.cc=S.ccSt||'FAZER';}
 }
 const blocoSeg=b=>(REG[b.reg]||{}).seg||'';
 const utiBloco=b=>b.uti!==null&&b.uti!==undefined?b.uti:(b.cam==='cir'&&((+S.idade>=65)||CIR_GRANDE.test(SOTBASE.A(b.cirNome||''))));
@@ -1119,6 +1121,21 @@ function blocoTexto(b,i,ult,hif){
   L.push('ASS '+A.tit+' '+(A.nome||LACUNA));
   return L;
 }
+// v100: bloco na ALTA / RETORNO — título + linhas da região; "discutido" e ASS só quando o bloco tem assistente diferente do plantão
+const assProprio=b=>!!U(b.ass)&&U(b.ass)!==U(S.ass);
+const retBloco=b=>!!(b.retDias||b.retAmb||b.retData);
+function blocoSaidaTexto(b,hif){
+  const L=[], it=t=>L.push(hif+t), A=assProprio(b)?assNome(b.ass,0):null, lad=b.side?' À '+(b.side==='D'?'DIREITA':'ESQUERDA'):'';
+  L.push(U(b.tit)||'CONDUTA');
+  if(A) L.push('DISCUTIDO E ORIENTADO POR '+A.tit+' '+(A.nome||LACUNA)+' EM '+dataBR(b.disc||S.discData||hojeISO()));
+  if(b.imob) it(U(b.imob)+lad+(dur(b.imobSem,b.imobUn)||' ATÉ SEGUNDA ORDEM'));
+  if(b.col) it('DDH + MOVIMENTO EM BLOCO ATÉ SEGUNDA ORDEM');
+  if(b.carga) it(b.carga);
+  if(retBloco(b)) it('RETORNO'+(b.retDias?' EM '+b.retDias+' DIAS':'')+' EM AMBULATÓRIO ORTOPEDIA'+(b.retAmb?' '+b.retAmb:'')+(b.retData?' ('+dataBR(b.retData)+')':''));
+  String(b.extra||'').split('\n').map(x=>U(x)).filter(Boolean).forEach(it);
+  if(A) L.push('ASS '+A.tit+' '+(A.nome||LACUNA));
+  return L;
+}
 // v99 (30/11): residentes do plantão — opcional; sai só na conduta final, logo acima do ASS ("R1 NOME" / "R2 NOME")
 function residentes(){ return [['R1',S.r1],['R2',S.r2]].filter(x=>U(x[1])).map(x=>x[0]+' '+U(x[1]).replace(/^R[1-6]\s+/,'')); }
 function gerar(){
@@ -1128,7 +1145,7 @@ function gerar(){
   // conduta inicial e intermediária não levam assistente; na final, "DISCUTIDO E ORIENTADO POR DR X EM dd/mm/aaaa" é a 1ª linha da conduta
   // (na internação, sempre) e a assinatura vem separada por uma linha em branco
   const A=assNome(S.ass,S.ret.assIdx);
-  const fecho=()=>{if(!ehFinal()||blocosAtivos())return; out.push(''); residentes().forEach(l=>out.push(l)); out.push('ASS '+A.tit+' '+(A.nome||LACUNA));};   // v99: R1/R2 (opcional) logo acima do ASS
+  const fecho=()=>{if(!ehFinal()||(blocosAtivos()&&!blocosSaida()))return; out.push(''); residentes().forEach(l=>out.push(l)); out.push('ASS '+A.tit+' '+(A.nome||LACUNA));};   // v99: R1/R2 (opcional) logo acima do ASS
   const realizado=L=>{if(!L.length)return; out.push('REALIZADO:'); L.forEach(l=>out.push(b+l)); if(sep) out.push(sep);};
   if(comInicial()){
     const its=itemsFor('inicial').filter(isOn);
@@ -1151,7 +1168,15 @@ function gerar(){
     itemsFor('inter').filter(isOn).forEach(i=>out.push(b+i.t));
     S.extrasI.forEach(e=>out.push(b+e));
   } else {
-    if(blocosAtivos()){   // v100: parte geral + um bloco por região, cada um com o seu ASS
+    if(blocosAtivos()&&blocosSaida()){   // v100: alta / retorno em blocos — regiões primeiro, depois as linhas gerais e o ASS do plantão
+      if(S.discutido) out.push('DISCUTIDO E ORIENTADO POR '+A.tit+' '+(A.nome||LACUNA)+' EM '+dataBR(S.discData||hojeISO()));
+      S.blocos.forEach(x=>{ out.push(''); blocoSaidaTexto(x,b).forEach(l=>out.push(l)); });
+      out.push('');
+      const tira=['imob','carga','colddh','bota','botatala'].concat(S.blocos.some(retBloco)?['ret']:[]);
+      if(S.desf==='conserv'&&!S.imobTipo&&S.blocos.some(x=>x.imob)) out.push(b+'ORIENTO CUIDADOS COM A IMOBILIZAÇÃO');
+      itemsFor(S.desf).filter(isOn).filter(i=>!tira.includes(i.id.split(':')[1])).forEach(i=>out.push(b+i.t));
+      S.extras.forEach(e=>out.push(b+e));
+    } else if(blocosAtivos()){   // v100: parte geral + um bloco por região, cada um com o seu ASS
       out.push(b+'INTERNAÇÃO HOSPITALAR');
       if(temExposta()&&S.fase!=='completo') out.push(b+'ANTIBIOTICOTERAPIA');
       S.blocos.forEach((x,i)=>{ out.push(''); blocoTexto(x,i,i===S.blocos.length-1,b).forEach(l=>out.push(l)); });
@@ -1551,7 +1576,7 @@ $('manReg').addEventListener('change',()=>{$('manSide').disabled=!REG[$('manReg'
 // v100: tela dos blocos por região
 const CARGAS=['SEM CARGA ATÉ SEGUNDA ORDEM','CARGA PROPRIOCEPTIVA','CARGA PARCIAL','CARGA CONFORME DOR COM ANDADOR','CARGA TOTAL','CARGA EM RETROPÉ'];
 function renderBlocos(){
-  const box=$('blocosBox'), pode=S.desf==='intern'&&ehFinal()&&S.regs.length>=2;
+  const box=$('blocosBox'), pode=(S.desf==='intern'||blocosSaida())&&ehFinal()&&S.regs.length>=2;
   box.hidden=!pode; if(!pode) return;
   if(S.blocos.length) S.regs.forEach(r=>{ if(!S.blocos.some(b=>b.reg===r.k&&(b.side||'')===(r.side||''))) S.blocos.push(novoBloco(r)); });   // região nova depois de separar ganha bloco
   if(!S.blocos.length){ box.innerHTML='<div class="blkS"><span class="note" style="flex:1 1 260px">Mais de uma região: se cada uma tiver conduta ou assistente próprio, separe em blocos ("CONDUTA FÊMUR" … "ASS DR X").</span><button class="chip" data-blk="sep">Separar em blocos por região</button></div>'; return; }
@@ -1559,6 +1584,18 @@ function renderBlocos(){
   const sel=(i,k,ops,cur)=>'<select data-bi="'+i+'" data-bk="'+k+'"><option value="">—</option>'+ops.map(o=>'<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>').join('')+(cur&&!ops.includes(cur)?'<option selected>'+esc(cur)+'</option>':'')+'</select>';
   const inp=(i,k,v,ph,tipo)=>'<input type="'+(tipo||'text')+'" data-bi="'+i+'" data-bk="'+k+'" value="'+esc(v||'')+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+(k==='ass'?' list="dlAss" autocomplete="off"':'')+'>';
   const ai=anticIdx();
+  if(blocosSaida()){   // v100: alta / retorno — título, assistente só se for outro, imobilização, carga, coluna, retorno e outras linhas
+    const un=(i,k,cur)=>'<select data-bi="'+i+'" data-bk="'+k+'" class="w-un">'+['SEMANAS','DIAS','ATÉ SEGUNDA ORDEM'].map(o=>'<option'+(o===cur?' selected':'')+'>'+o+'</option>').join('')+'</select>';
+    box.innerHTML='<div class="blkS"><b style="font-size:14px">Conduta em '+S.blocos.length+' blocos</b><span class="note" style="flex:1 1 200px">Cada região com a sua imobilização e o seu retorno; analgesia, sinais de alarme e o ASS do plantão saem uma vez, no fim. Assistente no bloco só se for outro.</span><button class="chip" data-blk="unir">Voltar a uma conduta só</button></div>'+
+     S.blocos.map((b,i)=>'<div class="blk"><div class="bh">'+inp(i,'tit',b.tit)+'</div>'+
+      '<div class="row"><label class="fld w-md"><span>Assistente (só se for outro)</span>'+inp(i,'ass',b.ass,'O MESMO DO PLANTÃO')+'</label>'+(assProprio(b)?'<label class="fld"><span>Discutido em</span>'+inp(i,'disc',b.disc||S.discData||hojeISO(),'','date')+'</label>':'')+'</div>'+
+      '<div class="row"><label class="fld w-md"><span>Imobilização</span>'+sel(i,'imob',IMOB_REG[b.reg]||[],b.imob)+'</label><label class="fld" style="flex:0 1 90px"><span>Duração</span>'+inp(i,'imobSem',b.imobSem,'','number')+'</label><label class="fld"><span>Unidade</span>'+un(i,'imobUn',b.imobUn||'SEMANAS')+'</label>'+(blocoSeg(b)==='MMII'?'<label class="fld w-md"><span>Carga</span>'+sel(i,'carga',CARGAS,b.carga)+'</label>':'')+'</div>'+
+      (blocoSeg(b)==='COLUNA'?'<div class="row"><label class="item" style="font-size:14px"><input type="checkbox" data-bi="'+i+'" data-bk="col"'+(b.col?' checked':'')+'><span>DDH + movimento em bloco até segunda ordem</span></label></div>':'')+
+      '<div class="row"><label class="fld" style="flex:0 1 110px"><span>Retorno em (dias)</span>'+inp(i,'retDias',b.retDias,'','number')+'</label><label class="fld w-md"><span>Ambulatório</span>'+sel(i,'retAmb',AMBS.filter(Boolean),b.retAmb)+'</label><label class="fld"><span>Data</span>'+inp(i,'retData',b.retData,'','date')+'</label></div>'+
+      '<p class="note">Sem retorno no bloco, vale o retorno geral (seção de retorno, abaixo).</p>'+
+      '<div class="row"><label class="fld" style="flex:1 1 100%"><span>Outras linhas deste bloco</span><textarea data-bi="'+i+'" data-bk="extra" rows="2">'+esc(b.extra||'')+'</textarea></label></div></div>').join('');
+    return;
+  }
   box.innerHTML='<div class="blkS"><b style="font-size:14px">Conduta em '+S.blocos.length+' blocos</b><span class="note" style="flex:1 1 200px">INTERNAÇÃO sai antes dos blocos; analgesia, orientações e ciente no último. Cada bloco fecha com o ASS do seu assistente.</span><button class="chip" data-blk="unir">Voltar a uma conduta só</button></div>'+
    S.blocos.map((b,i)=>{const cir=b.cam==='cir', mmii=blocoSeg(b)==='MMII';
     return '<div class="blk"><div class="bh">'+inp(i,'tit',b.tit)+'</div>'+
@@ -1737,7 +1774,8 @@ function update(src){
   $('cirNomeFld').hidden=!(d==='intern'||d==='eletiva'); $('cirNomeFld').classList.toggle('vazio',!U(S.cirNome)); $('preopRow').hidden=d==='eletiva'?false:(d!=='intern'||!(C.includes('cir')||C.includes('rm'))); $('preopBox').hidden=!labsNaConduta(); if(document.activeElement!==$('labTxt2')) $('labTxt2').value=S.labTxt;
   $('eqRow').hidden=d!=='outraEq'||S.oeFecho==='nada';
   if(src!=='blk') renderBlocos();
-  if(blocosAtivos()){ ['internRow','preopRow','preopBox','intBox','leitoRow'].forEach(id=>$(id).hidden=true); $('ccFld').hidden=true; $('rchSeg').closest('.fld').hidden=true; }
+  if(blocosAtivos()&&blocosSaida()) $('cargaRow').hidden=true;
+  if(blocosAtivos()&&!blocosSaida()){ ['internRow','preopRow','preopBox','intBox','leitoRow'].forEach(id=>$(id).hidden=true); $('ccFld').hidden=true; $('rchSeg').closest('.fld').hidden=true; }
   else if($('rchSeg').closest('.fld').hidden) $('rchSeg').closest('.fld').hidden=false;
   renderAssUI(); renderRet();
   renderItems($('itemsIni'),'inicial');

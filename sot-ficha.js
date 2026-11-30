@@ -110,6 +110,7 @@
         linhas(b.residentes).forEach(function (l) { CB.push(l); });
         if (b.ass && b.ass.nome) CB.push('ASS ' + pessoa(b.ass));
       });
+      var fim = linhas(m.fim); if (fim.length) { CB.push(''); fim.forEach(function (l) { CB.push(marca(l, hifen)); }); }
       bloco(CB);
     }
     else if (cd.length || disc) bloco(['# CONDUTA'].concat(disc ? [disc] : [], cd.map(function (l) { return marca(l, hifen); })));
@@ -149,13 +150,13 @@
   var RE_REAV = /^\s*(?:AO\s+REAVALIAR|REAVALIO\s+PACIENTE|PACIENTE\s+REFERE\s+MELHORA|PACIENTE\s+NEGA\s+MELHORA)/i;
   var RE_RESULT = /^\s*(?:RADIOGRAFIAS?|RX|TC|TOMOGRAFIA|USG|ULTRASSONOGRAFIA|RM|RESSONANCIA|LABS?|EXAMES?\s+LABORATORIAIS|ECG)\b/;
   function novoMomento(emTempo) {
-    return { emTempo: !!emTempo, tipo: '', hma: [], ap: [], ef: [], resultados: [], reavaliacao: '', realizado: [], conduta: [], discutido: null, ass: null, residentes: [], blocos: [], geral: [], assGeral: null, outros: [] };
+    return { emTempo: !!emTempo, tipo: '', hma: [], ap: [], ef: [], resultados: [], reavaliacao: '', realizado: [], conduta: [], discutido: null, ass: null, residentes: [], blocos: [], geral: [], fim: [], assGeral: null, outros: [] };
   }
   function pessoaDe(tit, nome) { return { tit: A(tit).replace(/\./g, ''), nome: String(nome).trim().toUpperCase() }; }
   function fecha(M) {
     ['hma', 'ef'].forEach(function (k) { M[k] = M[k].join('\n').replace(/^\n+|\n+$/g, ''); });
     M.ap = M.ap.filter(Boolean);
-    ['realizado', 'conduta', 'resultados', 'outros', 'geral'].forEach(function (k) { M[k] = M[k].map(semMarca).filter(function (x) { return x.trim(); }); });
+    ['realizado', 'conduta', 'resultados', 'outros', 'geral', 'fim'].forEach(function (k) { M[k] = M[k].map(semMarca).filter(function (x) { return x.trim(); }); });
     M.blocos.forEach(function (b) { b.conduta = b.conduta.map(semMarca).filter(function (x) { return x.trim(); }); });
     if (G.SOTCAMPOS && M.ap.length) M.apCampos = G.SOTCAMPOS.ap(M.ap.join('\n'));
     M.final = !!M.ass;
@@ -166,7 +167,7 @@
     function abre(et) { if (M) Ms.push(fecha(M)); M = novoMomento(et); campo = et ? 'resultados' : null; B = null; }
     function poe(k, v) {
       if (k === 'hma' || k === 'ef') M[k].push(v);
-      else if (v.trim()) { M[k].push(v.trim()); if (k === 'conduta') (B ? B.conduta : M.geral).push(v.trim()); }   // v100: linha vai também para o bloco aberto (ou para a parte geral)
+      else if (v.trim()) { M[k].push(v.trim()); if (k === 'conduta') (B ? B.conduta : (M.blocos.length ? M.fim : M.geral)).push(v.trim()); }   // v100: depois dos blocos = linhas finais (alta/retorno)   // v100: linha vai também para o bloco aberto (ou para a parte geral)
     }
     for (var i = 0; i < L.length; i++) {
       var l = L[i], u = A(l).trim(), c = cabecalho(l), m, j;
@@ -178,7 +179,7 @@
       if (subCd(l) && campo !== 'hma' && campo !== 'hma0' && campo !== 'ef' && campo !== 'ap') {
         B = { titulo: semMarca(l).trim(), discutido: null, conduta: [], residentes: [], ass: null }; M.blocos.push(B); M.conduta.push(B.titulo); campo = 'conduta'; continue;
       }
-      if ((m = l.match(RE_ASS))) { var pa = pessoaDe(m[1], m[2]); M.ass = pa; if (B && B.discutido) { B.ass = pa; B = null; } else M.assGeral = pa; campo = null; continue; }   // o ASS é do bloco só quando o bloco tem o próprio "discutido"
+      if ((m = l.match(RE_ASS))) { var pa = pessoaDe(m[1], m[2]); M.ass = pa; if (B && B.discutido) { B.ass = pa; B = null; campo = 'conduta'; continue; } M.assGeral = pa; campo = null; continue; }   // v100: depois do ASS de um bloco a conduta continua (linhas finais da alta/retorno)   // o ASS é do bloco só quando o bloco tem o próprio "discutido"
       if ((campo === 'conduta' || campo === null) && residente(l)) { (B && B.discutido ? B.residentes : M.residentes).push(semMarca(l).trim()); continue; }   // v99
       var disc = null;
       for (j = 0; j < RE_DISC.length && !disc; j++) if ((m = l.match(RE_DISC[j]))) disc = { tit: A(m[1]).replace(/\./g, ''), nome: String(m[2]).trim().toUpperCase(), data: m[3] || '' };
@@ -350,6 +351,7 @@
     if (porBlocos(ult)) {   // v100: cada bloco leva o título e o "discutido" dele (sem ASS, como na evolução)
       cd = (ult.discutido ? [discTxt(ult.discutido)] : []).concat(linhas(ult.geral).map(function (l) { return '- ' + l; }));
       ult.blocos.forEach(function (b) { cd.push(b.titulo); if (b.discutido) cd.push(discTxt(b.discutido)); linhas(b.conduta).forEach(function (l) { cd.push('- ' + l); }); });
+      linhas(ult.fim).forEach(function (l) { cd.push('- ' + l); });
     } else cd = (ult.discutido ? [discTxt(ult.discutido)] : []).concat(ult.conduta.map(function (l) { return subCd(l) ? l : '- ' + l; }));
     if (cd.length) bloco(['CONDUTA'].concat(cd));
     return L.join('\n');

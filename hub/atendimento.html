@@ -243,7 +243,7 @@ function sugerir(ef){
 function semGustilo(ef){ return String(ef||'').replace(/\s*Fratura exposta Gustilo-Anderson [^.]*\(classificação preliminar\)\./gi,'').replace(/\s*FRATURA EXPOSTA GUSTILO-ANDERSON [^.]*\(CLASSIFICAÇÃO PRELIMINAR\)\./g,''); }
 var REAV=SOTFICHA.REAV;   // v89: frases da reavaliação vêm do motor (as mesmas do Condutas)
 // v100: a conduta vai inteira (blocos por região com assistente próprio, parte geral, R1/R2)
-function cdCopia(m,x){ ['blocos','geral','assGeral','residentes'].forEach(function(k){ if(x&&x[k]!=null) m[k]=x[k]; }); return m; }
+function cdCopia(m,x){ ['blocos','geral','fim','assGeral','residentes'].forEach(function(k){ if(x&&x[k]!=null) m[k]=x[k]; }); return m; }
 function juntar1(a,e,c){
   var A=a?SOTFICHA.ler(a).momentos[0]:null, C=c?SOTFICHA.ler(c):{momentos:[]};
   var m={tipo:(A&&A.tipo)||'ps', hma:A?A.hma:'', ap:A?A.ap:[], ef:semGustilo(e), resultados:[], outros:A?A.outros.slice():[], realizado:[], conduta:[]};

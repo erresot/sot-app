@@ -1,10 +1,10 @@
 # PLANO — SOT APP
 
-Situação em **30/11/2026 — v99 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **30/11/2026 — v100 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
-Tudo da v88 à v99 está publicado e espera o uso real. Anotar o que falhar e trazer print.
+Tudo da v88 à v100 está publicado e espera o uso real. Anotar o que falhar e trazer print.
 - [ ] Mini-kanban em 2 aparelhos (quadro + Drive, Atendimento ↔ quadro, print do kanban do hospital).
 - [ ] Impressão (folha de visita e relatórios).
 - [ ] Atendimento do PS completo (Anamnese → Exame → Condutas, um Copiar só) e o molde para a 1ª evolução.
@@ -14,6 +14,7 @@ Tudo da v88 à v99 está publicado e espera o uso real. Anotar o que falhar e tr
 - [ ] Edema em cruzes e frases do Exame do PS iguais às do Evoluir.
 - [ ] Ícones novos (claro e escuro) e barra "Ver texto · Copiar".
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
+- [ ] v100: conduta em blocos por região ("Separar em blocos" na internação; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
 - [ ] Atualizador de Internograma no uso real
 - [ ] Mapa: botão "Atualizar da Agenda, internograma e AMB Internação"; AMB Internação lendo pré-ops com erro de digitação ou exames entre parênteses (reler a ficha do 30/11 com "Ler") (v67–v70; 1º uso pode pedir a Google Docs API).
 
@@ -79,7 +80,7 @@ Tudo da v88 à v99 está publicado e espera o uso real. Anotar o que falhar e tr
   - **Levantamento (30/11, teste com texto fictício de 3 blocos e 3 assistentes):** o motor da ficha junta tudo num assistente só (fica o último) e o "Copiar" do Atendimento **tira os blocos JOELHO e OMBRO da conduta** (sobem para cima); o molde da 1ª evolução leva só o 1º bloco; o Novo Paciente lê a 1ª cirurgia (a 2ª vira texto) e o último assistente; o **AMB Internação perde a 2ª cirurgia**; Enfermaria (`proximaCx`/`propostaCx`) e linha do internograma pensam em uma cirurgia; Condutas, Pós-op e Retornos geram uma conduta/um procedimento/um retorno por texto.
   - **Decidido (30/11):** INTERNAÇÃO HOSPITALAR fica no 1º bloco; PRÉ-OPS e UTI vão no bloco da cirurgia que precisar deles (outra cirurgia pode pedir novo pré-op/UTI); nome do bloco livre: "CONDUTA <região>" com ou sem lado.
   - **Linha do internograma com várias condutas (decidido 30/11, opção 2 do protótipo `proto/linha_op2.png`):** coluna 4 = só a próxima cirurgia ("Dr X Orienta:" + cirurgia em negrito) e "(Depois: …)" para as seguintes; coluna 5 = um bloco por região — "Conduta Fêmur:" / "Discutido Com Dr X Em dd/mm" / "- linhas" / "- Ass Dr X", com "..." entre os blocos (como os colegas já escrevem).
-  - **Etapas propostas:** (1) ✅ v100: motor da ficha entende blocos com assistente próprio (nada se perde ao copiar/colar); (2) leitores: ✅ v100 Novo Paciente (opção 2) · ✅ v100 AMB (escolha da cirurgia do retorno) · ✅ v100 Enfermaria (próxima cirurgia não feita + lista na ficha); (3) ✅ v100 (1ª versão) Condutas geram os blocos na internação, botão "Separar em blocos por região" — **a discutir depois do uso** (outros desfechos, retorno por bloco, etc.); (4) Pós-op/Retornos com mais de um procedimento.
+  - **Etapas propostas:** (1) ✅ v100: motor da ficha entende blocos com assistente próprio (nada se perde ao copiar/colar); (2) leitores: ✅ v100 Novo Paciente (opção 2) · ✅ v100 AMB (escolha da cirurgia do retorno) · ✅ v100 Enfermaria (próxima cirurgia não feita + lista na ficha); (3) ✅ v100 (1ª versão) Condutas geram os blocos na internação; ✅ v101 também na alta e no retorno (assistente só se for outro; retorno por bloco ou geral), botão "Separar em blocos por região" — **a discutir depois do uso** (outros desfechos, retorno por bloco, etc.); (4) ~~Pós-op/Retornos com mais de um procedimento~~ — **não precisa (30/11):** duas cirurgias são em tempos diferentes (o texto do POI de cada uma vai para a evolução e é ajustado); retornos diferentes = dois papéis de retorno.
 - Mesma pasta: os 11 PDFs de internograma (15–24/11) **já foram usados** na validação do Atualizador (v68–v70: seções, fichas, contadores), mas ainda **não** para o estudo das datas de exame. As 292 fotos de pós-op **já foram usadas** à parte, quando o usuário fez o programa Pós-Op (outra conversa); os padrões vieram de lá.
 
 ### Modelos prontos do PS no Atendimento (ideia de 29/11 — **futuro**, guardado em Agilidade; o app já está carregado)
