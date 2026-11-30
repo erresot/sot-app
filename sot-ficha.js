@@ -63,7 +63,9 @@
     return linhas(ap);
   }
   function semMarca(l) { return String(l).replace(/^\s*[-–—•·]\s+/, ''); }
-  function marca(l, hifen) { l = semMarca(l); return hifen ? '- ' + l : l; }
+  // v99 (30/11): subtítulo por região e linha de residente — regra no motor base (sot-base.js)
+  var B0 = G.SOTBASE || require('./sot-base.js'), subCd = B0.subCd, residente = B0.residente;
+  function marca(l, hifen) { l = semMarca(l); return (hifen && !subCd(l)) ? '- ' + l : l; }
   function efLinhas(ef) {   // o título do Exame Físico vira o bloco "# EF"
     var L = linhas(ef);
     while (L.length && /^EXAME FISICO( ORTOPEDICO)?:?$/.test(A(L[0]).trim())) L.shift();
@@ -99,7 +101,9 @@
     if (cd.length || disc) bloco(['# CONDUTA'].concat(disc ? [disc] : [], cd.map(function (l) { return marca(l, hifen); })));
     if (m.emTempo && !res.length && B.length > 1) B.splice(0, 2, B[0] + '\n' + B[1]);   // em tempo sem resultado: sem "---" logo abaixo do cabeçalho
     var txt = B.join('\n' + SEP + '\n');
-    if (m.ass && m.ass.nome) txt += '\n\nASS ' + pessoa(m.ass);
+    var rs = linhas(m.residentes);
+    if (m.ass && m.ass.nome) txt += '\n\n' + (rs.length ? rs.join('\n') + '\n' : '') + 'ASS ' + pessoa(m.ass);
+    else if (rs.length) txt += '\n\n' + rs.join('\n');
     return txt;
   }
 
@@ -131,7 +135,7 @@
   var RE_REAV = /^\s*(?:AO\s+REAVALIAR|REAVALIO\s+PACIENTE|PACIENTE\s+REFERE\s+MELHORA|PACIENTE\s+NEGA\s+MELHORA)/i;
   var RE_RESULT = /^\s*(?:RADIOGRAFIAS?|RX|TC|TOMOGRAFIA|USG|ULTRASSONOGRAFIA|RM|RESSONANCIA|LABS?|EXAMES?\s+LABORATORIAIS|ECG)\b/;
   function novoMomento(emTempo) {
-    return { emTempo: !!emTempo, tipo: '', hma: [], ap: [], ef: [], resultados: [], reavaliacao: '', realizado: [], conduta: [], discutido: null, ass: null, outros: [] };
+    return { emTempo: !!emTempo, tipo: '', hma: [], ap: [], ef: [], resultados: [], reavaliacao: '', realizado: [], conduta: [], discutido: null, ass: null, residentes: [], outros: [] };
   }
   function pessoaDe(tit, nome) { return { tit: A(tit).replace(/\./g, ''), nome: String(nome).trim().toUpperCase() }; }
   function fecha(M) {
@@ -156,6 +160,7 @@
       if (c && c[0].indexOf('tipo:') === 0) { M.tipo = c[0].slice(5); if (!tipo) tipo = M.tipo; campo = 'hma0'; continue; }
       if (c) { campo = c[0]; if (c[1]) poe(campo, c[1]); continue; }
       if ((m = l.match(RE_ASS))) { M.ass = pessoaDe(m[1], m[2]); campo = null; continue; }
+      if ((campo === 'conduta' || campo === null) && residente(l)) { M.residentes.push(semMarca(l).trim()); continue; }   // v99
       var disc = null;
       for (j = 0; j < RE_DISC.length && !disc; j++) if ((m = l.match(RE_DISC[j]))) disc = { tit: A(m[1]).replace(/\./g, ''), nome: String(m[2]).trim().toUpperCase(), data: m[3] || '' };
       if (disc) { M.discutido = disc; if (campo !== 'conduta' && M.conduta.length === 0) campo = 'conduta'; continue; }
@@ -322,12 +327,12 @@
     Ms.forEach(function (m) { m.resultados.forEach(function (l) { if (/^\s*LABS?\b/i.test(l)) labs.push(l); else rx.push((hoje && !/\d{2}\/\d{2}\/\d{4}/.test(l) ? hoje + ': ' : '') + l); }); });
     if (rx.length) bloco(['RADIOGRAFIA'].concat(rx));
     bloco(labs);
-    var cd = (ult.discutido ? ['DISCUTIDO E ORIENTADO POR ' + pessoa(ult.discutido) + (ult.discutido.data ? ' EM ' + ult.discutido.data : '')] : []).concat(ult.conduta.map(function (l) { return '- ' + l; }));
+    var cd = (ult.discutido ? ['DISCUTIDO E ORIENTADO POR ' + pessoa(ult.discutido) + (ult.discutido.data ? ' EM ' + ult.discutido.data : '')] : []).concat(ult.conduta.map(function (l) { return subCd(l) ? l : '- ' + l; }));
     if (cd.length) bloco(['CONDUTA'].concat(cd));
     return L.join('\n');
   }
 
-  var API = { escrever: escrever, ler: ler, pendencias: pendencias, coluna: coluna, regioes: regioes, eventos: eventos, mecanismo: mecanismo, molde: molde, hmaMolde: hmaMolde, PARAGRAFO: PARAGRAFO, CAB: CAB, REAV: REAV, REGIOES: REGIOES };
+  var API = { subCd: subCd, residente: residente, escrever: escrever, ler: ler, pendencias: pendencias, coluna: coluna, regioes: regioes, eventos: eventos, mecanismo: mecanismo, molde: molde, hmaMolde: hmaMolde, PARAGRAFO: PARAGRAFO, CAB: CAB, REAV: REAV, REGIOES: REGIOES };
   G.SOTFICHA = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof self !== 'undefined' ? self : this);

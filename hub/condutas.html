@@ -425,7 +425,7 @@ details.lab textarea{width:100%;margin-top:6px;padding:8px 10px;font-family:var(
         <label class="fld w-lg req" id="cirNomeFld"><span>Cirurgia</span><input type="text" id="cirNome" placeholder="Ex.: osteossíntese de fêmur à direita"></label>
         <label class="item" style="font-family:var(--f-body);font-size:14px"><input type="checkbox" id="urg"><span>Urgência</span></label>
         <label class="fld" id="cirDataFld"><span>Data da cirurgia</span><input type="date" id="cirData"></label>
-        <span class="note" id="cirNote">Sem data: "DATA A DEFINIR" · urgência sem data: hoje · urgência com data: "DE URGÊNCIA EM dd/mm/aaaa"</span>
+        <span class="note" id="cirNote">Sem data: "DATA A DEFINIR" · urgência sem data: hoje · urgência com data: "NA URGÊNCIA EM dd/mm/aaaa"</span>
       </div>
       <div class="row" id="preopRow"><div class="fld"><span>Pré-operatórios (laboratoriais)</span><div class="seg" id="preopSeg"><button data-v="sol">Solicitar</button><button data-v="sold">Solicitados</button><button data-v="chk">Checar</button><button data-v="ok">Já saíram</button></div></div></div>
       <div class="labrow" id="preopBox" hidden><div class="exh"><b>Laboratoriais do pré-operatório</b></div>
@@ -440,7 +440,7 @@ details.lab textarea{width:100%;margin-top:6px;padding:8px 10px;font-family:var(
         <div class="fld"><span>ECG</span><div class="seg" id="ecgSeg"><button data-v="SOLICITAR">Solicitar</button><button data-v="SOLICITADO">Solicitado</button><button data-v="CHECAR">Checar</button></div></div>
         <div class="fld"><span>RX de tórax</span><div class="seg" id="rxtSeg"><button data-v="SOLICITAR">Solicitar</button><button data-v="SOLICITADO">Solicitado</button><button data-v="CHECAR">Checar</button></div></div>
         <div class="fld"><span>RCH</span><div class="seg" id="rchSeg"><button data-v="SOLICITAR">Solicitar</button><button data-v="SOLICITADO">Solicitado</button><button data-v="CHECAR">Checar</button></div></div>
-        <div class="fld" id="ccFld"><span>Aviso CC</span><div class="seg" id="ccSeg"><button data-v="0">Fazer</button><button data-v="1">OK</button></div></div>
+        <div class="fld" id="ccFld"><span>Aviso CC</span><div class="seg" id="ccSeg"><button data-v="FAZER">Fazer</button><button data-v="OK">OK</button><button data-v="NO OPERA">No opera</button></div></div>
       </div>
       <div class="row" id="avalRow">
         <div class="fld"><span>Avaliação cardiológica</span><select id="cardio"><option>SOLICITAR</option><option>SOLICITADA</option><option>CHECAR</option><option>BAIXO RISCO</option><option>RISCO MODERADO</option><option>ALTO RISCO</option><option>OK</option></select></div>
@@ -500,6 +500,13 @@ details.lab textarea{width:100%;margin-top:6px;padding:8px 10px;font-family:var(
       </div>
       <div class="chips" id="assPick" style="margin-top:6px"></div>
       <p class="note" id="assNote"></p>
+      <details class="more" id="resBox"><summary>Residentes R1 / R2 (opcional)</summary>
+        <div class="row" style="margin-top:6px">
+          <label class="fld w-md"><span>R1</span><input type="text" id="r1" placeholder="NOME DO R1" autocomplete="off"></label>
+          <label class="fld w-md"><span>R2</span><input type="text" id="r2" placeholder="NOME DO R2" autocomplete="off"></label>
+        </div>
+        <p class="note">Sai só na conduta final, logo acima do ASS. Fica guardado no aparelho durante o plantão.</p>
+      </details>
       <div class="row">
         <label class="fld w-lg"><span>Paciente já tem assistente responsável ("dono")? — opcional</span><input type="text" id="dono" list="dlAss" placeholder="DEIXE EM BRANCO SE FOR O MESMO" autocomplete="off"></label>
       </div>
@@ -599,12 +606,12 @@ function blank(){return{
  pr:{}, nvPre:'', nvPreTxt:'', nvPos:'', nvPosTxt:'', interc:'', intercTxt:'', prHora:'',
  sol:[], agu:[], aguEq:'',
  discData:'', cirNome:'', preop:'chk', desf:'alta', inter:'', motTipo:'', colRest:'', carga:'', urg:false, cirData:'', equipe:'', motAval:'', obsH:'', transfTipo:'cross', transfPara:'',
- cam:['cir'], eqProg:'', idade:'', cmbEl:'', ecgSt:'SOLICITAR', rxtSt:'SOLICITAR', rchSt:'SOLICITAR', cardio:'SOLICITAR', cardioObs:'', anest:'SOLICITAR', anestObs:'', ccOk:false, oeFecho:'nova', eletCam:'A', mucEl:'', espOn:false, espEq:'ANESTESIA', espData:'', espMed:'', espDia:'',
+ cam:['cir'], eqProg:'', idade:'', cmbEl:'', ecgSt:'SOLICITAR', rxtSt:'SOLICITAR', rchSt:'SOLICITAR', cardio:'SOLICITAR', cardioObs:'', anest:'SOLICITAR', anestObs:'', ccSt:'FAZER', oeFecho:'nova', eletCam:'A', mucEl:'', espOn:false, espEq:'ANESTESIA', espData:'', espMed:'', espDia:'',
  ret:{dias:'7', dia:0, amb:'', para:null, discEq:'', foraOff:false, assIdx:0, donoIdx:0, diaEsc:0},
- chk:{}, extras:[], extrasI:[], extrasIni:[], ass:'', discutido:false, dono:'', hifen:true, sepTraco:true
+ chk:{}, extras:[], extrasI:[], extrasIni:[], ass:'', r1:'', r2:'', discutido:false, dono:'', hifen:true, sepTraco:true
 };}
 let S=blank();
-try{const a=JSON.parse(localStorage.getItem('cd_plantao')||'null');if(a&&Date.now()-a.t<14*3600e3){S.ass=a.ass||'';S.discutido=!!a.disc;}}catch(e){}
+try{const a=JSON.parse(localStorage.getItem('cd_plantao')||'null');if(a&&Date.now()-a.t<14*3600e3){S.ass=a.ass||'';S.discutido=!!a.disc;S.r1=a.r1||'';S.r2=a.r2||'';}}catch(e){}
 
 /* ---------- Texto ---------- */
 const U=s=>(s||'').toString().replace(/[ \t]+/g,' ').trim().toUpperCase();   // espaços repetidos digitados sem querer viram um só
@@ -707,6 +714,9 @@ function textoPaciente(){
 /* --- cirurgia: quando (regra do serviço, 26/11/2026) ---
    urgência sem data = hoje · hoje: manter jejum, heparina não passa · amanhã: jejum a partir das 23 h, heparina suspensa (não passa hoje)
    depois de amanhã ou mais: heparina passa hoje e é suspensa na véspera */
+// v99 (30/11): UTI já vem marcada com 65 anos ou mais (idade da Anamnese/campo Idade) ou cirurgia grande (dá para desmarcar)
+const CIR_GRANDE=/ARTROPLAST|PROTESE|\bAT[QJO]\b|\bPT[QJO]\b|REVISAO|BACIA|ACETABUL|PELV|SINFISE|SACR|ILIACO|ARTRODESE|DESCOMPRESS|CORPECTOM|LAMINECTOM|COLUNA|VERTEBR|AMPUTA|DESARTICUL|TUMOR|RESSECCAO|PERIPROT/;
+function utiSugerida(){ return (+S.idade>=65)||CIR_GRANDE.test(SOTBASE.A(S.cirNome||'')); }
 function cirQuando(){
   if(S.urg&&!S.cirData) return {q:'hoje'};
   if(!S.cirData) return {q:'indef'};
@@ -716,9 +726,13 @@ function cirQuando(){
 }
 function cirLinha(){
   if(S.urg&&luxSemSucesso()&&U(S.cirNome)===U(luxCirNome())) return U(S.cirNome)+' EM CENTRO CIRÚRGICO NA URGÊNCIA'+(S.cirData?' EM '+dataBR(S.cirData):'');   // v90
-  const nome=' ('+(U(S.cirNome)||LACUNA)+')';
-  if(S.urg) return 'PROCEDIMENTO CIRÚRGICO DE URGÊNCIA'+nome+(S.cirData?' EM '+dataBR(S.cirData):'');
-  return 'PROCEDIMENTO CIRÚRGICO'+nome+' EM '+(S.cirData?dataBR(S.cirData):'DATA A DEFINIR');
+  // v99 (30/11): com o nome preenchido, a linha começa pelo nome da cirurgia, como nas fichas reais ("OSTEOSSÍNTESE DE FÊMUR … EM dd/mm/aaaa")
+  const nm=U(S.cirNome);
+  if(!nm){ const nome=' ('+LACUNA+')';
+    if(S.urg) return 'PROCEDIMENTO CIRÚRGICO DE URGÊNCIA'+nome+(S.cirData?' EM '+dataBR(S.cirData):'');
+    return 'PROCEDIMENTO CIRÚRGICO'+nome+' EM '+(S.cirData?dataBR(S.cirData):'DATA A DEFINIR'); }
+  if(S.urg) return nm+' NA URGÊNCIA'+(S.cirData?' EM '+dataBR(S.cirData):'');
+  return nm+' EM '+(S.cirData?dataBR(S.cirData):'DATA A DEFINIR');
 }
 // v85: medicamentos de atenção para a cirurgia (mesmo filtro do AMB Internação)
 const medSusp=()=>window.SOTMED&&U(S.mucEl)?SOTMED.achar(S.mucEl).filter(r=>r.k!=='heparina'):[];
@@ -910,6 +924,22 @@ function itemsFor(key){
       add('rmsol','SOLICITO RESSONÂNCIA MAGNÉTICA DE '+regsTxt()+' (AGENDAR)',true);
       add('rmag','AGUARDANDO REALIZAÇÃO DE RESSONÂNCIA MAGNÉTICA',true);
     }
+    // v99 (30/11): ordem das fichas reais — cirurgia → pré-operatórios → RCH → UTI → aviso CC → imobilização/carga/anticoagulação → orientações
+    if(cir){
+      if(S.preop==='sol') add('preop','PRÉ-OPERATÓRIOS (SOLICITAR)',true);
+      else if(S.preop==='sold') add('preop','PRÉ-OPERATÓRIOS (SOLICITADOS)',true);   // v87: mesmos estados das avaliações
+      else if(S.preop==='ok') labsPreop().forEach((l,i)=>add('preop'+(i||''),l,true));
+      else add('preop','PRÉ-OPERATÓRIOS (CHECAR)',true);
+      const maior=SOTMED.maior45(S.idade);
+      add('ecg','ECG ('+(S.ecgSt||'SOLICITAR')+')',precisaECG());add('rxt','RX DE TÓRAX ('+(S.rxtSt||'SOLICITAR')+')',precisaECG());   // v87: RX de tórax logo abaixo do ECG, mesma regra
+      add('cardio',avalTxt('AVALIAÇÃO CARDIOLÓGICA',S.cardio,S.cardioObs),maior||cardiop());
+      add('anest',avalTxt('AVALIAÇÃO ANESTÉSICA',S.anest,S.anestObs),maior);
+      add('rch','RCH ('+(S.rchSt||'SOLICITAR')+')',true);   // RCH sempre na cirurgia
+      add('uti','UTI (SOLICITAR)',utiSugerida());   // v99: já marcada com 65 anos ou mais ou cirurgia grande
+      if(definida) add('cc',S.ccSt==='OK'?'AVISO CC OK':'AVISO CC ('+(S.ccSt||'FAZER')+')',true);   // aviso CC só com a cirurgia definida · v99: FAZER · OK · NO OPERA
+    } else if(rm){
+      if(S.preop==='chk') add('rmlab','EXAMES LABORATORIAIS (CHECAR)',false);
+    }
     if(S.imobTipo) add('tala','MANTER '+imobL(S.imobTipo)+' ATÉ SEGUNDA ORDEM',true);   // nem todo paciente usa tala
     colunaItens(add);
     if(!temReg()||temMMII()) add('carga','SEM CARGA ATÉ SEGUNDA ORDEM',true);
@@ -922,21 +952,6 @@ function itemsFor(key){
     else add('jej','ORIENTO JEJUM',false);
     if(cir&&window.SOTMED) medLinhas(add,true);   // v87: sugestões de medicamentos (vêm desligadas)
     add('analg','ANALGESIA CONFORME PRESCRIÇÃO',true);
-    if(cir){
-      if(S.preop==='sol') add('preop','PRÉ-OPERATÓRIOS (SOLICITAR)',true);
-      else if(S.preop==='sold') add('preop','PRÉ-OPERATÓRIOS (SOLICITADOS)',true);   // v87: mesmos estados das avaliações
-      else if(S.preop==='ok') labsPreop().forEach((l,i)=>add('preop'+(i||''),l,true));
-      else add('preop','PRÉ-OPERATÓRIOS (CHECAR)',true);
-      const maior=SOTMED.maior45(S.idade);
-      add('ecg','ECG ('+(S.ecgSt||'SOLICITAR')+')',precisaECG());add('rxt','RX DE TÓRAX ('+(S.rxtSt||'SOLICITAR')+')',precisaECG());   // v87: RX de tórax logo abaixo do ECG, mesma regra
-      add('cardio',avalTxt('AVALIAÇÃO CARDIOLÓGICA',S.cardio,S.cardioObs),maior||cardiop());
-      add('anest',avalTxt('AVALIAÇÃO ANESTÉSICA',S.anest,S.anestObs),maior);
-      add('rch','RCH ('+(S.rchSt||'SOLICITAR')+')',true);   // RCH sempre na cirurgia
-      add('uti','UTI (SOLICITAR)',false);
-      if(definida) add('cc',S.ccOk?'AVISO CC OK':'AVISO CC (FAZER)',true);   // aviso CC só com a cirurgia definida
-    } else if(rm){
-      if(S.preop==='chk') add('rmlab','EXAMES LABORATORIAIS (CHECAR)',false);
-    }
     if(!exp&&!pOn('regul')&&!C.includes('inf')) add('atbg','ANTIBIOTICOTERAPIA',false);
     add('orient','ORIENTAÇÕES GERAIS',true);
     add('ciente',cienteTxt(true),true);
@@ -1053,6 +1068,8 @@ function assNome(txt,idx){
   const R=resolve(txt,idx); const q=ESC.quem(txt,R.p||null);   // v92: assinatura padrão no motor da escala (DR · DRA · EQUIPE)
   return {nome:q.nome, tit:q.tit};
 }
+// v99 (30/11): residentes do plantão — opcional; sai só na conduta final, logo acima do ASS ("R1 NOME" / "R2 NOME")
+function residentes(){ return [['R1',S.r1],['R2',S.r2]].filter(x=>U(x[1])).map(x=>x[0]+' '+U(x[1]).replace(/^R[1-6]\s+/,'')); }
 function gerar(){
   const b=S.hifen?'- ':'', sep=S.sepTraco?'---':'';
   const out=[];
@@ -1060,7 +1077,7 @@ function gerar(){
   // conduta inicial e intermediária não levam assistente; na final, "DISCUTIDO E ORIENTADO POR DR X EM dd/mm/aaaa" é a 1ª linha da conduta
   // (na internação, sempre) e a assinatura vem separada por uma linha em branco
   const A=assNome(S.ass,S.ret.assIdx);
-  const fecho=()=>{if(!ehFinal())return; out.push(''); out.push('ASS '+A.tit+' '+(A.nome||LACUNA));};
+  const fecho=()=>{if(!ehFinal())return; out.push(''); residentes().forEach(l=>out.push(l)); out.push('ASS '+A.tit+' '+(A.nome||LACUNA));};   // v99: R1/R2 (opcional) logo acima do ASS
   const realizado=L=>{if(!L.length)return; out.push('REALIZADO:'); L.forEach(l=>out.push(b+l)); if(sep) out.push(sep);};
   if(comInicial()){
     const its=itemsFor('inicial').filter(isOn);
@@ -1108,18 +1125,19 @@ const syncReav=segBind('reavSeg',()=>S.reav,v=>S.reav=v);
 const syncRch=segBind('rchSeg',()=>S.rchSt,v=>S.rchSt=v);
 const syncEcg=segBind('ecgSeg',()=>S.ecgSt,v=>S.ecgSt=v);
 const syncRxt=segBind('rxtSeg',()=>S.rxtSt,v=>S.rxtSt=v);
-const syncCC=segBind('ccSeg',()=>S.ccOk?'1':'0',v=>S.ccOk=v==='1');
+const syncCC=segBind('ccSeg',()=>S.ccSt||'FAZER',v=>S.ccSt=v);
 const syncOe=segBind('oeSeg',()=>S.oeFecho,v=>S.oeFecho=v);
 const syncEl=segBind('elSeg',()=>S.eletCam,v=>S.eletCam=v);
 $('camSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const v=b.dataset.v;S.cam=(S.cam||['cir']).slice();const i=S.cam.indexOf(v);if(i>=0){if(S.cam.length>1)S.cam.splice(i,1);}else S.cam.push(v);update();});
 $('transfPara2').addEventListener('input',e=>{S.transfPara=e.target.value;update();});
 const syncRetDia=segBind('retDiaSeg',()=>S.ret.dia,v=>{S.ret.dia=+v;});
 
-const TXT=['mucEl','espEq','espData','espMed','espDia','eqProg','idade','cardio','cardioObs','anest','anestObs','discData','iniMed','achLivre','resExtra','labTxt','imobTipo','imobSem','imobUn','imob2','imob2Sem','imob2Un','nvPre','nvPreTxt','nvPos','nvPosTxt','interc','intercTxt','prHora','aguEq','carga','cirData','cirNome','equipe','motAval','obsH','transfPara','ass','dono'];
+const TXT=['mucEl','espEq','espData','espMed','espDia','eqProg','idade','cardio','cardioObs','anest','anestObs','discData','iniMed','achLivre','resExtra','labTxt','imobTipo','imobSem','imobUn','imob2','imob2Sem','imob2Un','nvPre','nvPreTxt','nvPos','nvPosTxt','interc','intercTxt','prHora','aguEq','carga','cirData','cirNome','equipe','motAval','obsH','transfPara','ass','dono','r1','r2'];
 const CHK=['espOn','labExt','melhora','discutido','hifen','sepTraco','expIni','urg','pedi','leito'];
 TXT.forEach(id=>{const el=$(id);const h=(ev)=>{ if(ev&&ev.type==='change'&&el.value===el._ult) return; el._ult=el.value; if(id==='iniMed') S.ini.med=el.value; else S[id]=el.value;
   if(id==='imobTipo'&&el.value&&!S.procs.imob){S.procs.imob=true;}
   if(id==='ass'){S.ret.assIdx=0;guardaPlantao();}
+  if(id==='r1'||id==='r2') guardaPlantao();
   if(id==='dono') S.ret.donoIdx=0;
   update(id);};
   el.addEventListener('input',h); el.addEventListener('change',h);});
@@ -1340,7 +1358,7 @@ $('retDias').addEventListener('input',e=>{S.ret.dias=e.target.value;update('retD
 $('retAmb').addEventListener('change',e=>{S.ret.amb=e.target.value;update();});
 $('discEq').addEventListener('change',e=>{S.ret.discEq=e.target.value;update();});
 $('foraOn').addEventListener('change',e=>{S.ret.foraOff=!e.target.checked;update();});
-function guardaPlantao(){try{localStorage.setItem('cd_plantao',JSON.stringify({ass:S.ass,disc:S.discutido,t:Date.now()}));}catch(e){}}
+function guardaPlantao(){try{localStorage.setItem('cd_plantao',JSON.stringify({ass:S.ass,disc:S.discutido,r1:S.r1,r2:S.r2,t:Date.now()}));}catch(e){}}
 
 function writeForm(){
   TXT.forEach(id=>{const el=$(id);const v=id==='iniMed'?S.ini.med:S[id];if(el.value!==String(v??'')) el.value=v??'';el._ult=el.value;});
@@ -1546,7 +1564,7 @@ const PRE={
  limpar:()=>{}
 };
 document.querySelector('.presets').addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;
-  const keep={ass:S.ass,discutido:S.discutido,hifen:S.hifen,sepTraco:S.sepTraco,atb12:S.atb12,atb3:S.atb3};
+  const keep={ass:S.ass,r1:S.r1,r2:S.r2,discutido:S.discutido,hifen:S.hifen,sepTraco:S.sepTraco,atb12:S.atb12,atb3:S.atb3};
   S=Object.assign(blank(),keep); PRE[b.dataset.preset](); writeForm(); update();});
 
 /* Compatibilidade: quando a região muda, o que deixou de combinar sai e o app avisa */

@@ -134,6 +134,9 @@ O **Mapa Cirúrgico** (`hub/mapa.html`) não aparece na lista do OrthoHub: abre 
 | Em tempo final | `# EM TEMPO #` + visto + `REALIZADO:` + `# CONDUTA` (1ª linha `DISCUTIDO E ORIENTADO POR DR X EM dd/mm/aaaa` quando marcado; na internação, sempre) + `ASS DR X`. Desfechos (v84): alta · retorno · internação (ordem fixa, caminhos cirurgia/equipe/infecção/ressonância, estados de RCH/avaliações/aviso CC) · outra equipe · transferência (CROSS) · cirurgia eletiva A/B (v87: ordem do serviço — cirurgia, imobilização com lado, sem carga, pré-op, avaliações/RCH, heparina só com imobilização de MMII ou sem carga, retorno, analgesia, ciente, `RETORNAR AO PS SE NECESSÁRIO` por último). Imobilização sempre com o lado. ECG pré-op (> 45 anos ou cardiopatia, motor `SOTMED.ecg`) na internação com cirurgia, na eletiva e nos checklists pré-op. |
 | Completo | `# CONDUTA` + `# EM TEMPO #` + conduta final num texto só; assinatura uma vez |
 
+- **Internação (v99, padrão das fichas reais, 30/11):** cirurgia pelo nome (`OSTEOSSÍNTESE DE FÊMUR PROXIMAL À ESQUERDA EM dd/mm/aaaa`; sem data `EM DATA A DEFINIR`; urgência `NA URGÊNCIA`; sem nome continua a lacuna `PROCEDIMENTO CIRÚRGICO (___)`); ordem DISCUTIDO → INTERNAÇÃO → cirurgia/caminho → pré-op → ECG/RX tórax/avaliações → RCH → UTI → AVISO CC → imobilização/coluna/sem carga/anticoagulação/jejum/analgesia → orientações → ciente; **AVISO CC** FAZER · OK · NO OPERA; **UTI** já marcada com 65 anos ou mais ou cirurgia grande (`CIR_GRANDE`: artroplastia/prótese, revisão, bacia/acetábulo, coluna, amputação, tumor, periprotética).
+- **Residentes R1/R2 (v99):** caixa recolhida na assinatura; saem só na conduta final, logo acima do ASS (`R1 NOME` / `R2 NOME`), lembrados no plantão (`cd_plantao`).
+- **Linhas especiais entendidas por todos (v99, `SOTBASE.subCd` / `SOTBASE.residente`):** subtítulo por região (`CONDUTA COLUNA`, `CONDUTA FÊMUR`, `CONDUTA ÚMERO DIREITO`) fica na conduta sem marcador "- "; `R1 NOME` vai antes do ASS. Ficha (`sot-ficha.js`: ler/escrever/molde), Novo Paciente e AMB Internação usam a mesma regra.
 - Retorno: dia pelo assistente ("dono" do paciente tem prioridade); "Mandar para o dia da equipe" acrescenta `DISCUTIR COM EQUIPE ___`; texto do paciente "… às 7 horas. Ambulatório Mário Covas".
 - "RETORNAR AO PS SE NECESSÁRIO" + sinais de alarme em toda saída do paciente.
 - **Anticoagulação profilática** destacada quando há imobilização de membro inferior ou "sem carga" (a dose fica na prescrição).
@@ -237,7 +240,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `sot-escala.js` | **Motor** · escala do ambulatório |
 | `sot-exames.js` | **Motor** · exames laboratoriais (formatação e leitura) |
 | `sot-mat.js` | **Motor** · material externo no exame físico (FK, fixadores, trações) — v90 |
-| `sot-base.js` | **Motor** · tirar acento, proteger HTML, juntar listas pelo id — v92. Carregar antes dos outros |
+| `sot-base.js` | **Motor** · tirar acento, proteger HTML, juntar listas pelo id — v92; linhas especiais da conduta (`subCd`, `residente`) — v99. Carregar antes dos outros |
 | `sot-regioes.js` | **Motor** · regiões (nome, gênero, lado, segmento, reconhecimento, tradução Anamnese/Condutas/Exame) — v92 |
 | `sot-frases.js` | **Motor** · banco de frases do Evoluir (glossário) e imobilizações conhecidas — v92 |
 | `sot-imob.js` | **Motor** · imobilizações por segmento/região, regra da heparina, abreviações — v92 |

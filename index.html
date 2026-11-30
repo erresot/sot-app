@@ -654,7 +654,7 @@ html.escuro{--presc:#c7a2ff;--presc2:#2a2142}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v98</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v99</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -697,7 +697,13 @@ function juntarPorId(a, b) {
   [].concat(a || [], b || []).forEach(function (x) { if (!x || !x.id) return; var y = M[x.id]; if (!y || (x.em || 0) > (y.em || 0)) M[x.id] = x; });
   return Object.keys(M).map(function (k) { return M[k]; });
 }
-G.SOTBASE = { semAcento: semAcento, A: A, low: low, esc: esc, juntarPorId: juntarPorId };
+// v99 (30/11): linhas especiais da conduta, entendidas igual por todos (ficha, Atendimento, Novo Paciente, AMB Internação):
+// subCd → subtítulo por região ("CONDUTA COLUNA", "CONDUTA FÊMUR", "CONDUTA ÚMERO DIREITO"); residente → "R1 NOME" / "R1 X + R2 Y" (vai antes do ASS)
+var RE_SUBCD = /^\s*(?:[-–—•·]\s+)?(?:CONDUTA|CD)\s+(?:(?:DE|DO|DA|DOS|DAS)\s+)?(?:COLUNA|CERVICAL|TORACICA|TORACOLOMBAR|LOMBAR|SACR\w*|COCCIX|BACIA|PELVE|ACETABULO|QUADRIL|FEMUR|COXA|JOELHO|PATELA|PLATO|TIBIA|FIBULA|PERNA|PILAO|TORNOZELO|MALEOLO|PES?|CALCANEO|TALUS|HALUX|OMBRO|CLAVICULA|ESCAPULA|UMERO|BRACO|COTOVELO|OLECRANO|RADIO|ULNA|ANTEBRACO|PUNHO|ESCAFOIDE|MAOS?|DEDOS?|POLEGAR|METACARP\w*|METATARS\w*|FALANGE\w*|MMSS|MMII|MSD|MSE|MID|MIE|MEMBRO\b[^:]{0,20})\b[A-Z /\-]{0,30}:?\s*$/;
+var RE_RES = /^\s*(?:[-–—•·]\s+)?R[1-6]\s*[:\-]?\s+[A-Z]/;
+function subCd(l) { return RE_SUBCD.test(A(l)) && String(l).trim().length <= 50; }
+function residente(l) { return RE_RES.test(A(l)) && String(l).trim().length <= 60; }
+G.SOTBASE = { semAcento: semAcento, A: A, low: low, esc: esc, juntarPorId: juntarPorId, subCd: subCd, residente: residente };
 if (typeof module !== 'undefined' && module.exports) module.exports = G.SOTBASE;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -3082,7 +3088,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '98';
+var VERSAO = '99';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -4697,7 +4703,9 @@ function agendaVisual(c) {
     '<div class="agseg"><button class="' + (AG_VISTA === 'dia' ? 'on' : '') + '" data-agvista="dia">Dia</button><button class="' + (AG_VISTA === 'semana' ? 'on' : '') + '" data-agvista="semana">Semana</button></div></div>' +
     '<button class="btn" data-agmapa="' + (AG_VISTA === 'dia' ? AG_DIA : addDias(hoje, 1)) + '" style="width:100%;margin:0 0 10px">🗺 Mapa cirúrgico — ' + (AG_VISTA === 'dia' ? brCurto(AG_DIA) : 'amanhã (' + brCurto(addDias(hoje, 1)) + ')') + '</button>';
   var nAmb = AG_VISTA === 'dia' ? ambDoDia(AG_DIA).length : 0;   // v74: um botão para copiar as linhas de todos os ambulatoriais do dia
-  if (nAmb) h += '<button class="btn ghost" data-igcopytodos="' + AG_DIA + '" style="width:100%;margin:0 0 10px">📋 Copiar as ' + nAmb + ' linha' + (nAmb > 1 ? 's' : '') + ' dos ambulatoriais (para o internograma)</button>';
+  if (nAmb) h += '<button class="btn ghost" data-igcopytodos="' + AG_DIA + '" style="width:100%;margin:0 0 10px">📋 Copiar as ' + nAmb + ' linha' + (nAmb > 1 ? 's' : '') + ' dos ambulatoriais (para o internograma)</button>' +
+    // v99 (30/11): o Google Docs não cria linhas ao colar dentro da tabela — escreve por cima das de baixo
+    '<div class="hint" style="margin:-4px 0 10px">⚠ No Doc, antes de colar: selecione ' + nAmb + ' linha' + (nAmb > 1 ? 's' : '') + ' da tabela → botão direito → <b>Inserir ' + (nAmb > 1 ? nAmb + ' linhas' : 'linha') + ' abaixo</b>; depois clique na 1ª célula vazia e cole. Colar sem as linhas vazias <b>escreve por cima</b> das linhas de baixo.</div>';
   h += '<div class="chips" style="margin:2px 0 10px">' + [['todos', 'Todos'], ['int', 'Internados'], ['amb', 'Ambulatoriais']].map(function (f) { return '<button class="chip' + (AG_FILTRO === f[0] ? ' on' : '') + '" data-agfiltro="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
   var evs = eventosAgenda().filter(function (ev) { return ev.data >= ini && ev.data <= fim && filtra(ev); });
   var outros = outrosEventos().filter(function (ev) { return ev.data >= ini && ev.data <= fim; });
@@ -4783,7 +4791,8 @@ function celulaMapa0(ev, pFixo) {
   var p = pFixo || pacientePorEvento(ev), id = ev.idCel || ('ev_' + ev.id);
   if (!p) return { id: id, pac: 'AMB', hora: horaMapa(ev), cab: ev.titulo.replace(/^\s*[\(\[][^\)\]]*[\)\]]\s*/, '').replace(/,?\s*(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(-feira)?,\s*\d{1,2}\s+de\s+[a-zç]+\.?(\s+de\s+\d{4})?\s*[·•-]?\s*\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}/gi, '').trim(), origem: 'AMB', fonte: 'amb', cir: ev.proc || '' };
   var limpa = function (x) { return String(x || '').replace(/^\s*(muc\s*e\s*alergias?|alergias?|muc|cmb|ap|comorbidades)\s*[:\-]?\s*/i, '').replace(/[\s,;.]+$/, '').trim(); };
-  var ap = p.apL || {}, evs = (typeof evoSecoes === 'function' ? evoSecoes(p) : null) || {}, lb = labsMapa(p), dx = (p.dxL || []).join(' / ') || p.dx || '';
+  var ap = p.apL || {}, evs = (typeof evoSecoes === 'function' ? evoSecoes(p) : null) || {}, lb = labsMapa(p), RE_PO = /\b(\d+\s*[º°]?\s*PO|POT?|POI)\b/i, dxL0 = p.dxL || [], dxSo = dxL0.filter(function (l) { return !RE_PO.test(l); }),
+    dx = dxSo.length ? dxSo.join(' / ') : (dxL0.length ? '' : p.dx || '');   // v99 (30/11): as linhas de PO/POT/POI vão só para "Cir. prévias" (antes saíam repetidas no Dx)
   var idade = String(p.idade || '').trim();
   var o = {
     id: id, pac: p.id, hora: horaMapa(ev),
@@ -4795,7 +4804,7 @@ function celulaMapa0(ev, pFixo) {
     rch: trechoIG(p, /\bRCH\b[^;\n-]{0,30}/i), uti: trechoIG(p, /\b(?:SOLIC(?:ITAR|ITADA)?|RESERVA|VAGA)\s+(?:DE\s+)?UTI\b[^;\n]{0,30}|\bUTI\b\s*(?:SOLIC\w*|OK|✓)/i),
     pend: ((S.pend || {})[p.id] || []).filter(function (x) { return !x.ok; }).map(function (x) { return x.t; }).filter(function (t) { return /AVISO|RCH|UTI|AV\.?\s*CARDIO|APA|JEJUM|HEPARIN|ENOXA|RESERVA|PR[EÉ][- ]?OP|EXAME|HB\b/i.test(t); }).slice(0, 4).join('; '),
     cir: ev.proc || '', dx: dx, mec: ((dx.match(/QUEDA[^,;\/(]*|ACIDENTE[^,;\/(]*|ATROPELAMENTO[^,;\/(]*|AGRESS[AÃ]O[^,;\/(]*|ENTORSE[^,;\/(]*/i) || [''])[0]).trim(),
-    cirPrev: (p.dxL || []).filter(function (l) { return /\b(\d+\s*[º°]?\s*PO|POT?|POI)\b/i.test(l); }).join(' / ')
+    cirPrev: dxL0.filter(function (l) { return RE_PO.test(l); }).join(' / ')
   };
   o.duv = {}; ['cardio', 'apa', 'rch', 'uti', 'mec', 'cirPrev'].forEach(function (k) { if (o[k]) o.duv[k] = true; });
   if (typeof SOTCONT !== 'undefined' && ev.data) {   // v66: contadores no dia da cirurgia (não no dia do internograma)
@@ -5034,7 +5043,7 @@ function copiarLinhasIGDia(iso) {
   var evs = ambDoDia(iso); if (!evs.length) { toast('Nenhum ambulatorial neste dia'); return; }
   mapaDoDrive(iso).then(function () { return Promise.all(evs.map(function (ev) { return linhaIG(ev, mapaCel(ev)); })); }).then(function (R) {
     var html = '<table style="border-collapse:collapse">' + R.map(trLinhaIG).join('') + '</table>', plain = R.map(txtLinhaIG).join('\n');
-    var feito = function () { toast(R.length + ' linha(s) copiada(s) — cole no internograma'); };
+    var feito = function () { toast(R.length + ' linha(s) copiada(s) — no Doc, insira ' + R.length + ' linha(s) vazia(s) antes de colar'); };   // v99
     if (navigator.clipboard && window.ClipboardItem) navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]).then(feito, function () { navigator.clipboard.writeText(plain).then(feito); });
     else if (navigator.clipboard) navigator.clipboard.writeText(plain).then(feito);
   }).catch(function (e) { toast('Erro: ' + e); });
@@ -5044,7 +5053,7 @@ function copiarLinhaIG(evid) {
   mapaDoDrive(ev.data).then(function () { return linhaIG(ev, mapaCel(ev)); }).then(function (r) {
     var html = '<table style="border-collapse:collapse">' + trLinhaIG(r) + '</table>';
     var plain = txtLinhaIG(r);
-    var feito = function () { toast('Linha do internograma copiada — cole na planilha'); };
+    var feito = function () { toast('Linha copiada — no Doc, cole numa linha vazia (colar em linha com texto escreve por cima)'); };   // v99
     if (navigator.clipboard && window.ClipboardItem) navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]).then(feito, function () { navigator.clipboard.writeText(plain).then(feito); });
     else if (navigator.clipboard) navigator.clipboard.writeText(plain).then(feito);
   }).catch(function (e) { toast('Erro: ' + e); });

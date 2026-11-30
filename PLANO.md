@@ -1,6 +1,6 @@
 # PLANO — SOT APP
 
-Situação em **29/11/2026 — v98 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **30/11/2026 — v98 publicada; v99 pronta (não publicada)**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
@@ -30,6 +30,7 @@ Tudo da v88 à v98 está publicado e espera o uso real. Anotar o que falhar e tr
   - pacotes: **não fazer** (o sistema hospitalar já tem o botão de pedido certo);
   - **marcar valores fora da referência**: **já existe desde a v14** (`app/22-exames-ref.js`: valores fora da faixa em vermelho na ficha; etiqueta no card só para Hb ≤ 10 com cirurgia proposta). Falta só decidir se outros valores também viram etiqueta (flag) no card;
   - **ler a data do último exame no internograma:** o Claude precisa estudar os internogramas reais (só leitura, pelo leitor do app) e aprender como as datas de exame são escritas.
+  - **Regra do marcador (30/11):** exame **sem "Solicitar"** no internograma e **48 h sem resultado** → alerta ("ficar esperto"). Exames vigiados: **Hb, Ht, Plq, INR, TAP/TP, TTPA, PCR, Na, K, Cr** (cirúrgicos e coagulação). Os mesmos ganham marca de fora da referência.
 
 ### Atualização da manhã
 - **Já coberta pelo Atualizador (conferido 29/11):** lista por paciente dos números que mudam hoje, "Para você resolver", alta prevista (os avisos de exames saíram na v96), paciente repetido ala + ALTAS. Não vira programa novo.
@@ -41,6 +42,7 @@ Tudo da v88 à v98 está publicado e espera o uso real. Anotar o que falhar e tr
 
 ### Atualizador de Internograma — próximos passos
 - **Decidido (29/11): por enquanto o app/Claude não atualiza nada sozinho** — só mostra, o usuário corrige à mão.
+- **30/11: o Atualizador fica como está.** O internograma real anda muito divergente (preenchimento dos colegas); não ajustar o app para acompanhar isso agora.
 - Aplicar as correções direto no Doc (Apps Script ou app) — hoje a conta do app só lê; só se um dia ganhar permissão (decisão do usuário).
 - Memória do app para contadores sem data; PDF: separar fichas juntadas; aviso de PDF sem texto.
 
@@ -71,7 +73,18 @@ Tudo da v88 à v98 está publicado e espera o uso real. Anotar o que falhar e tr
 ### Fichas do PS que viram internação (estudo de 29/11, 50 fichas reais)
 - Diferenças entre o texto real e as Condutas do app (o padrão foi combinado em 26/11; decidir item a item): **AVISO CC (NO OPERA)** (25/50 com aviso; o app só tem FAZER/OK), **cirurgia com nome e data** ("OSTEOSSÍNTESE DE FÊMUR PROXIMAL À ESQUERDA EM dd/mm/aaaa", 31/50) × "PROCEDIMENTO CIRÚRGICO (___) EM DATA A DEFINIR", ordem (DISCUTIDO → INTERNAÇÃO → CIRURGIA → PRÉ OPS → RCH → UTI → AVISO CC → SEM CARGA → ORIENTAÇÕES → CIENTE → ASS), UTI (16/50, idosos), anticoagulação/analgesia só em 12 e 17/50, "PRÉ OPS (CHECAR)", "CONDUTA COLUNA" em bloco separado no politrauma, "R1/R2" antes do ASS.
 - ✅ v98: **dispositivos invasivos** na Anamnese e **TC/RM/USG "no sistema"** nas Condutas (aprovados em 29/11).
-- Ainda não estudadas: 292 fotos de pós-op e 11 PDFs de internograma (mesma pasta).
+- ✅ v99 (decidido 30/11): AVISO CC (NO OPERA); cirurgia pelo nome; nova ordem (SEM CARGA depois do AVISO CC); UTI marcada com ≥ 65 anos ou cirurgia grande; R1/R2 opcional recolhido; mantidos anticoagulação/analgesia, ECG/RX/avaliações e "PRÉ-OPERATÓRIOS" por extenso. Leitores (ficha, Atendimento, Novo Paciente, AMB) já entendem "CONDUTA <REGIÃO>" e "R1 NOME".
+- **Próxima etapa (aprovada 30/11, protótipo antes):** com mais de uma região, a conduta sai em blocos **CONDUTA COLUNA / CONDUTA ÚMERO / CONDUTA FÊMUR** (não só coluna). Hoje o estado das Condutas tem uma cirurgia e uma imobilização principal — o protótipo mostra como separar o que é de cada região.
+- Mesma pasta: os 11 PDFs de internograma (15–24/11) **já foram usados** na validação do Atualizador (v68–v70: seções, fichas, contadores), mas ainda **não** para o estudo das datas de exame. As 292 fotos de pós-op **já foram usadas** à parte, quando o usuário fez o programa Pós-Op (outra conversa); os padrões vieram de lá.
+
+### Modelos prontos do PS no Atendimento (ideia de 29/11 — **futuro**, guardado em Agilidade; o app já está carregado)
+- Botão discreto **"Modelos"** na linha do "Novo paciente" do Atendimento → gaveta com busca. Protótipo: `proto/modelos_ps.html` (ambiente de trabalho).
+- Um toque preenche Anamnese, Exame e Conduta **com os mesmos botões** (texto do serviço não muda; reaproveita os presets das Condutas). **Nunca preenche** lado, idade, cidade, datas e assistente (vermelho, "falta"); o exame vem **"veio do modelo — conferir"** (amarelo) até ser tocado.
+- Duas formas discutidas:
+  - **por caso** (lista de 26: internação, politrauma, coluna, redução/imobilização, alta, fluxo do plantão; ★ das fichas reais: fêmur proximal, exposta, tornozelo/pilão, politrauma, coluna, rádio distal, antebraço, pé);
+  - **por região** (~16 modelos: a região prepara anamnese + exame; o achado da lista de 93 das Condutas decide a conduta — ex.: tornozelo · maléolo lateral → alta com bota; bimaleolar/pilão → internação).
+  - Sugestão: por região + 3–5 atalhos dos casos mais comuns. Antes de fazer: revisar com o usuário a conduta típica de cada achado (quadril, tornozelo, punho, coluna primeiro).
+- Achados que faltam na lista das Condutas (vistos nas fichas reais): epifisiólise, fratura periprotética, cuboide/cuneiformes, Hill-Sachs/cabeça do úmero, Pipkin.
 
 ### Descrição Cirúrgica — pontos clínicos (problema 12) — **futuro**
 - Antibiótico "postergado" em revisões/periprotéticas sem infecção; cefazolina em cirurgia de mão sem implante; procedimentos sem incisão omitem antissepsia e time-out (halo); pseudartrose com tipoia como padrão; lateralidade obrigatória na coluna; kit C1-C2 como "parafuso pedicular".
@@ -79,7 +92,7 @@ Tudo da v88 à v98 está publicado e espera o uso real. Anotar o que falhar e tr
 ## 4. Para depois
 
 - Revisão programa a programa do OrthoHub — **aguardar** (virão novos projetos).
-- Fotos de programação POI para treinar as Condutas Pós-Operatórias — o usuário reenvia.
+- ~~Fotos de programação POI para treinar as Condutas Pós-Operatórias~~ — já usadas à parte na criação do Pós-Op (29/11: confirmado pelo usuário).
 - Planejador Cirúrgico (programa futuro do OrthoHub: planejamento, posicionamento, passo a passo).
 - Repositório privado para a fonte (possível no futuro).
 
@@ -91,6 +104,8 @@ Tudo da v88 à v98 está publicado e espera o uso real. Anotar o que falhar e tr
 - **Fotos reais do teste de OCR:** ficam só no ambiente de trabalho; nunca no repositório (público).
 - **Numeração:** uma versão por número; o número novo é sempre maior que todos (duas conversas já geraram v53).
 - **Rascunhos:** artefatos e outras conversas são rascunho; o SOT APP daqui é o oficial e integra sem desfazer as correções daqui.
+- **Conferência do internograma (29/11):** fica como está nos 3 lugares (Leitos, Ajustes, Atualizador). Ajustes confere pela data de hoje; o Atualizador, pela data do próprio Doc (o atraso vai para "números a mudar") — por isso os totais podem diferir quando o Doc está atrasado.
+- **Sugestão de pós-op pela Agenda (29/11): cancelada.** Não ligar as cirurgias da Agenda/Mapa a modelos do Pós-op nem montar lista "Cirurgias de hoje".
 - **SIGTAP:** o serviço não usa até o momento.
 - **Publicar:** só quando o usuário pedir; envio direto ao GitHub e conferência (desde 24/11).
 

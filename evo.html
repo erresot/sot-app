@@ -2460,7 +2460,7 @@ function secoes(txt){
     if(st==='cab'&&!S.cab.length&&/^(PS ORTOPEDIA|INTERCONSULTA|HPMA|HMA|HDA|HIST[OÓ]RIA)\b/.test(u.replace(/^#\s*/,''))){ st='hma'; if(/^(PS ORTOPEDIA|INTERCONSULTA)/.test(u.replace(/^#\s*/,''))) { branco=false; return; } }
     if(RUIDO.test(t)||/^EXAME F[IÍ]SICO\s*\/\s*PS/i.test(t)){ branco=false; return; }
     if(st==='pre'){ return; }
-    if(st==='cd'&&S.cd.length&&/^(CONDUTAS?|CD)\b/.test(u)){ S.outros=S.outros.concat(S.cd); S.cd=[]; }
+    if(st==='cd'&&S.cd.length&&/^(CONDUTAS?|CD)\b/.test(u)&&!SOTBASE.subCd(t)){ S.outros=S.outros.concat(S.cd); S.cd=[]; }   // v99: "CONDUTA COLUNA" é subtítulo dentro da mesma conduta
     if(st!=='cd'&&ROT_CD.test(u)) st='cd';
     else if(st!=='cd'){
       if(EVO_FORTE.test(u)) st='evo';
@@ -2527,6 +2527,7 @@ function lerConduta(L){
   L.forEach(function(l,i){
     var u=A(l);
     if(/^#?\s*(CONDUTAS?|CD|PROGRAMA[CÇ][AÃ]O)\s*:?\s*$/.test(u)) return;
+    if(SOTBASE.subCd(l)||SOTBASE.residente(l)) return;   // v99: subtítulo por região e "R1 NOME" não entram nos extras
     if(noPre&&/^(CREAT\w*|GLIC\w*|HB|HT|CR|FIB\w*|TP|INR|TTPA|PLAQ|LEUCO|L\s|NA|K|UR|GLI\w*|PCR|TGO|TGP|T4|TSH)\b/.test(u)&&!/^(UTI|RCH|APA|AVISO)/.test(u)){ preops.push(l); return; }
     noPre=false;
     var mDr=u.match(/\bDR[A]?\.?\s+([A-Z][A-Z. ]{1,40}?)\s*(?:,|E DR|QUE|ORIENTA|EM\s+\d|:|$)/);

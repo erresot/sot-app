@@ -463,6 +463,7 @@ function parse(raw){
     for(const L0 of cdLines){
       const L=L0.trim().replace(/^[^A-Za-zÀ-ÿ0-9#(]+/,'');if(!L||/^[-_=.]+$/.test(L))continue;
       const LU=deacc(L).toUpperCase();
+      if(SOTBASE.subCd(L)||SOTBASE.residente(L))continue;   // v99: "CONDUTA COLUNA"/"CONDUTA FÊMUR" (subtítulo) e "R1 NOME" não são itens da conduta
       if(/^APA\b/.test(LU)){r.pend.anest=/LIBERAD|APT|\bOK\b/.test(LU)?'OK':/SOLICITAD/.test(LU)?'Solicitado':'Checar';if(!/LIBERAD|APT|\bOK\b/.test(LU))r.cdExtra.push(fmtCase(L.toLowerCase(),'title'));continue}
       if((m=LU.match(/^(?:PRE.?OPS?|EXAMES?|LAB(?:ORATORIO)?)\s*(?:\(\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*\))?\s*:\s*(.*\d.*)$/))){
         const body=L.slice(LU.indexOf(m[2])).split('/').map(x=>fmtCase(x.trim().toLowerCase(),'title')).join(' / ');

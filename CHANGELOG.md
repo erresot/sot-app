@@ -1,5 +1,18 @@
 # CHANGELOG — SOT APP
 
+## v99 (30/11) — Internação no padrão das fichas reais; R1/R2; "CONDUTA COLUNA" entendida por todos
+- Decisões do usuário em 30/11 (comparação com as 50 fichas reais do PS que viraram internação):
+  1. **AVISO CC** com 3 estados: Fazer · OK · **No opera** → `AVISO CC (NO OPERA)`.
+  2. **Cirurgia pelo nome:** `OSTEOSSÍNTESE DE FÊMUR PROXIMAL À ESQUERDA EM dd/mm/aaaa` (antes `PROCEDIMENTO CIRÚRGICO (…) EM …`); urgência `… NA URGÊNCIA`; sem nome continua a lacuna. Conferido que os leitores (Novo Paciente, AMB Internação, molde da 1ª evolução, Atendimento) leem a linha nova.
+  3. **Ordem:** cirurgia → pré-op → avaliações → RCH → UTI → AVISO CC → imobilização/coluna/sem carga/anticoagulação/jejum/analgesia → orientações → ciente.
+  4. **UTI** já marcada com **65 anos ou mais** ou **cirurgia grande** (artroplastia/prótese, revisão, bacia/acetábulo, coluna, amputação, tumor, periprotética). Dá para desmarcar.
+  5–7. Anticoagulação/analgesia, ECG/RX de tórax/avaliações e "PRÉ-OPERATÓRIOS" por extenso: **mantidos**.
+  9. **R1/R2** opcional numa caixa **recolhida** abaixo do assistente; sai só na conduta final, logo acima do ASS, lembrado no plantão.
+- **"CONDUTA COLUNA", "CONDUTA FÊMUR", "CONDUTA ÚMERO…" (subtítulo por região) e "R1 NOME":** regra única no motor base (`SOTBASE.subCd`, `SOTBASE.residente`). Antes: o Copiar do Atendimento punha "- " no subtítulo e jogava o R1 dentro da conduta; o AMB Internação **cortava a conduta** ao achar "CONDUTA COLUNA" (as linhas de cima iam para "outros"); o Novo Paciente pegava subtítulo e R1 como itens. Agora os três leem certo. (Gerar os blocos por região nas Condutas é a próxima etapa — protótipo antes.)
+- **Mapa cirúrgico — Dx e Cir. prévias repetidos (visto pelo usuário em 30/11):** as linhas de PO/POT/POI do diagnóstico do internograma saíam nos dois campos. Agora vão só para **Cir. prévias**; o **Dx** fica com o resto (fraturas, diagnósticos). Células já criadas corrigem no próximo "Atualizar" (campo não editado à mão). `t_cont66` ajustado.
+- **Agenda — "Copiar as N linhas dos ambulatoriais" apagava as linhas de baixo no Doc (visto em 30/11):** o Google Docs não cria linhas ao colar dentro de uma tabela; ele escreve por cima das linhas seguintes. O app não tem como mudar isso (a conta do app só lê o Doc). Agora há um aviso logo abaixo do botão: inserir N linhas vazias (selecionar N linhas → botão direito → "Inserir N linhas abaixo") e colar na 1ª célula vazia; o aviso do "copiado" repete a regra. `t_ambcopia74` confere o aviso. O texto copiado não mudou.
+- Guia das Condutas atualizado. Testes: `t_cond99` (25); `t_cond84`, `t_cir77` e `t_lux90` ajustados ao texto combinado; `esperado_atend_textos.json` regravado (só a internação mudou: linha da cirurgia pelo nome e analgesia depois do aviso CC). Suíte completa 96/96.
+
 ## v98 (publicada 29/11) — Novo Paciente lendo fichas do PS; Oppenheim (29/11)
 - **Estudo com fotos reais (29/11):** 118 fotos de internações (pasta de treino do usuário; ficam só no ambiente de trabalho, nada no repositório). 50 fichas do PS que viraram internação passaram pelo leitor do Novo Paciente antes e depois.
 - **Novo Paciente (`hub/novopac.html`, leitor `parse`) — 4 correções de leitura (texto gerado não muda):**
