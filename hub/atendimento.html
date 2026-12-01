@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-datas.js"></script>
+<!doctype html><html lang="pt-BR"><head><script src="../sot-trava.js"></script><script src="../sot-gestos.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-datas.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atendimento PS Ortopedia</title><link rel="stylesheet" href="sot-tema.css">
 <style>
@@ -412,6 +412,14 @@ $('#reav').addEventListener('click',function(ev){ var b=ev.target.closest('[data
   this.querySelectorAll('[data-r]').forEach(function(x){ x.setAttribute('aria-pressed',String(x===b)); }); montar(); });
 $('#idade').addEventListener('input',function(){ passarIdade(); montar(); });   // a idade não vai para o texto: só liga as avaliações (> 45) no Condutas
 $('#abre').addEventListener('click',function(){ var p=$('#painel'), on=!p.classList.contains('aberta'); p.classList.toggle('aberta',on); this.setAttribute('aria-expanded',String(on)); this.textContent=on?'▼ Ficha':'▲ Ficha'; });
+/* v106: gestos no celular (motor sot-gestos.js): deslizar para o lado passa de passo; a ficha aberta fecha no voltar e arrastando para baixo */
+if(window.SOTGESTOS){
+  var fichaFecha=function(){ var p=$('#painel'); if(!p.classList.contains('aberta')) return false; $('#abre').click(); return true; };
+  SOTGESTOS.aoVoltar(fichaFecha);
+  SOTGESTOS.folha($('#painel'),fichaFecha,function(){ return $('#painel').classList.contains('aberta'); });
+  SOTGESTOS.abas(function(dir){ if($('#painel').classList.contains('aberta')||(document.body.classList.contains('tk-on')&&innerWidth<900)) return false;
+    var l=PASSOS[MOM].map(function(p){return p[0];}), i=l.indexOf(atual), n=l[i+dir]; if(i<0||!n) return false; ir(n); return true; });
+}
 setInterval(montar,2000);   // garante a ficha em dia mesmo se algum programa mudar sem evento
 if(window.top!==window) document.querySelector('.top h1').hidden=true;   // dentro do app o título já está na barra de cima
 try{ var guard=localStorage.getItem('sot-atend-ant'); if(guard) $('#anterior').value=guard; }catch(e){}

@@ -190,12 +190,14 @@ function marcado() {
 }
 function render() {
   var O = opcoes(), box = document.getElementById('tkBox'), M = mom();
-  box.innerHTML = '<p class="tkMom">' + (M === '1' ? '1º momento · anamnese + exame + conduta inicial' : 'Em tempo · radiografia + conduta') + '</p>' +
+  box.innerHTML = '<div class="tkHd"><p class="tkMom">' + (M === '1' ? '1º momento · anamnese + exame + conduta' : 'Em tempo · radiografia + conduta') + '</p>' +
+    '<button type="button" class="tkFecha" data-fecha aria-label="Fechar a barra de teclas" title="Fechar (o botão ⌨ Teclas abre de novo)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
     '<div class="tkPs">' + PASSOS[M].map(function (n, i) { return '<span class="' + (i === S.p ? 'on' : i < S.p ? 'ok' : '') + '">' + n + '</span>'; }).join('') + '</div>' +
     '<p class="tkT">' + O[0] + '</p>' + (O[1] ? '<p class="tkS">' + O[1] + '</p>' : '') +
     O[2].map(function (x) { return '<button class="tkOp" data-k="' + x[0] + '"><span class="tkK">' + x[0] + '</span><span>' + x[1] + (x[2] ? '<br><small>' + x[2] + '</small>' : '') + '</span></button>'; }).join('') +
     marcado() +
-    '<p class="tkR"><span class="tkK sm">⌫</span> desfaz a última · <span class="tkK sm">Esc</span> volta o passo sem apagar · <span class="tkK sm">/</span> combos · as letras não valem dentro de um campo de texto</p>';
+    (estreita() ? '<p class="tkR">Toque nas opções · <button type="button" class="tkMini" data-desf="1">↶ desfazer</button></p>'
+      : '<p class="tkR"><span class="tkK sm">⌫</span> desfaz a última · <span class="tkK sm">Esc</span> volta o passo sem apagar · <span class="tkK sm">/</span> combos · as letras não valem dentro de um campo de texto</p>');
 }
 function carregarLista() {
   var rs = regsCd(), r = rs[S.exI]; var L = achadosDe(r);
@@ -372,7 +374,11 @@ function aplicaEmTempo(c) {
 function buscaKey(e) { e.stopPropagation(); if (e.key === 'Escape') { fechaBusca(); return; } if (e.key === 'ArrowDown') { sel++; desBusca(); e.preventDefault(); return; } if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); desBusca(); e.preventDefault(); return; } if (e.key === 'Enter') { var R = filtra(); if (R[sel]) aplica(R[sel]); e.preventDefault(); } }
 /* ---------- tela ---------- */
 var css = document.createElement('style');
-css.textContent = 'body.tk-on{padding-right:330px!important}body:not(.tk-on) #tkBox{display:none}#tkLiga{min-height:44px}#tkBox{position:fixed;top:0;right:0;bottom:0;width:320px;overflow:auto;background:var(--surface,#fff);border-left:1px solid var(--line,#ccd);padding:12px 12px 20px;z-index:50;font:14px/1.4 var(--f-body,system-ui)}' +
+css.textContent = '.tkHd{display:flex;align-items:flex-start;gap:8px;position:sticky;top:-12px;margin:-12px -12px 6px;padding:12px 8px 6px 12px;background:var(--surface,#fff);z-index:1}.tkHd .tkMom{flex:1;margin:4px 0 0}' +
+  '.tkFecha{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line,#ccd);border-radius:10px;background:var(--surface-2,#f2f4f8);color:inherit;cursor:pointer}.tkFecha:hover{border-color:var(--accent,#1a6bd6);color:var(--accent,#1a6bd6)}' +
+  '.tkMini{min-height:44px;padding:0 12px;border:1px solid var(--line,#ccd);border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}' +
+  '@media (max-width:899px){html body.tk-on{padding-right:0!important}#tkBox{top:auto!important;left:0;width:auto!important;max-height:58vh;border-left:0!important;border-top:1px solid var(--line,#ccd);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(10,20,40,.22);padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}#tkBox::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line,#ccd);margin:-4px auto 6px}.tkHd{top:-12px}#tkToast{left:50%!important;max-width:88vw!important;bottom:calc(58vh + 10px)!important}}' +
+  'body.tk-on{padding-right:330px!important}body:not(.tk-on) #tkBox{display:none}#tkLiga{min-height:44px}#tkBox{position:fixed;top:0;right:0;bottom:0;width:320px;overflow:auto;background:var(--surface,#fff);border-left:1px solid var(--line,#ccd);padding:12px 12px 20px;z-index:50;font:14px/1.4 var(--f-body,system-ui)}' +
   '.tkMom{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent,#1a6bd6);font-weight:700;margin:0 0 6px}' +
   '.tkPs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.tkPs span{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--surface-2,#eef)}.tkPs span.on{background:var(--accent,#1a6bd6);color:#fff}.tkPs span.ok{color:var(--accent,#1a6bd6)}' +
   '.tkM{border-top:1px solid var(--line,#ccd);margin-top:10px;padding-top:6px}.tkMt{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#667);margin:6px 0 2px}.tkMi{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;min-height:32px}.tkMi.sub{color:var(--muted,#667);padding-left:10px}.tkX{min-width:44px;min-height:32px;border:1px solid var(--line,#ccd);background:none;border-radius:8px;cursor:pointer;font:inherit;color:inherit}.tkX:hover{border-color:#c33;color:#c33}' +
@@ -385,21 +391,29 @@ document.head.appendChild(css);
 var box = document.createElement('aside'); box.id = 'tkBox'; document.body.appendChild(box);
 var bu = document.createElement('div'); bu.id = 'tkBusca'; bu.innerHTML = '<div class="bx"><input id="tkQ"><div id="tkRes"></div></div>'; document.body.appendChild(bu);
 var to = document.createElement('div'); to.id = 'tkToast'; document.body.appendChild(to);
-box.addEventListener('click', function (e) { var x = e.target.closest('[data-tira],[data-desf]'); if (x) { if (ocupado) return; if (x.dataset.desf) desfazer(); else tirarRegiao(x.dataset.tira); return; }
+box.addEventListener('click', function (e) { if (e.target.closest('[data-fecha]')) { fechar(); return; } var x = e.target.closest('[data-tira],[data-desf]'); if (x) { if (ocupado) return; if (x.dataset.desf) desfazer(); else tirarRegiao(x.dataset.tira); return; }
   var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k; if (k === '⏎') k = 'ENTER'; if (k === 'Esc') k = 'ESCAPE'; if (k === '0-9') return; tecla(k); });
+/* v106: no celular a barra é uma folha embaixo — arrastar para baixo e o voltar fecham (motor sot-gestos.js, como nos apps) */
+if (window.SOTGESTOS) {
+  SOTGESTOS.folha(box, function () { fechar(); }, function () { return estreita() && document.body.classList.contains('tk-on'); });
+  SOTGESTOS.aoVoltar(function () { if (document.getElementById('tkBusca').style.display === 'flex') { fechaBusca(); return true; } if (estreita() && document.body.classList.contains('tk-on')) { fechar(); return true; } return false; });
+}
 document.getElementById('tkQ').addEventListener('input', function () { sel = 0; desBusca(); });
 document.getElementById('tkRes').addEventListener('click', function (e) { var r = e.target.closest('[data-i]'); if (r) aplica(filtra()[+r.dataset.i]); });
 bu.addEventListener('click', function (e) { if (e.target.id === 'tkBusca') fechaBusca(); });
 render();
 /* liga/desliga: lembra no aparelho; sem escolha, liga só em tela larga */
 var LIG = 'sot-teclas-ps';
-function ligada() { var v = null; try { v = localStorage.getItem(LIG); } catch (e) {} return v === '1' || (v === null && window.innerWidth >= 1100); }
+function estreita() { return window.innerWidth < 900; }
+/* v106: no celular (tela estreita) a barra nunca abre sozinha (antes, um toque em "⌨ Teclas" ficava guardado e a barra espremia a tela toda) */
+function ligada() { if (estreita()) return false; var v = null; try { v = localStorage.getItem(LIG); } catch (e) {} return v === '1' || (v === null && window.innerWidth >= 1100); }
+function fechar() { if (!estreita()) try { localStorage.setItem(LIG, '0'); } catch (e) {} aplicaLig(false); }
 function aplicaLig(on) { document.body.classList.toggle('tk-on', on); var b = document.getElementById('tkLiga'); if (b) b.setAttribute('aria-pressed', String(on)); }
 (function () {
   var nv = document.getElementById('novoPac'), b = document.createElement('button');
   b.id = 'tkLiga'; b.type = 'button'; b.className = 'btn'; b.title = 'Teclas e combos (/ busca · ⌫ desfaz)'; b.textContent = '⌨ Teclas';
   if (nv && nv.parentNode) nv.parentNode.insertBefore(b, nv.nextSibling); else document.body.appendChild(b);
-  b.onclick = function () { var on = !document.body.classList.contains('tk-on'); try { localStorage.setItem(LIG, on ? '1' : '0'); } catch (e) {} aplicaLig(on); };
+  b.onclick = function () { var on = !document.body.classList.contains('tk-on'); if (!estreita()) try { localStorage.setItem(LIG, on ? '1' : '0'); } catch (e) {} aplicaLig(on); };
   aplicaLig(ligada());
 })();
 window.__teclas = { tecla: tecla, get S() { return S; }, COMBOS: COMBOS };

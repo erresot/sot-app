@@ -9,7 +9,10 @@ var A = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/
 var PARE = { DE: 1, DA: 1, DO: 1, DAS: 1, DOS: 1, E: 1, EM: 1, A: 1, O: 1, AS: 1, OS: 1, COM: 1, SEM: 1, NA: 1, NO: 1, POR: 1, PARA: 1, '+': 1, X: 1 };
 /* lado escrito de qualquer jeito: "À ESQUERDA", "ESQ", "(E)", "LADO D", "... D" no fim, "BILAT" */
 var RE_B = /\bBILAT(?:ERAL)?\b|\bAMBOS\b/, RE_D = /\bDIREIT[OA]\b|\bDIR\.?(?=\s|$|[),.;])|\(\s*D\s*\)|\bLADO\s+D\b|\s[ÀA]?\s*D\s*$/, RE_E = /\bESQUERD[OA]\b|\bESQ\.?(?=\s|$|[),.;])|\(\s*E\s*\)|\bLADO\s+E\b|\s[ÀA]?\s*E\s*$/;
-function lado(p) { var u = A(p).replace(/\s+/g, ' ').trim(); var b = RE_B.test(u), d = RE_D.test(u), e = RE_E.test(u); return b || (d && e) ? 'B' : d ? 'D' : e ? 'E' : ''; }
+/* "D"/"E" solto no fim só vale como lado quando o resto fala de osso, articulação ou procedimento ortopédico ("vitamina d" não) */
+var RE_ORTO = /FEMUR|TIBIA|FIBULA|UMER|RADIO|ULNA|CLAVIC|ESCAPUL|PATELA|CALCAN|TALUS|TALO\b|METATAR|METACARP|FALANG|ESCAF|PELVE|ACETAB|QUADRIL|JOELHO|TORNOZ|OMBRO|COTOVEL|PUNHO|MAO\b|PE\b|DEDO|HALUX|COLUNA|OSTEO|ARTRO|FIXA|SINTESE|REDUC|LIGAMENT|TENO|TEND|MENISC|PROTESE|AMPUT|DESBRID|LIMPEZA|ENXERT|PLACA|HASTE|PARAFUS|FIOS?\b|\b(ATQ|PTQ|ATJ|PTJ|OS|RAFI|RMS|LCA|LCP|DHS|PFN|TEN|FX|FK)\b/;
+function lado(p) { var u = A(p).replace(/\s+/g, ' ').trim(); var b = RE_B.test(u), d = RE_D.test(u), e = RE_E.test(u);
+  if (!RE_ORTO.test(u.replace(/\s[ÀA]?\s*[DE]\s*$/, ''))) { var semFim = u.replace(/\s[ÀA]?\s*[DE]\s*$/, ' '); d = RE_D.test(semFim); e = RE_E.test(semFim); } return b || (d && e) ? 'B' : d ? 'D' : e ? 'E' : ''; }
 function semLado(p) { return String(p || '').replace(/\s*,?\s*(?:[ÀA]\s+|DO\s+LADO\s+|LADO\s+)?(DIREIT[OA]|ESQUERD[OA]|BILATERAL|BILAT\.?|DIR\.?|ESQ\.?)(?=\s|$|[),.;])/gi, '').replace(/\s*\(\s*[DEde]\s*\)/g, '').replace(/\s+(?:[ÀA]\s+)?[DEde]\s*$/, '').replace(/\s+/g, ' ').trim(); }
 /* abreviações comuns no mapa → palavras dos nomes dos modelos/procedimentos */
 var ABREV = { ATQ: 'ARTROPLASTIA TOTAL QUADRIL', PTQ: 'ARTROPLASTIA TOTAL QUADRIL', ATJ: 'ARTROPLASTIA TOTAL JOELHO', PTJ: 'ARTROPLASTIA TOTAL JOELHO', RAFI: 'REDUCAO FIXACAO',

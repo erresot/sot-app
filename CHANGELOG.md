@@ -1,5 +1,21 @@
 # CHANGELOG — SOT APP
 
+## v106 (publicada 30/11) — Gestos no celular (como app), barra de teclas no celular e dois limites da v105
+1. **Barra de teclas do PS no celular** (print de 30/11: abria espremendo a tela e não fechava):
+   - Nunca abre sozinha em tela estreita (antes um "ligada" guardado abria no celular); abre só pelo botão "⌨ Teclas".
+   - Vira **folha embaixo** na largura toda (a tela de cima não espreme mais — a regra do computador vencia a do celular) com **X para fechar** e **arrastar para baixo fecha**, como nos apps; arrastar pouco não fecha.
+   - No computador: continua à direita, abre sozinha em tela larga, X fecha e lembra.
+2. **"Cirurgias de hoje":** "D"/"E" solto no fim só conta como lado quando o procedimento fala de osso, articulação ou procedimento ortopédico ("vitamina d" não vira direito).
+3. **Descrição cirúrgica:** com nome vago no mapa, a verificação de coerência mostra **erro** "procedimento do mapa ainda não escolhido — o da tela é do paciente anterior" até a pessoa escolher na busca (Copiar pede confirmação); escolheu → o erro some e o lado do mapa entra.
+4. **Gestos no celular em todo o app** (pedido de 30/11; as 4 opções aprovadas) — motor novo **`sot-gestos.js`** (raiz), lido pelo app, pelo Evoluir e por todos os programas do OrthoHub:
+   - **Voltar pela borda:** deslizar da borda esquerda para a direita (aparece uma seta acompanhando o dedo) faz o mesmo que o botão voltar: fecha a janela de dentro do programa → o programa do OrthoHub → a ficha do paciente → volta para Leitos. Na tela inicial o gesto **não** pergunta "sair do programa?" (só o botão voltar pergunta).
+   - **Botão voltar do Android dentro do OrthoHub:** antes fechava o programa inteiro; agora fecha primeiro o que está aberto dentro dele (ficha do Atendimento, barra de teclas, busca de combos).
+   - **Deslizar para o lado:** troca a aba da Enfermaria (Leitos ↔ Pendências ↔ Evoluções…); no Atendimento passa de passo (Anamnese ↔ Exame ↔ Conduta), mesmo deslizando dentro do programa do passo; na ficha do paciente, deslizar para a direita volta. Rolar para cima/baixo não troca nada. Não vale em campo de texto, seletor, boneco 3D nem em fileira que rola para o lado.
+   - **Janelas de baixo fecham arrastando para baixo:** janela do app (`#modal`, menos a pergunta "sair"), ficha do Atendimento, barra de teclas.
+   - **Puxar para atualizar:** na Enfermaria, puxar a lista para baixo no topo sincroniza com o Google (sem login: avisa que os dados são os do aparelho). A atualização nativa do Chrome (que recarregava a página) foi desligada no app.
+- Teste novo `t_v106` (8) e `t_gestos106` (15); `t_bagunca105` ganhou 4 (38).
+- Fica para depois (mesmo motor, programa por programa): abas internas de outros programas do OrthoHub e as janelas que eles abrem (ex.: menu do retorno do Evoluir).
+
 ## v105 (publicada 30/11) — Teste com texto "despadronizado" (bagunça de verdade) e digitação rápida
 Reteste da v104 escrevendo como se escreve no plantão: minúsculas, sem acento, abreviações, `c/`, `p/`, CRLF, prefixos, listas numeradas, palavras em outra ordem. Tudo com dados fictícios.
 1. **Motor do retorno (`sot-retorno.js`)** — lê o retorno escrito de qualquer jeito: "retorno em 15 dias amb gesso c/ rx", "RETORNA 1 MÊS", "RETORNO 4 SEMANAS P/ RETIRADA DO GESSO + RX", "3 sem", data em qualquer lugar (dd/mm ou dd/mm/aaaa), ambulatório depois de "AMB./AMBUL./AMBULATÓRIO DE ORTOPEDIA". Sinônimos do "PARA" (RX → RADIOGRAFIA DE CONTROLE; tirar/retirada do gesso/tala/bota → RETIRADA DE IMOBILIZAÇÃO; retirada dos pontos…); o que não reconhece fica **como foi escrito** (ex.: "RETIRADA DE FK"). Antes perdia ambulatório, RX, data e prazo, e escrevia "1 MESE" / "EM 21 dias DIAS".

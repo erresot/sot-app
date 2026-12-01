@@ -1,4 +1,4 @@
-<!doctype html><html data-barra-copiar="#bCopiar"><head><script src="../sot-trava.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-barra.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
+<!doctype html><html data-barra-copiar="#bCopiar"><head><script src="../sot-trava.js"></script><script src="../sot-gestos.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-barra.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -743,7 +743,7 @@ function newCase(pid){S={v:3,c:baseCommon(),items:[],cur:0,seg:byId(pid).seg,ach
  const it=newItem(pid);S.items.push(it);applyDefaults(byId(pid));addExtras(it)}
 const I=()=>S.items[S.cur];
 const P=()=>byId(I().pid);
-function changeProc(pid){const old=I();dropExtras(old);const it=newItem(pid,old.lado);S.items[S.cur]=it;S.seg=byId(pid).seg;if(S.items.length===1)applyDefaults(byId(pid));addExtras(it);manual=false;renderAll()}
+function changeProc(pid){window.__cdPend=null;const old=I();dropExtras(old);const it=newItem(pid,old.lado);S.items[S.cur]=it;S.seg=byId(pid).seg;if(S.items.length===1)applyDefaults(byId(pid));addExtras(it);manual=false;renderAll()}
 function addProc(){const it=newItem(I().pid,"");S.items.push(it);S.cur=S.items.length-1;addExtras(it);renderAll()}
 function delProc(i){if(S.items.length<2)return;ask("Remover este procedimento da descrição?",()=>delProcNow(i))}
 function delProcNow(i){dropExtras(S.items[i]);S.items.splice(i,1);S.cur=Math.min(S.cur,S.items.length-1);renderAll()}
@@ -816,6 +816,7 @@ function gen(){if(manual){badge();return}let t=buildText();if(S.upper)t=t.toUppe
 /* ================== VERIFICAÇÃO DE COERÊNCIA ================== */
 function checks(){const out=[];const E=m=>out.push(["erro",m]),A=m=>out.push(["alerta",m]);
  const multi=S.items.length>1;const pn=(it,i)=>multi?`Procedimento ${i+1} (${byId(it.pid).n})`:byId(it.pid).n;
+ if(window.__cdPend)E(`Procedimento do mapa ("${window.__cdPend}") ainda não escolhido: o procedimento na tela é o do paciente anterior. Escolha na busca.`);   // v105
  S.items.forEach((it,i)=>{const p=byId(it.pid);const r=region(it);
   if(isBlank(it.lado))E(`${pn(it,i)}: lateralidade não informada.`);
   if(it.lado==="bilateral")A(`${pn(it,i)}: lado “bilateral” — prefira um procedimento por lado (botão “+ Procedimento”), com OPME e etapas separadas.`);
@@ -998,14 +999,14 @@ if(framed){$("bTxt").classList.add("hid");$("bPrint").classList.add("hid")}
    Nome vago no mapa (ex.: fêmur proximal = DHS ou haste) → abre a busca com as opções; nunca chuta. O lado segue na verificação de coerência. */
 if(window.SOTCIRDIA){ const _cp=changeProc; changeProc=function(pid){ _cp(pid); if(window.__cdLado){ I().lado=window.__cdLado; window.__cdLado=null; renderAll(); } }; }
 if(window.SOTCIRDIA) SOTCIRDIA.montar(function(c){
-  window.__cdLado=null;
+  window.__cdLado=null; window.__cdPend=null;
   const L=SOTCIRDIA.lado(c.proc), m=SOTCIRDIA.melhor(c.proc,ALL,p=>p.n+" "+p.seg);
   let msg;
   if(m&&m.certo){changeProc(m.item.id);msg="→ "+m.item.n;}
   else{const b=$("busca");   /* nome vago: a pessoa escolhe; enquanto isso a verificação de coerência acusa "lateralidade não informada" */b.value=SOTCIRDIA.palavras(c.proc).slice(0,2).join(" ").toLowerCase();setTimeout(()=>{b.dispatchEvent(new Event("input"));b.focus();},0);   /* depois do clique (o clique fora fecharia a lista) */msg="⚠ "+(m&&m.empate.length>1?m.empate.length+" procedimentos possíveis":"procedimento não achado")+": escolha na busca";}
   const LD=({D:"direito",E:"esquerdo",B:"bilateral"})[L];
   if(m&&m.certo){I().lado=LD||"";renderAll();}
-  else{ window.__cdLado=LD||null; I().lado=""; renderAll(); }   // procedimento ainda não escolhido: o lado da tela (do paciente anterior) sai; a verificação pede o lado   // procedimento ainda não escolhido: o lado entra quando a pessoa escolher na busca (não vai para o procedimento que está na tela)
+  else{ window.__cdLado=LD||null; window.__cdPend=String(c.proc||'').trim()||'sem procedimento no mapa'; I().lado=""; renderAll(); }   // procedimento ainda não escolhido: o lado do paciente anterior sai e a verificação acusa erro até a pessoa escolher
   return msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa");
 });
 </script>

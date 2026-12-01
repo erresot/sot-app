@@ -16,6 +16,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
 - [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
 - [ ] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
+- [ ] **v106:** no celular — deslizar entre abas, voltar pela borda/botão (fecha o de dentro primeiro), arrastar janelas para baixo, puxar para atualizar; barra de teclas como folha embaixo.
 - [ ] **v105:** escrever do jeito de sempre (abreviado, minúsculo) e ver se o retorno, a chegada e a faixa "Cirurgias de hoje" acertam; digitar rápido na barra de teclas.
 - [ ] v103: palavras que trocam — ver se aparece frase marcada que não deveria, ou frase comum que ainda não vira campo (mandar print).
 - [ ] v102: marcador de exames no card/ficha ("🧪 exames há N d", vigiados fora da referência, rotina por paciente) e último exame certo quando há várias coletas na mesma linha.
@@ -27,6 +28,9 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - Nada no momento — as 5 etapas aprovadas em 30/11 entraram na **v104** (ver seção 8). Antes: (29/11: a programação pós-op do Orienta → pendências/ficha já estava feita na v65; a eletiva não terá texto para o paciente — **só o retorno é entregue**; feriados: **ignorar**, a instituição tem feriados próprios — a véspera útil segue pulando só fim de semana e feriados nacionais fixos.)
 
 ## 3. Em discussão — decidir antes de fazer
+
+### Gestos no celular — ✅ base na v106 (4 opções aprovadas em 30/11)
+- Falta (mesmo motor, um programa por vez): abas internas dos outros programas do OrthoHub e as janelas que eles abrem (ex.: menu do retorno do Evoluir, busca da Descrição).
 
 ### Exames de rotina
 - Já feito (v66): regra rotina × urgência e avisos "pedir hoje na rotina" / "atrasado: pedir na urgência?".
@@ -215,6 +219,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 
 ## 8. Histórico das etapas (mais recente primeiro)
 
+- ✅ v106 (publicada 30/11): **gestos no celular** (motor `sot-gestos.js`: voltar pela borda e botão voltar fecham o de dentro primeiro, deslizar troca aba/passo, janelas de baixo arrastam para fechar, puxar para atualizar); barra de teclas no celular como folha embaixo (X e arrastar para baixo fecham; nunca abre sozinha no celular); lado do mapa só com palavra ortopédica; Descrição acusa procedimento do mapa não escolhido.
 - ✅ v105 (publicada 30/11): reteste com texto despadronizado — retorno lido de qualquer jeito (motor), Evolução Ambulatorial acha o retorno com CD:/listas/abreviações e a data certa da cirurgia, AMB lê "c/ muletas"/"cad. de rodas"/"acomp. da mãe", "Cirurgias de hoje" entende ESQ/DIR/(E)/ATQ/OS/RAFI e não chuta (limpa o do paciente anterior), teclas do PS com fila (digitar rápido não perde tecla; segurar não repete).
 - ✅ v104 (publicada 30/11): motor do retorno (`sot-retorno.js`) — Condutas e Pós-op escrevem igual (Pós-op no padrão do PS); Evolução Ambulatorial com retirada de pontos (cirurgia + 21 d), linha do RETORNO como campo e chegada/acompanhante; lista única de chegada (PS, AMB, retorno) e AMB sem padrão escondido; faixa "Cirurgias de hoje" (`sot-cirdia.js`) no Pós-op e na Descrição, sem login; teclas e combos do PS no Atendimento (`hub/teclas-ps.js`, só computador; condutas em revisão fora). Luva gessada no punho; tração cutânea sem peso.
 - ✅ v103 (publicada 30/11): palavras que trocam — 139 → 223 grupos no `sot-frases.js`; nos 119 textos reais, campos de toque 402 → 1054.
