@@ -655,7 +655,7 @@ html{overscroll-behavior-y:contain}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v110</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v113</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -773,11 +773,12 @@ var P = {
   "fala": "<path d=\"M20.5 14.5a2 2 0 0 1-2 2H8l-4.5 4V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z\"/><path class=\"a\" d=\"M8 9h8M8 12.5h5\"/>",
   "coracao": "<path d=\"M19.5 13.5c1.4-1.4 2-3 2-4.5A5 5 0 0 0 12 6.2 5 5 0 0 0 2.5 9c0 1.5.6 3.1 2 4.5L12 21z\"/><path class=\"a\" d=\"M7 11h2.5l1.5-2.5 2 5 1.5-2.5H17\"/>",
   "protese": "<path d=\"M12 2.5v6.5l-3.5 4.5v8M12 9l3.5 4.5v8\"/><circle class=\"a\" cx=\"12\" cy=\"9\" r=\"1.6\"/>",
+  "fio": "<path d=\"M4.5 10.5a7.5 7.5 0 0 0 15 0V7\"/><path d=\"M4.5 10.5l-.8-2.3\"/><circle cx=\"19.5\" cy=\"5.6\" r=\".9\"/><path class=\"a\" d=\"M19.5 4.7C18 2 14.5 2.3 13.5 4.6s1 4.6-1.6 5.4-4-1.4-4-1.4\"/>",
   "tesoura": "<circle cx=\"6\" cy=\"6.5\" r=\"2.8\"/><circle cx=\"6\" cy=\"17.5\" r=\"2.8\"/><path d=\"M8.3 8.3L20 19M8.3 15.7L20 5\"/><path class=\"a\" d=\"M13.5 12h.01\"/>",
   "mapapino": "<path d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z\"/><circle class=\"a\" cx=\"12\" cy=\"10\" r=\"2.3\"/>"
   };
 var DOT = function (c) { return '<circle cx="12" cy="12" r="6" fill="' + c + '" stroke="none"/>'; };
-var EMOJI = {"📅": "agenda", "📎": "anexo", "📄": "doc", "📝": "nota", "🏥": "hospital", "🚩": "pend", "✏": "lapis", "☁": "nuvem", "📷": "camera", "📸": "camera", "🧪": "frasco", "📋": "prancheta", "🌙": "lua", "☀": "sol", "🌓": "contraste", "⚙": "ajustes", "🔎": "busca", "🔪": "bisturi", "📴": "semrede", "📱": "celular", "🗺": "mapa", "📌": "pino", "🧮": "calculadora", "🔒": "cadeado", "🔑": "chave", "🦴": "osso", "🖨": "impressora", "🛏": "leito", "♻": "girar", "🔄": "girar", "🗑": "lixo", "🖼": "imagem", "🩻": "raiox", "🗂": "pasta", "💊": "pilula", "✅": "ok", "✍": "caneta", "✋": "mao", "🧾": "recibo", "🗣": "fala", "🩺": "esteto", "🫀": "coracao", "🦿": "protese", "✂": "tesoura", "🔴": "#c93636", "🟠": "#e07b20", "🟡": "#d9a400"};
+var EMOJI = {"📅": "agenda", "📎": "anexo", "📄": "doc", "📝": "nota", "🏥": "hospital", "🚩": "pend", "✏": "lapis", "☁": "nuvem", "📷": "camera", "📸": "camera", "🧪": "frasco", "📋": "prancheta", "🌙": "lua", "☀": "sol", "🌓": "contraste", "⚙": "ajustes", "🔎": "busca", "🔪": "bisturi", "📴": "semrede", "📱": "celular", "🗺": "mapa", "📌": "pino", "🧮": "calculadora", "🔒": "cadeado", "🔑": "chave", "🦴": "osso", "🖨": "impressora", "🛏": "leito", "♻": "girar", "🔄": "girar", "🗑": "lixo", "🖼": "imagem", "🩻": "raiox", "🗂": "pasta", "💊": "pilula", "✅": "ok", "✍": "caneta", "✋": "mao", "🧾": "recibo", "🗣": "fala", "🩺": "esteto", "🫀": "coracao", "🦿": "protese", "✂": "tesoura", "🧵": "fio", "🔴": "#c93636", "🟠": "#e07b20", "🟡": "#d9a400"};
 function svg(n, cls) {
   var d = n.charAt(0) === '#' ? DOT(n) : P[n]; if (!d) return '';
   return '<svg class="' + (cls || 'sot-ic') + '" viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-.15em;flex:none">' + d + '</svg>';
@@ -3259,7 +3260,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '110';
+var VERSAO = '113';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -3966,7 +3967,8 @@ var HUB = [
     { id: 'relatorio', n: 'Realizador de Relatórios', i: '📄', d: 'Relatório de Ortopedia: identificação, CID-10 com busca, exames, internações e conduta.' } ] },
   { g: 'CENTRO CIRÚRGICO', itens: [
     { id: 'posop', n: 'Condutas Pós-Operatórias', i: '🦿', d: 'Programação pós-cirúrgica: região no boneco 3D, modelo do serviço, retorno e fechamento.' },
-    { id: 'desccir', n: 'Descrição Cirúrgica', i: '✂️', d: 'Descrições cirúrgicas com variações por procedimento e passo a passo.' } ] }
+    { id: 'desccir', n: 'Descrição Cirúrgica', i: '✂️', d: 'Descrições cirúrgicas com variações por procedimento e passo a passo.' },
+    { id: 'fios', n: 'Guia de Fios', i: '🧵', d: 'Fios e materiais por cirurgia: pega as cirurgias do dia, sugere a lista e imprime o pedido de cada paciente (A4).' } ] }
 ];
 function hubItem(id) { var r = null; HUB.forEach(function (g) { g.itens.forEach(function (x) { if (x.id === id) r = x; }); }); return r; }
 function vHub() {
@@ -3980,7 +3982,7 @@ function vHub() {
   return h + '<div class="hint" style="margin:14px 2px 90px">Textos gerados são modelos: conferir antes de colar no prontuário. Esses programas não usam o Drive — o que é digitado fica só neste aparelho.</div>';
 }
 /* tema dos programas do OrthoHub acompanha o do app (claro/escuro) */
-var HUB_TEMA_PROPRIO = { kanban: 1, atualizador: 1, anamnese: 1, condutas: 1, desccir: 1, exame: 1, posop: 1, retornos: 1 };   // têm modo escuro próprio (data-theme)
+var HUB_TEMA_PROPRIO = { kanban: 1, atualizador: 1, anamnese: 1, condutas: 1, desccir: 1, exame: 1, fios: 1, posop: 1, retornos: 1 };   // têm modo escuro próprio (data-theme)
 var HUB_SEGUE_SISTEMA = { avaliacao: 1 };                                                            // escurecem sozinhos pelo sistema
 function temaHub(fr, esc) {
   try {

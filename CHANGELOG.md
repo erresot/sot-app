@@ -1,5 +1,35 @@
 # CHANGELOG — SOT APP
 
+## v113 (01/12, não publicada) — Motor das cirurgias do dia com sugestões + pedido avulso
+- **Motor `sot-cirdia.js`** (o mesmo da Descrição, do Pós-op e do Guia de Fios) ganhou `sugestoes()`: quando o nome do mapa não decide, lista até 4 parecidos (palavra no nome vale mais que no resto; compara o começo das palavras e ignora "cirurgia", "correção", "tratamento"…).
+- **Descrição e Pós-op:** ao tocar num paciente com nome vago, a faixa "Cirurgias de hoje" mostra "Sugestões para …" — um toque escolhe o procedimento/modelo com o lado do mapa. A busca filtrada continua como antes.
+- **Guia de Fios:** fora do guia ou "parecido" → botões de sugestão + menu "Escolher a cirurgia no guia…" (as 50), que aplicam a lista certa.
+- **Pedido avulso** (Guia de Fios): botão "+ Pedido avulso" para cirurgia que não está no mapa — digita cirurgia, paciente e registro; a lista vem sugerida, edita e entra na impressão. Botão "Apagar".
+- Motor tira a idade da frente do procedimento ("69, PRÓTESE …" → "PRÓTESE …").
+- Guia de Fios: "descompressão de quadril" não cai mais em coluna (descompressão só é coluna com coluna/lombar/cervical/torácica/canal/raiz/nível).
+- A folha da foto era um exemplo hipotético: o guia continua valendo.
+- Teste novo `t_motor113` (13).
+
+## v112 (01/12, não publicada) — Guia de Fios (OrthoHub · Centro Cirúrgico)
+- **Programa novo "Guia de Fios"** (`hub/fios.html`), ao lado da Descrição Cirúrgica. Base: "Fios e materiais por cirurgia – Ortopedia (SOT)", atualizado em 01/12/2026 (regras gerais, 8 listas padrão + fios de tendão, 50 cirurgias).
+- **Cirurgias de hoje** (mesma fonte da faixa do Pós-op e da Descrição: Agenda guardada no aparelho + internograma): cada cirurgia vira um cartão com a lista sugerida e o motivo ("guia: Artroplastia total de quadril"). Quando só a região bate, avisa "⚠ parecido com … — confira"; fora do guia, "⚠ fora do guia — padrão: material básico".
+- **Editável:** trocar a lista, − / + na quantidade, tirar item, adicionar fio/material (sugere os já programados + Abocath 14 e Portovac 4.8, ou texto livre). "Dreno (exceção)" põe **Dreno Portovac 3.2 – 1** (fixo, decidido pelo usuário).
+- **Imprimir pedidos:** marca quem imprime; sai em A4, **2 pedidos por folha** com linha "✂ recortar", um por paciente, no modelo do papel do centro cirúrgico sem a coluna SAÍDA: "PROCEDIMENTO CIRÚRGICO – …", PACIENTE e REGISTRO (da Agenda), item e "NN UN".
+- **Copiar:** "Cirurgia ____ – leito · paciente" e um item por linha (item – quantidade).
+- Abas **Buscar cirurgia** (sem Agenda) e **Guia completo** (regras, listas e as cirurgias de cada uma).
+- Decisão do Claude (o usuário deixou a critério): manguito **por artroscopia** usa a lista de artroscopia; manguito aberto e LCA seguem o guia (básico + Ethibond 2).
+- Ícone novo `fio` (agulha com fio). `sw.js`: `hub/fios.html` no `RESTO`. Modo escuro do app (`HUB_TEMA_PROPRIO`).
+- Teste novo `t_fios112` (12).
+
+## v111 (01/12, não publicada) — Descrição Cirúrgica: "quando não usa, não cita" (combinado com o usuário em 01/12)
+- **Garrote "não se aplica"**: nova opção, agora padrão em todos os procedimentos que não usam garrote (67, ex.: prótese de quadril, coluna, halo). Com "não se aplica" ou "sem garrote", a linha do garrote **não aparece** no texto e a verificação não pede tempo de garrote. As opções de garrote pneumático continuam iguais.
+- **"Sem drenagem" não vira linha.** Dreno usado continua no texto. (Radioscopia não utilizada e OPME não usado já não apareciam.) Continuam: "sem antibioticoprofilaxia", "sem intercorrências", "sem sutura (pontos de punção)".
+- **Imobilização fora da descrição** (quem define é a programação pós-operatória): a linha do curativo fica só "Curativo oclusivo estéril." e o campo Imobilização saiu do formulário (a chave continua salva, nada foi apagado).
+- **Cefazolina** como padrão na fratura periprotética do ombro. As revisões de ATQ (soltura/instabilidade e periprotética) **continuam "postergado até a coleta de culturas"**, porque o próprio passo a passo coleta culturas antes do antibiótico — avisar o usuário.
+- **Halo revisado:** "Exame neurológico antes da colocação." como 1º passo; antissepsia dos pontos de inserção dos pinos com clorexidina alcoólica (sem time-out); radioscopia "controle radioscópico do alinhamento cervical após a montagem" (antes falava em congruência articular); destino novo "enfermaria, estável hemodinamicamente".
+- **C1-C2:** catálogo de material ganhou "Parafuso poliaxial (massa lateral C1 / pedicular C2)"; "Parafuso pedicular" continua (as duas opções).
+- Teste novo `t_desccir111` (17).
+
 ## v110 (publicada 01/12) — Mapa dos dermátomos no Exame da coluna (desenho aprovado em 01/12)
 - **Caixa "Mapa dos dermátomos"** no Exame da coluna (Atendimento e Exame Físico), logo abaixo da tabela de raízes, nas três colunas (cervical C5–T1, torácica T2–T12, lombossacra L2–S1). Abre e fecha; fica aberta enquanto você marca.
 - **Desenho próprio seguindo a distribuição de Keegan e Garrett** (referência que o usuário mandou como regra absoluta): frente e costas, faixas em espiral nas pernas, longitudinais nos braços, S2–S3 na genitália, anéis S2–S5 em volta do ânus. Aprovado pelo usuário.

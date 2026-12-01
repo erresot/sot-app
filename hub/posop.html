@@ -1157,7 +1157,11 @@ if(window.SOTCIRDIA) SOTCIRDIA.montar(function(c){
   setSide(L||"");   // sem lado no mapa: fica sem lado (não herda o do paciente anterior)
   try{$("dt").value=SOTDATA.hojeISO();}catch(e){}
   readForm();update();
-  return msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa — marque o lado");
+  const fim=msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa — marque o lado");
+  if(m&&m.certo) return fim;
+  /* v113: sugestões do motor — um toque aplica o modelo e o lado do mapa */
+  const sug=SOTCIRDIA.sugestoes(c.proc,all,t=>[t.n,t.d.proc],4).map(t=>({n:t.n,ir:()=>{applyTpl(t);setSide(L||"");readForm();update();return "→ modelo: "+t.n;}}));
+  return {msg:fim,sug};
 });
 })();
 </script>

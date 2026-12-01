@@ -33,13 +33,27 @@ function melhor(proc, itens, texto) {
   // só serve para escolher sozinho quando TODAS as palavras do mapa estão no nome e não há empate (3 de 4 já escolheu "fêmur distal" para "rádio distal")
   return { item: nota[0][0], nota: nota[0][1], total: ws.length, empate: emp, certo: nota[0][1] === ws.length && emp.length === 1 };
 }
-function lista() { try { return (G.parent && G.parent !== G && typeof G.parent.cirurgiasDoDia === 'function') ? G.parent.cirurgiasDoDia() || [] : []; } catch (e) { return []; } }
+/* sugestões quando o nome não decide (v113): itens com mais palavras em comum, comparando o começo das palavras
+   ("RECONSTRUCAO" acha "reconstrução", "OSTEOSSINT" acha "osteossíntese"); [] se nada parecido */
+var GERAIS = { CIRUR: 1, TRATA: 1, CORRE: 1, PROCE: 1, LADO: 1, ESQUE: 1, DIREI: 1 };
+function sugestoes(proc, itens, texto, n) {
+  // texto(it) pode devolver [nome, resto]: palavra no nome vale 2, no resto 1
+  var ws = palavras(proc).map(function (w) { return w.slice(0, 6); }).filter(function (w) { return !GERAIS[w.slice(0, 5)]; }); if (!ws.length) return [];
+  var T = function (x) { return ' ' + A(x).replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ') + ' '; };
+  return itens.map(function (it, i) { var t = texto(it), a = T(Array.isArray(t) ? t[0] : t), b = Array.isArray(t) ? T(t[1]) : ' ', k = 0;
+      ws.forEach(function (w) { if (a.indexOf(' ' + w) >= 0) k += 2; else if (b.indexOf(' ' + w) >= 0) k += 1; }); return [it, k, i]; })
+    .filter(function (x) { return x[1] > 0; }).sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; }).slice(0, n || 4).map(function (x) { return x[0]; });
+}
+/* procedimento do mapa às vezes vem com a idade na frente ("69, PRÓTESE ...") */
+function limpaProc(p) { return String(p || '').replace(/^\s*\d{1,3}\s*(?:ANOS?|A)?\s*[,;-]\s*/i, '').trim(); }
+function lista() { try { var L = (G.parent && G.parent !== G && typeof G.parent.cirurgiasDoDia === 'function') ? G.parent.cirurgiasDoDia() || [] : [];
+  return L.map(function (c) { var o = {}; for (var k in c) o[k] = c[k]; o.proc = limpaProc(c.proc); return o; }); } catch (e) { return []; } }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 /* desenha a faixa em el; aoEscolher(c) devolve o aviso (texto) que aparece no cartão */
 function faixa(el, aoEscolher) {
   var L = lista(); if (!el) return;
   if (!L.length) { el.hidden = true; el.innerHTML = ''; return; }
-  var sel = -1, avisos = {};
+  var sel = -1, avisos = {}, sugs = {};
   var desenha = function () {
     el.hidden = false;
     el.innerHTML = '<div class="cd-top"><b>Cirurgias de hoje</b><span>toque no paciente: procedimento e lado já vêm — confira sempre o lado</span><button type="button" class="cd-x" title="Esconder">×</button></div><div class="cd-l">' +
@@ -47,15 +61,18 @@ function faixa(el, aoEscolher) {
         return '<button type="button" class="cd-c' + (i === sel ? ' on' : '') + '" data-cd="' + i + '"><small>' + esc([c.leito, c.nome, c.idade ? c.idade + 'a' : '', c.hora].filter(Boolean).join(' · ')) + '</small>' +
           '<b>' + esc(c.proc) + '</b><small>' + esc(c.ass ? 'Dr ' + String(c.ass).replace(/^\s*DR[A]?\.?\s+/i, '') : '') + (c.fonte === 'internograma' ? ' · do internograma' : '') + '</small>' +
           (avisos[i] ? '<em class="' + (avisos[i].charAt(0) === '⚠' ? 'w' : '') + '">' + esc(avisos[i]) + '</em>' : '') + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' +
+      (sel >= 0 && sugs[sel] && sugs[sel].length ? '<div class="cd-sug"><span>Sugestões para “' + esc(L[sel].proc) + '”:</span>' + sugs[sel].map(function (x, k) { return '<button type="button" data-sg="' + k + '">' + esc(x.n) + '</button>'; }).join('') + '</div>' : '');
     el.querySelector('.cd-x').onclick = function () { el.hidden = true; };
-    [].forEach.call(el.querySelectorAll('[data-cd]'), function (b) { b.onclick = function () { sel = +b.dataset.cd; avisos[sel] = aoEscolher(L[sel]) || ''; desenha(); }; });
+    [].forEach.call(el.querySelectorAll('[data-cd]'), function (b) { b.onclick = function () { sel = +b.dataset.cd; var r = aoEscolher(L[sel]) || ''; if (typeof r === 'object') { avisos[sel] = r.msg || ''; sugs[sel] = r.sug || []; } else { avisos[sel] = r; sugs[sel] = []; } desenha(); }; });
+    [].forEach.call(el.querySelectorAll('[data-sg]'), function (b) { b.onclick = function () { var x = sugs[sel][+b.dataset.sg]; avisos[sel] = x.ir() || ('→ ' + x.n); sugs[sel] = []; desenha(); }; });
   };
   desenha();
 }
 var CSS = '.cd-faixa{margin:10px 16px;padding:10px 12px;border:1px solid var(--line,#c9d6ea);border-radius:12px;background:var(--surface-2,#eef4ff);font:14px/1.35 var(--f-body,system-ui)}' +
   '.cd-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}.cd-top span{color:var(--muted,#556);font-size:12.5px}.cd-x{margin-left:auto;min-width:44px;min-height:36px;border:1px solid var(--line,#c9d6ea);background:none;border-radius:8px;cursor:pointer;color:inherit}' +
   '.cd-l{display:flex;gap:8px;flex-wrap:wrap}.cd-c{flex:1;min-width:240px;min-height:44px;text-align:left;background:var(--surface,#fff);color:inherit;border:1px solid var(--line,#c9d6ea);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}' +
+  '.cd-sug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted,#556)}.cd-sug button{min-height:40px;padding:4px 12px;border:1.5px solid var(--accent,#1a6bd6);color:var(--accent,#1a6bd6);background:var(--surface,#fff);border-radius:999px;font:600 13px/1.2 inherit;cursor:pointer}' +
   '.cd-c.on{border:2px solid var(--accent,#1a6bd6)}.cd-c small{color:var(--muted,#556);font-size:12.5px}.cd-c em{font-style:normal;font-size:12.5px;color:var(--accent,#1a6bd6)}.cd-c em.w{color:#a15c00}';
 function montar(aoEscolher, antes) {
   try {
@@ -69,5 +86,5 @@ function montar(aoEscolher, antes) {
     return el;
   } catch (e) { return null; }
 }
-G.SOTCIRDIA = { lista: lista, lado: lado, semLado: semLado, palavras: palavras, melhor: melhor, faixa: faixa, montar: montar };
+G.SOTCIRDIA = { sugestoes: sugestoes, limpaProc: limpaProc, lista: lista, lado: lado, semLado: semLado, palavras: palavras, melhor: melhor, faixa: faixa, montar: montar };
 })(typeof window !== 'undefined' ? window : globalThis);

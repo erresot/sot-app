@@ -43,8 +43,8 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   - intervalo padrão **48 h**; intervalos especiais (24 h, 72 h, semanal, sem rotina) o usuário escolhe por paciente;
   - **corte = o internograma**: o app considera o que está escrito nele (atualizado à mão), não um horário;
   - pacotes: **não fazer** (o sistema hospitalar já tem o botão de pedido certo);
-  - **marcar valores fora da referência**: **já existe desde a v14** (`app/22-exames-ref.js`: valores fora da faixa em vermelho na ficha; etiqueta no card só para Hb ≤ 10 com cirurgia proposta). Falta só decidir se outros valores também viram etiqueta (flag) no card;
-  - **ler a data do último exame no internograma:** o Claude precisa estudar os internogramas reais (só leitura, pelo leitor do app) e aprender como as datas de exame são escritas.
+  - **marcar valores fora da referência**: **já existe desde a v14** (`app/22-exames-ref.js`: valores fora da faixa em vermelho na ficha; etiqueta no card só para Hb ≤ 10 com cirurgia proposta). ✅ **v102:** todos os exames vigiados fora da referência ganham etiqueta 🧪 no card (conferido 01/12);
+  - ✅ **ler a data do último exame no internograma:** estudo dos internogramas reais feito (v101/v102, várias coletas por linha).
   - ✅ **v102:** leitura de várias coletas na mesma linha (último exame atrasado em 26% das fichas → corrigido) e marcador feito (alerta 48 h sem pedido, rotina por paciente, vigiados fora da referência). Estudo: `treino/exames/` (só no ambiente de trabalho).
   - **Marcador conferido pelo usuário (30/11): OK como está — 48 h padrão e PCR no card.**
   - **Regra do marcador (30/11):** exame **sem "Solicitar"** no internograma e **48 h sem resultado** → alerta ("ficar esperto"). Exames vigiados: **Hb, Ht, Plq, INR, TAP/TP, TTPA, PCR, Na, K, Cr** (cirúrgicos e coagulação). Os mesmos ganham marca de fora da referência.
@@ -54,14 +54,14 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - **Divisão combinada (29/11):**
   - **Atualizador** = só os números do dia: DIH e dias das coisas (PO, POI → 1 PO, dias de fratura/queda/déficit) e cabeçalho.
   - **Enfermaria** = marcador (flag) de exames no paciente: intervalo 48 h padrão (especiais por paciente), "pedir hoje na rotina" / "atrasado", valores fora da referência.
-  - Data do último exame lida melhor no internograma: depende do estudo dos internogramas reais (só leitura) — fazer primeiro.
+  - ✅ Data do último exame lida melhor no internograma (v101/v102).
   - ✅ v96: os avisos de exames saíram do Atualizador (ficam só na Enfermaria).
 
 ### Atualizador de Internograma — próximos passos
 - **Decidido (29/11): por enquanto o app/Claude não atualiza nada sozinho** — só mostra, o usuário corrige à mão.
 - **30/11: o Atualizador fica como está.** O internograma real anda muito divergente (preenchimento dos colegas); não ajustar o app para acompanhar isso agora.
 - Aplicar as correções direto no Doc (Apps Script ou app) — hoje a conta do app só lê; só se um dia ganhar permissão (decisão do usuário).
-- Memória do app para contadores sem data; PDF: separar fichas juntadas; aviso de PDF sem texto.
+- ✅ Aviso de PDF sem texto (v73). Memória do app para contadores sem data e separar fichas juntadas no PDF: **parados** (30/11: o Atualizador fica como está).
 
 ### Agilidade e padronização (ideias de 29/11 — **futuro**, nada feito)
 - **(1) Expansor de texto com lacunas** (o "Espanso do serviço"), motor `sot-atalhos.js` carregado em todos os campos de texto, como o `sot-icones.js`:
@@ -84,7 +84,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   - lista: ↑↓ (J/K), Enter abre, V/E/P marca visitado/evoluído/prescrito, C copia a evolução;
   - programas de texto: Ctrl+Enter copiar; Alt+L próxima lacuna; Alt+→/← seção; Ctrl+Shift+C fila de colagem;
   - sem modificador não age enquanto digita; não usar Ctrl+N/T/W; testar Alt+letra no Windows (menu do Chrome).
-- **Outras:** gestos no card (direita = visitado, esquerda = evoluído, segurar = copiar), "igual a ontem" a um toque, ditado nos campos livres (incerto: internet e termos médicos — testar antes).
+- **Outras:** gestos no card (direita = visitado, esquerda = evoluído, segurar = copiar), ~~"igual a ontem" a um toque~~ (✅ já existe: "Restante igual a ontem" na ficha → o Evoluir mantém os campos), ditado nos campos livres (incerto: internet e termos médicos — testar antes).
 - **Ordem sugerida:** expansor → busca + combos → hotkeys → ícone/compartilhar. Para o protótipo: o usuário manda 10–15 frases do plantão e os 3 casos mais comuns do PS.
 
 ### Teclas e combos no Atendimento do PS — ✅ no app desde a v104 (protótipo fiel de 30/11)
@@ -94,37 +94,38 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   - **Em tempo:** ficha anterior (ou região já vinda do 1º momento) → RX (achados da região; 0 = sem fratura) → conduta (I/A/R).
   - **⌫ desfaz** a última tecla (Anamnese, Exame e Condutas voltam como estavam; um combo inteiro de uma vez); Esc volta o passo; lista "Marcado" com × por região; Novo paciente (2º toque) zera a barra junto.
   - `/` = busca de combos (o que bate no nome vem antes); no Em tempo o combo do 1º momento aparece primeiro.
-- **16 combos** (lista do usuário, 30/11). O combo preenche anamnese + exame + conduta inicial; **dor (EVA) e antecedentes ficam para perguntar**. Assistente, datas e prazos ficam em branco (___).
+- **25 combos** (situação em 01/12, v109). O combo preenche anamnese + exame + conduta inicial; **dor (EVA) e antecedentes ficam para perguntar**; assistente, datas e prazos em branco (___). Onde "depende", a barra pergunta a tecla (Enter = decidir nas Condutas).
 
-| Situação | 1º momento | Intermediária | Final (Em tempo) |
-|---|---|---|---|
-| Contusão (região marcada antes) | Solicito RX + analgesia EV + reavaliar | — | RX sem fratura · AINES + analgesia VO, repouso, crioterapia, sinais de alarme · alta |
-| Entorse tornozelo, Ottawa − | Fecha aqui: AINES, repouso, crioterapia · alta | — | — |
-| Entorse tornozelo, RX normal | Solicito RX | — | RX sem fratura · alta (sem imobilização) |
-| Rádio distal | Solicito RX | — | NV pré · redução incruenta sob bloqueio de hematoma (dedeiras) · controle satisfatório · gesso AP · NV pós · **gesso AP + luva gessada** · retorno 7 d com RX |
-| Metacarpo | Solicito RX | — | Achado escolhido · tala em goteira ulnar · retorno 7 d com RX |
-| Metatarso | Solicito RX | — | Achado escolhido · sem imobilização · retorno 7 d com RX |
-| Úmero proximal | Solicito RX | — | Velpeau · retorno 7 d com RX |
-| Clavícula | Solicito RX | — | Tipoia simples · retorno 7 d com RX |
-| Lombalgia sem déficits | Fecha aqui: sinais de alerta negados · AINES, repouso, crioterapia · alta | — | — |
-| Joelho (entorse/derrame) | Solicito RX | — | RX sem fratura · analgesia VO, repouso · retorno 7 d (sem imobilização) |
-| Fêmur proximal (um combo) | Solicito RX | — | Achado escolhido (colo/transtroc./subtroc.) · internação · osteossíntese ou artroplastia sugerida · pré-op, RCH, sem carga, anticoagulação |
-| Tornozelo bi/tri | Solicito RX | TC? (a decidir) | Tala suropodálica · internação · osteossíntese de tornozelo |
-| Tíbia diáfise (moto) | Solicito RX | — | Tala inguinomaleolar · internação · osteossíntese (haste) |
-| Fêmur diáfise (moto) | Solicito RX | — | NV pré/pós · **tração cutânea sem peso** · internação · haste |
-| Fratura exposta (região marcada antes) | Curativo estéril + tala provisória · RX, analgesia, VAT, antibioticoterapia, jejum, reavaliação seriada | — | Limpeza da ferida · internação · cirurgia na urgência · aviso CC |
-| Supracondiliana (criança) | Solicito RX | — | Pelo grau: T = tala axilopalmar + retorno 7 d · I = internação + cirurgia |
-| **v108 — condutas do serviço com tempo (01/12):** | | | |
-| Falange do pé | Solicito RX | — | Esparadrapagem 21 dias · retorno |
-| Falange da mão | Solicito RX | — | Tala metálica 21 dias · retorno |
-| Tornozelo conservador (maléolo) | Solicito RX | — | Tala bota 4 ou 6 semanas · retorno |
-| Úmero diafisário | Solicito RX | — | Pinça de confeiteiro 4/6/8 semanas · retorno |
-| Coluna cervical / torácica / lombar | Solicito RX (cervical com suspeita/alarme: + colar Philadelphia) | **TC** + DDH (cervical: + colar até exames) | Depois da TC: colar Philadelphia / colete de Jewett 90 ou 120 dias · retorno |
-| (atualizados) | | | Metatarso tala bota 4 sem · metacarpo intrinsic plus 4 sem · rádio AP 3 sem + luva 3 sem · úmero proximal Velpeau 28 d |
+| Combo | Em tempo (final) |
+|---|---|
+| Contusão (região marcada antes) | RX sem fratura · alta |
+| Entorse de tornozelo · Ottawa − | fecha no 1º momento · alta |
+| Entorse de tornozelo · RX sem fratura | **B** tala bota + retorno · **R** robofoot + tala até chegar + retorno · **A** alta sem imobilização e sem retorno |
+| Rádio distal | redução + gesso AP 3 sem + luva gessada 3 sem · retorno |
+| Metacarpo | tala intrinsic plus 4 sem · retorno; base do 1º (Bennett): **4/6** spica · **I** internação · **E** eletiva |
+| Falange da mão | tala metálica 21 dias · retorno |
+| Metatarso | tala bota 4 sem · retorno |
+| Falange do pé | esparadrapagem 21 dias · retorno |
+| Úmero proximal | Velpeau 28 dias · retorno |
+| Úmero diafisário | pinça de confeiteiro **4/6/8** sem · retorno |
+| Clavícula | tipoia simples · retorno |
+| Lombalgia sem déficits | fecha no 1º momento · alta (sem crioterapia) |
+| Entorse / trauma de joelho | RX sem fratura · **T** tala IM · **B** brace · retorno |
+| Fratura / luxação no joelho | **T** tala IM / **B** brace + retorno · **I** tala IM + internação · **E** eletiva |
+| Fêmur proximal | internação |
+| Tornozelo bi/trimaleolar | tala suropodálica · **I** internação / **E** eletiva (+ TC para programação) · **C** conservador · **L** luxado: reduz → RX de controle → depois escolhe |
+| Tornozelo · conservador | tala bota **4/6** sem · retorno |
+| Diáfise da tíbia | tala IM · **I** internação · **E** eletiva · **C** conservador |
+| Diáfise do fêmur | tração cutânea · internação |
+| Exposta | antibiótico + antitetânica · internação na urgência · **F** limpeza + fixação externa · **O** limpeza + osteossíntese · **A** amputação |
+| Supracondiliana (criança) | **T** tala axilopalmar + retorno · **I** tala + internação · **E** tala + eletiva |
+| Coluna cervical / torácica / lombar | **T** solicito TC (cervical: + colar Philadelphia até exames) · já com a TC: **9/1** colar ou colete 90/120 dias |
+| Suspeita de fratura de coluna (RX normal) | solicito TC |
+
 
 - **Pontos clínicos dos combos — ✅ todos respondidos (01/12) e feitos (v108/v109):** exposta (F/O/A); tíbia, tornozelo bi/tri, supracondiliana, joelho e Bennett com **internação / cirurgia eletiva / conservador** ("nem tudo é internação"); TC para programação no tornozelo; luxado: reduz → RX → depois decide; supracondiliana com tala até a cirurgia; joelho tala IM ou brace; lombalgia sem crioterapia; entorse: tala bota, robofoot ou alta.
 - ✅ Novo paciente: **mantém 2 toques** (01/12). ✅ Força: **só na coluna**; membros = ADM, mobilidade, neurovascular, TEC (01/12, v109).
-- **Feito na v104:** luva gessada liberada no punho; tração cutânea sem "COM ___ KG"; gancho `__condutas.proto`; barra liga sozinha só em tela larga (botão "⌨ Teclas"). **Ainda em revisão com o usuário (tabela acima, 8 pontos):** no app, exposta sai sem nome de cirurgia/lavagem (lacuna), tíbia sem tala, goteira ulnar só no 5º metacarpo. 
+- **Feito na v104:** luva gessada liberada no punho; tração cutânea sem "COM ___ KG"; gancho `__condutas.proto`; barra liga sozinha só em tela larga (botão "⌨ Teclas"). ~~Ainda em revisão: exposta sem nome de cirurgia, tíbia sem tala, goteira ulnar só no 5º metacarpo~~ → ✅ resolvidos na v108/v109. 
 - **Fora dos combos (de propósito):** "Ottawa negativo" e diagnósticos (contusão, lombalgia mecânica) não vão para o texto (decisão da v83: só a suspeita clínica); força: só na coluna (decidido 01/12).
 
 ### Agilidade fora do PS (conversa de 30/11, nada feito)
@@ -169,8 +170,12 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   - Sugestão: por região + 3–5 atalhos dos casos mais comuns. Antes de fazer: revisar com o usuário a conduta típica de cada achado (quadril, tornozelo, punho, coluna primeiro).
 - Achados que faltam na lista das Condutas (vistos nas fichas reais): epifisiólise, fratura periprotética, cuboide/cuneiformes, Hill-Sachs/cabeça do úmero, Pipkin.
 
-### Descrição Cirúrgica — pontos clínicos (problema 12) — **futuro**
-- Antibiótico "postergado" em revisões/periprotéticas sem infecção; cefazolina em cirurgia de mão sem implante; procedimentos sem incisão omitem antissepsia e time-out (halo); pseudartrose com tipoia como padrão; lateralidade obrigatória na coluna; kit C1-C2 como "parafuso pedicular".
+### ~~Descrição Cirúrgica — pontos clínicos (problema 12)~~ — ✅ v111 (decidido com o usuário em 01/12)
+- Cefazolina vale para tudo (postergado só em infecção/cultura específica); periprotética do ombro → cefazolina; revisões de ATQ ficam postergado (passo a passo coleta cultura antes) — confirmar com o usuário. Halo: antissepsia dos pinos, sem time-out, exame neurológico antes. Lateralidade da coluna: fica como está (depende). Pseudartrose/tipoia: imobilização saiu da descrição (é da programação pós-op). C1-C2: as duas opções de parafuso. Garrote "não se aplica" e "quando não usa, não cita".
+
+### Guia de Fios — ✅ v112/v113 (01/12)
+- Feito: cirurgias do dia → lista sugerida, edição, impressão A4 (2 por folha), sugestões quando o nome não decide, pedido avulso. A folha de coluna da foto era hipotética (vale o guia).
+- Visto no mapa real (01/12): em algumas cirurgias o campo "nome" traz a célula inteira (nome, idade, prontuário, procedimento, assistente) — conferir o leitor da Agenda (`cirurgiasDoDia`, `31-mapa.js`). Ideia: lembrar as edições do Guia de Fios no aparelho.
 
 ## 4. Para depois
 
@@ -218,7 +223,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 | 9 | ~~Importação pelo PDF misturava as colunas (nome junto com diagnóstico)~~ — corrigido na v57: as bordas das colunas são lidas do próprio PDF. | Resolvido |
 | 10 | ~~Exemplo do `hub/mapa.html` com dados que pareciam reais~~ — trocado por exemplo fictício na v58. | Resolvido |
 | 11 | Descrição Cirúrgica — SIGTAP: 35 sem código, 63 "a confirmar", 2 pares com o mesmo código. | Baixo — o serviço **não usa SIGTAP** até o momento |
-| 12 | Descrição Cirúrgica — pontos clínicos a decidir: antibiótico "postergado" em revisões/periprotéticas sem infecção; cefazolina em cirurgia de mão sem implante; procedimentos sem incisão omitem antissepsia e time-out (halo); pseudartrose com tipoia como padrão; lateralidade obrigatória na coluna; kit C1-C2 como "parafuso pedicular". | Médio — aguardar decisões futuras |
+| 12 | ~~Descrição Cirúrgica — pontos clínicos a decidir~~ (✅ v111): antibiótico "postergado" em revisões/periprotéticas sem infecção; cefazolina em cirurgia de mão sem implante; procedimentos sem incisão omitem antissepsia e time-out (halo); pseudartrose com tipoia como padrão; lateralidade obrigatória na coluna; kit C1-C2 como "parafuso pedicular". | Médio — aguardar decisões futuras |
 | 13 | ~~Descrição Cirúrgica — rascunhos da versão anterior~~ — rascunhos são trabalhados fora do app oficial e integrados depois. | Resolvido por regra |
 | 14 | ~~Descrição Cirúrgica — correções feitas só no app~~ — o app é o oficial; o artefato é rascunho. Ao trazer novidades de rascunhos, integrar sem desfazer as correções daqui. | Resolvido por regra |
 
