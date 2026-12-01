@@ -1,5 +1,25 @@
 # CHANGELOG — SOT APP
 
+## v109 (publicada 01/12) — Ajustes clínicos dos combos e do Exame (usuário, 01/12)
+Respostas do usuário aos pontos clínicos dos combos (barra de teclas do Atendimento), com a correção "nem tudo é internação". Onde "depende", a barra pergunta (tecla); Enter deixa para decidir nas Condutas.
+| Ponto | Antes | Agora |
+|---|---|---|
+| Fratura exposta | cirurgia sem nome (ou "osteossíntese (haste)" sugerida) | pergunta: **F** limpeza cirúrgica + fixação externa · **O** limpeza cirúrgica + osteossíntese (condições adequadas) · **A** amputação — com a região ("… DE PERNA DIREITA NA URGÊNCIA") |
+| Tíbia diáfise | internação direto, sem tala | tala inguinomaleolar + pergunta: **I** internação · **E** cirurgia eletiva (retorno AMB internação ou PS internação, escolhido nas Condutas) · **C** conservador (tala IM + retorno) |
+| Tornozelo bi/trimaleolar | internação direto | tala suropodálica + pergunta: **I** internação ou **E** eletiva, as duas com "SOLICITO TC … PARA PROGRAMAÇÃO CIRÚRGICA" · **C** conservador (tala bota + retorno) · **L** luxado: redução + tala + aguardo RX de controle pós-redução (ficou bom → rodar de novo e escolher) |
+| Supracondiliana | T tala + retorno / I internação | tala axilopalmar até a cirurgia: **T** tala + retorno · **I** internação · **E** cirurgia eletiva |
+| Joelho (entorse, RX normal) | retorno sem imobilização | pergunta: **T** tala inguinomaleolar · **B** brace (imobilizador de joelho) |
+| Joelho com fratura/luxação (patela, planalto…) | — | **combo novo**: **T** tala IM / **B** brace com retorno · **I** tala IM + internação · **E** tala IM + cirurgia eletiva |
+| Metacarpo / Bennett | spica 4/6 ou internação | + **E** cirurgia eletiva |
+| Lombalgia / coluna | alta com crioterapia | **sem crioterapia** quando a região é só coluna (alta e retorno) |
+| Entorse com RX normal | alta | pergunta: **B** tala bota (suropodálica) + retorno · **R** robofoot ("SOLICITADA BOTA IMOBILIZADORA (PEDIDO EM RECEITA)" + "MANTER TALA SUROPODÁLICA ATÉ AQUISIÇÃO DA BOTA") + retorno · **A** alta padrão sem imobilização e sem retorno |
+- **Exame — força só na coluna (usuário, 01/12):** no "Tudo normal" dos membros saiu "FORÇA: GRAU 5 EM TODOS OS GRUPOS" — não sai mais; nos membros o normal fala de amplitude de movimento/mobilidade, neurovascular e TEC < 3 s. Força continua por raiz na coluna (e nos membros só se a pessoa marcar).
+- **Pós-op — seguimento via convênio (programação real enviada pelo usuário em 01/12, sem dados do paciente no código):** chip novo "AVALIAR COM PACIENTE DESEJO DE SEGUIMENTO VIA CONVÊNIO" (grupo Fluxo e equipe); com ele marcado, a linha do retorno ganha "(A DEPENDER DO DESEJO DE SEGUIMENTO DO PACIENTE)" (se o complemento do retorno estiver vazio). **Modelo novo** "Fechamento de sínfise púbica + sacroilíaca" (bacia, trauma): alta no 1º PO, cobrar RX POI, ATB conforme protocolo, sem carga 6 semanas (discutir liberação com assistente), permitido sedestar, anticoagulação profilática, curativo diário, testar neurológico antes da alta, convênio, retorno em 21 dias às 4ª feiras no ambulatório curativo para RX + reavaliação. Teste `t_posop109` (14).
+- **Novo paciente:** continua com 2 toques (decisão do usuário, evita toque sem querer).
+- Na escolha, "Cirurgia eletiva" já sugere o nome da cirurgia pelo achado (como a internação).
+- Conferência antes de publicar (01/12): bateria completa 113/113.
+- Teste novo `t_combos109` (20). Textos-modelo do `t_texto89` regravados: a única diferença é a saída de "FORÇA: GRAU 5 EM TODOS OS GRUPOS" nos membros (conferido linha a linha).
+
 ## v108 (publicada 01/12) — Condutas do PS com tempo nos combos (usuário, 01/12)
 Tabela do serviço passada pelo usuário em 01/12 entrou nos combos da barra de teclas do Atendimento (o texto é o das Condutas — os combos só apertam os mesmos botões e preenchem imobilização + tempo):
 | Situação | Imobilização · tempo | Combo |

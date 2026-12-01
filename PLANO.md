@@ -16,6 +16,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
 - [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
 - [ ] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
+- [ ] **v109:** combos com internação / eletiva / conservador (tíbia, tornozelo, supra, joelho, Bennett); exposta F/O/A; entorse B/R/A; membro normal sem "força grau 5"; Pós-op com convênio e modelo sínfise + sacroilíaca.
 - [ ] **v108:** combos com o tempo do serviço (falanges, metatarso, tornozelo, metacarpo/Bennett, rádio, coluna com TC, úmero); colar Philadelphia na cervical com suspeita ou alarme.
 - [ ] **v106:** no celular — deslizar entre abas, voltar pela borda/botão (fecha o de dentro primeiro), arrastar janelas para baixo, puxar para atualizar; barra de teclas como folha embaixo.
 - [ ] **v105:** escrever do jeito de sempre (abreviado, minúsculo) e ver se o retorno, a chegada e a faixa "Cirurgias de hoje" acertam; digitar rápido na barra de teclas.
@@ -29,6 +30,9 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - Nada no momento — as 5 etapas aprovadas em 30/11 entraram na **v104** (ver seção 8). Antes: (29/11: a programação pós-op do Orienta → pendências/ficha já estava feita na v65; a eletiva não terá texto para o paciente — **só o retorno é entregue**; feriados: **ignorar**, a instituição tem feriados próprios — a véspera útil segue pulando só fim de semana e feriados nacionais fixos.)
 
 ## 3. Em discussão — decidir antes de fazer
+
+### Dermátomos no Exame da coluna (pedido de 01/12)
+- Usuário mandou a referência (mapa de Keegan e Garrett) como **regra absoluta** (01/12). Desenho refeito por ela (frente/costas, faixas, rótulos, S2–S3 na genitália, anéis S2–S5); arquivos de revisão fora do repositório. **Aguardando aprovação do desenho** antes de entrar no Exame da coluna (caixa expansível).
 
 ### Gestos no celular — ✅ v106 + v107 (4 opções aprovadas em 30/11)
 - ✅ v107: abas e janelas de Mapa, Novo paciente, Exames, Descrição e Evoluir. Os demais programas não têm abas internas nem janelas próprias (só o voltar geral).
@@ -118,17 +122,10 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 | Coluna cervical / torácica / lombar | Solicito RX (cervical com suspeita/alarme: + colar Philadelphia) | **TC** + DDH (cervical: + colar até exames) | Depois da TC: colar Philadelphia / colete de Jewett 90 ou 120 dias · retorno |
 | (atualizados) | | | Metatarso tala bota 4 sem · metacarpo intrinsic plus 4 sem · rádio AP 3 sem + luva 3 sem · úmero proximal Velpeau 28 d |
 
-- **Conferir com o usuário (pontos clínicos dos combos, 30/11):**
-  1. Exposta: o nome da cirurgia sai "osteossíntese (haste) na urgência" — deveria ser limpeza cirúrgica + estabilização (fixador externo ou definitiva); antibiótico genérico (Gustilo em branco); a limpeza aparece como feita no PS — é assim no serviço?
-  2. Tíbia: o app só tem tala **inguinomaleolar** para a perna; para diáfise de tíbia esperar-se-ia tala que inclua o pé (inguinopodálica) — falta na lista (mexe no `sot-imob.js`).
-  3. Tornozelo trimaleolar: TC antes (conduta intermediária)? Se luxado, falta a redução antes da tala.
-  4. Supracondiliana cirúrgica: sem tala provisória enquanto aguarda (mexe nas Condutas).
-  5. ~~Metacarpo~~ ✅ v108: tala intrinsic plus 4 semanas; base do 1º (Bennett) → spica 4/6 semanas ou cirurgia se desvio > 1 mm (pesquisa, 01/12 — usuário não tinha o padrão).
-  6. ~~Metatarso~~ ✅ v108: tala bota 4 semanas. Joelho: sem imobilização e sem orientação de carga.
-  7. Lombalgia: a alta padrão das Condutas diz "crioterapia" (lombalgia mecânica: calor local?) — texto padrão do app.
-  8. Entorse com RX normal: alta sem imobilização (bota/tornozeleira) — depende do grau.
-- **Feito na v104:** luva gessada liberada no punho; tração cutânea sem "COM ___ KG"; gancho `__condutas.proto`; barra liga sozinha só em tela larga (botão "⌨ Teclas"). **Ainda em revisão com o usuário (tabela acima, 8 pontos):** no app, exposta sai sem nome de cirurgia/lavagem (lacuna), tíbia sem tala, goteira ulnar só no 5º metacarpo. Em aberto: Novo paciente com 1 toque ou manter os 2 (segurança).
-- **Fora dos combos (de propósito):** "Ottawa negativo" e diagnósticos (contusão, lombalgia mecânica) não vão para o texto (decisão da v83: só a suspeita clínica); força "grau 5" com fratura segue em discussão.
+- **Pontos clínicos dos combos — ✅ todos respondidos (01/12) e feitos (v108/v109):** exposta (F/O/A); tíbia, tornozelo bi/tri, supracondiliana, joelho e Bennett com **internação / cirurgia eletiva / conservador** ("nem tudo é internação"); TC para programação no tornozelo; luxado: reduz → RX → depois decide; supracondiliana com tala até a cirurgia; joelho tala IM ou brace; lombalgia sem crioterapia; entorse: tala bota, robofoot ou alta.
+- ✅ Novo paciente: **mantém 2 toques** (01/12). ✅ Força: **só na coluna**; membros = ADM, mobilidade, neurovascular, TEC (01/12, v109).
+- **Feito na v104:** luva gessada liberada no punho; tração cutânea sem "COM ___ KG"; gancho `__condutas.proto`; barra liga sozinha só em tela larga (botão "⌨ Teclas"). **Ainda em revisão com o usuário (tabela acima, 8 pontos):** no app, exposta sai sem nome de cirurgia/lavagem (lacuna), tíbia sem tala, goteira ulnar só no 5º metacarpo. 
+- **Fora dos combos (de propósito):** "Ottawa negativo" e diagnósticos (contusão, lombalgia mecânica) não vão para o texto (decisão da v83: só a suspeita clínica); força: só na coluna (decidido 01/12).
 
 ### Agilidade fora do PS (conversa de 30/11, nada feito)
 - **Evoluir (enfermaria):** nada a fazer — a visita (app ou folha lida pela foto) já troca os campos do dia; combo de "dia típico" inventaria o que a visita registra. Ideia guardada e **não pedida**: "fila" (copiou → abre o próximo paciente).
@@ -227,6 +224,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 
 ## 8. Histórico das etapas (mais recente primeiro)
 
+- ✅ v109 (publicada 01/12): ajustes clínicos dos combos ("nem tudo é internação"), força só na coluna, Pós-op com seguimento via convênio e modelo sínfise + sacroilíaca.
 - ✅ v108 (publicada 01/12): condutas do PS com tempo nos combos (coluna: TC primeiro; Bennett: spica; falange pé/mão, metatarso, tornozelo conservador, metacarpo intrinsic plus, rádio 3+3, coluna cervical/torácica/lombar, úmero proximal 28 d, úmero diafisário 4–8 sem).
 - ✅ v107 (publicada 01/12): gestos dentro dos programas — Mapa, Novo paciente, Exames, Descrição (abas por deslize; voltar fecha a janela de dentro), Evoluir (voltar fecha ajuda/janelinha).
 - ✅ v106 (publicada 30/11): **gestos no celular** (motor `sot-gestos.js`: voltar pela borda e botão voltar fecham o de dentro primeiro, deslizar troca aba/passo, janelas de baixo arrastam para fechar, puxar para atualizar); barra de teclas no celular como folha embaixo (X e arrastar para baixo fecham; nunca abre sozinha no celular); lado do mapa só com palavra ortopédica; Descrição acusa procedimento do mapa não escolhido.

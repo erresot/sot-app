@@ -628,6 +628,7 @@ const U=s=>(s||'').toString().replace(/[ \t]+/g,' ').trim().toUpperCase();   // 
 const lado=(side,g)=>side==='D'?(g==='f'?'DIREITA':'DIREITO'):side==='E'?(g==='f'?'ESQUERDA':'ESQUERDO'):'';
 const nomeReg=r=>{const R=REG[r.k];return R.n+(r.side?' '+lado(r.side,R.g):'');};
 const joinE=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' E '+a[a.length-1];
+const soColuna=()=>S.regs.length>0&&S.regs.every(r=>REG[r.k]&&REG[r.k].seg==='COLUNA');   // v109
 const regsTxt=()=>S.regs.length?joinE(S.regs.map(nomeReg)):LACUNA;
 const segs=()=>[...new Set(S.regs.map(r=>REG[r.k].seg))];
 const fmtData=SOTDATA.brDe;   // v92: motor de datas
@@ -885,7 +886,7 @@ function itemsFor(key){
     comum();
     add('analg','AINES + ANALGESIA VO CONFORME DOR',true);
     add('rep','REPOUSO RELATIVO',true);
-    add('crio','CRIOTERAPIA',true);
+    if(!soColuna()) add('crio','CRIOTERAPIA',true);   // usuário 01/12: na lombalgia/coluna, sem crioterapia
     if(temMembro()||!temReg()) add('elev','ELEVAÇÃO DO MEMBRO ACOMETIDO',false);
     if(imob) add('imob',imob,true);
     if(S.carga) add('carga',S.carga,true);
@@ -903,7 +904,7 @@ function itemsFor(key){
     add('analg','ANALGESIA VO CONFORME DOR',true);
     add('rep','REPOUSO RELATIVO',true);
     if(temMembro()||!temReg()) add('elev','ELEVAÇÃO DO MEMBRO ACOMETIDO',false);
-    add('crio','CRIOTERAPIA',false);
+    if(!soColuna()) add('crio','CRIOTERAPIA',false);
     if(S.carga) add('carga',S.carga,true);
     colunaItens(add);
     sut('NO RETORNO'); antic(precisaAntic());

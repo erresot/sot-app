@@ -344,7 +344,8 @@ const E={
  lux:"ORIENTO MEDIDAS ANTILUXAÇÃO DE PRÓTESE",
  lab:"EXAMES LABORATORIAIS A CADA 48H",
  curesp:"INTERCONSULTA COM EQUIPE DE CURATIVOS ESPECIAIS",
- sedestar:"PERMITIDO SEDESTAR",
+ sedestar:"PERMITIDO SEDESTAR",  conv:"AVALIAR COM PACIENTE DESEJO DE SEGUIMENTO VIA CONVÊNIO",   // v109 (programação real, 01/12)
+  
  repouso:"REPOUSO RELATIVO",
  neuro:"CHECAR NEUROLÓGICO ANTES DA ALTA E INFORMAR R+",
  perf:"CHECAR PERFUSÃO ANTES DA ALTA",
@@ -395,6 +396,7 @@ const TEMPLATES=[
  {id:"limpeza-mao",r:"mao",n:"Limpeza cirúrgica de mão",t:"Mão / nervo",d:T({proc:"LIMPEZA CIRÚRGICA DE MÃO",alta:"ALTA NO 3º PO",atb:"ATB EV DOSE EXPOSTA (GENTAMICINA + CLINDAMICINA) + TRANSICIONAR PARA VO APÓS",rx:false,imob:"TALA LUVA ATÉ MELHORA DE PARTES MOLES",esp:["CHECAR PERFUSÃO E INFORMAR R+"],analg:"ANALGESIA DE HORÁRIO",curativo:"CURATIVO DIÁRIO EM UBS",sinais:false,ps:true,ret:{dia:"4",fins:["REAV","CUR"]}})},
  // bacia
  {id:"bacia",r:"bacia",n:"Osteossíntese de bacia",t:"Trauma",d:T({proc:"OSTEOSSÍNTESE DE BACIA",lado:"",alta:"ALTA NO 2º PO / APÓS ALTA DA UTI",tev:"HEPARINA PROFILÁTICA",analg:"ANALGESIA DE HORÁRIO",carga:"SEM CARGA ATÉ SEGUNDA ORDEM",esp:[E.sedestar,"DISCUTIR LIBERAÇÃO DE CARGA COM ASSISTENTE EM AMBULATÓRIO APÓS 60 DIAS"],ret:{dia:"4",em:"7",fins:["REAV","RX"]}})},
+ {id:"sinfise_si",r:"bacia",n:"Fechamento de sínfise púbica + sacroilíaca",t:"Trauma",d:T({proc:"FECHAMENTO DE SÍNFISE PÚBICA + FIXAÇÃO SACROILÍACA",lado:"",alta:"ALTA NO 1º PO",tev:"ANTICOAGULAÇÃO PROFILÁTICA",carga:"SEM CARGA POR 6 SEMANAS (DISCUTIR LIBERAÇÃO COM ASSISTENTE)",curativo:"CURATIVO DIÁRIO",esp:[E.sedestar,"TESTAR NEUROLÓGICO ANTES DA ALTA",E.conv],ret:{dia:"3",em:"21",fins:["RX","REAV"]}})},   // v109: modelo da programação real de 01/12 (sem dados do paciente)
  {id:"biopsia",r:"bacia",n:"Biópsia percutânea de ilíaco",t:"Oncologia",d:T({proc:"BIÓPSIA PERCUTÂNEA DE ILÍACO",alta:"ALTA APÓS RPA",analg:"ANALGESIA OTIMIZADA",curativo:"CURATIVO DIÁRIO EM UBS",esp:[E.ap],ret:{dia:"5",fins:["CUR","REAV"]}})},
  // quadril
  {id:"atq",r:"quadril",n:"Artroplastia total de quadril",t:"Quadril",d:T({proc:"ARTROPLASTIA TOTAL DE QUADRIL",alta:"ALTA NO 2º PO",atb:"ATB EV ATÉ ALTA + VO 7 DIAS",tev:"HEPARINA PROFILÁTICA",carga:"CARGA CONFORME DOR COM ANDADOR",fisio:"FISIOTERAPIA PRECOCE (INICIAR ANTES DA ALTA)",esp:[E.lux],ret:{dia:"3",em:"21",fins:["RX","REAV"]}})},
@@ -743,6 +745,7 @@ function retornoLine(base){
   let data="";if(r.data&&base){const fr=firstReturn(base);if(fr.date)data=fmt(fr.date)}
   let s=SOTRETORNO.linha({apos:r.apos,em:r.em,dia:Number(r.dia)||0,amb:r.amb,data:data,para:para});
   if(r.obs)s+=(/^\(/.test(r.obs.trim())?" ":". ")+r.obs.trim().toUpperCase();
+  else if(S.esp.some(x=>/CONV[EÊ]NIO/i.test(x)))s+=" (A DEPENDER DO DESEJO DE SEGUIMENTO DO PACIENTE)";   // v109: paciente pode seguir no convênio
   return s;
 }
 function withDate(txt,base){
@@ -1128,8 +1131,8 @@ const ESP_G=[
   fixed:["MOBILIZAÇÃO EM BLOCO + DDH ATÉ COLOCAÇÃO DE COLETE","PERMITIDO SEDESTAR","PERMITIDO ELEVAR CABECEIRA COM USO DE COLAR CERVICAL","REPOUSO RELATIVO","ESTIMULAR DEAMBULAÇÃO PRECOCE","MUDANÇA DE DECÚBITO DE 2/2H + PLACA DE HIDROCOLOIDE EM PONTOS DE PRESSÃO"]},
  {id:"orient",n:"Orientações",h:"antiluxação, osteoporose, edema…",match:/ORIENT|OSTEOPOROSE|LUXA|PONDERAL|EDEMA|GRAVIDADE/,
   fixed:["ORIENTO MEDIDAS ANTILUXAÇÃO DE PRÓTESE","INICIAR TRATAMENTO PARA OSTEOPOROSE E MANTER ACOMPANHAMENTO EM UBS","CARTA PARA UBS REALIZAR INVESTIGAÇÃO E POSSÍVEL TRATAMENTO PARA OSTEOPOROSE","ORIENTAR MEDIDAS ANTIEDEMA","ORIENTAR PERDA PONDERAL","ORIENTO GRAVIDADE DO CASO E RISCO DE AMPUTAÇÃO DO MEMBRO","VIGILÂNCIA DE SANGRAMENTOS"]},
- {id:"fluxo",n:"Fluxo e equipe",h:"CROSS, interconsulta, labs seriados",match:/CROSS|INTERCONSULTA|LABORATORIA|CURATIVOS ESPECIAIS/,
-  fixed:["INSERIR PACIENTE NA CROSS","EQUIPE SOT EM CARÁTER DE INTERCONSULTA","INTERCONSULTA COM EQUIPE DE CURATIVOS ESPECIAIS","EXAMES LABORATORIAIS A CADA 48H"]}
+ {id:"fluxo",n:"Fluxo e equipe",h:"CROSS, interconsulta, labs seriados",match:/CROSS|INTERCONSULTA|LABORATORIA|CURATIVOS ESPECIAIS|CONVENIO/,
+  fixed:["INSERIR PACIENTE NA CROSS","EQUIPE SOT EM CARÁTER DE INTERCONSULTA","INTERCONSULTA COM EQUIPE DE CURATIVOS ESPECIAIS","EXAMES LABORATORIAIS A CADA 48H","AVALIAR COM PACIENTE DESEJO DE SEGUIMENTO VIA CONVÊNIO"]}
 ];
 
 /* ---------- início ---------- */

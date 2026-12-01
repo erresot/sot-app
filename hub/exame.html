@@ -713,8 +713,9 @@ function setNormal(r,s){
   const trauma=traumaDe(r,s,e);   // sinal de fratura em qualquer bloco: não presume palpação, força e mobilização normais
   const inspAdm=e.insp.some(x=>INSP_ADM.includes(x));   // achado da inspeção que já altera a ADM (ex.: hálux rígido, dedo em martelo)
   if(!trauma&&d.palp.length&&!e.palp.length&&!hasLoc("Dor à palpação"))e.palp=["Sem dor à palpação"];
-  if(!trauma)d.forca.forEach(n=>{if(e.forca[n]==null)e.forca[n]=5});
   const spine=d.loc&&LOC[d.loc]&&LOC[d.loc].vert;
+  // v109 (usuário, 01/12): força padronizada só na coluna (raízes); nos membros o "normal" fala de ADM, mobilidade, neurovascular e TEC — força só se a pessoa marcar
+  if(!trauma&&spine)d.forca.forEach(n=>{if(e.forca[n]==null)e.forca[n]=5});
   if(!spine&&!d.noNV&&!e.neuro.length)e.neuro=["Pulsos distais presentes","TEC < 3 s","Sensibilidade preservada","Motricidade preservada"].filter(x=>!(d.nvExcl||[]).includes(x));
   if(d.roots)ROOTS[d.roots].forEach(([rt,m])=>{const o=e.roots[rt]||(e.roots[rt]={});if(m&&o.fD==null)o.fD=5;if(m&&o.fE==null)o.fE=5;if(o.sD==null)o.sD=2;if(o.sE==null)o.sE=2});
   if(d.jrom&&!trauma&&!inspAdm)JLIST.forEach(k=>{if(!e.jrom[k])e.jrom[k]="P"});
