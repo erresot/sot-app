@@ -1,6 +1,12 @@
 # CHANGELOG — SOT APP
 
-## v113 (01/12, não publicada) — Motor das cirurgias do dia com sugestões + pedido avulso
+## v114 (01/12) — Cirurgias de hoje e de amanhã (deixar pronto na véspera)
+- **Motor `sot-cirdia.js`:** a faixa agora tem os botões **hoje (n)** e **amanhã (n)** — Descrição Cirúrgica e Pós-op. Sem cirurgia hoje, abre direto em amanhã. Amanhã = dia seguinte à data do app.
+- **Pós-op:** escolher uma cirurgia de amanhã já põe a **data de amanhã**.
+- **Guia de Fios:** aba "Cirurgias do dia" com **Hoje (n) · Amanhã (n)**; cada dia guarda as próprias edições enquanto o programa está aberto; "Imprimir pedidos" imprime o dia que está na tela (+ avulsos).
+- Teste novo `t_amanha114` (9).
+
+## v113 (publicada 01/12) — Motor das cirurgias do dia com sugestões + pedido avulso
 - **Motor `sot-cirdia.js`** (o mesmo da Descrição, do Pós-op e do Guia de Fios) ganhou `sugestoes()`: quando o nome do mapa não decide, lista até 4 parecidos (palavra no nome vale mais que no resto; compara o começo das palavras e ignora "cirurgia", "correção", "tratamento"…).
 - **Descrição e Pós-op:** ao tocar num paciente com nome vago, a faixa "Cirurgias de hoje" mostra "Sugestões para …" — um toque escolhe o procedimento/modelo com o lado do mapa. A busca filtrada continua como antes.
 - **Guia de Fios:** fora do guia ou "parecido" → botões de sugestão + menu "Escolher a cirurgia no guia…" (as 50), que aplicam a lista certa.
@@ -10,7 +16,7 @@
 - A folha da foto era um exemplo hipotético: o guia continua valendo.
 - Teste novo `t_motor113` (13).
 
-## v112 (01/12, não publicada) — Guia de Fios (OrthoHub · Centro Cirúrgico)
+## v112 (publicada 01/12) — Guia de Fios (OrthoHub · Centro Cirúrgico)
 - **Programa novo "Guia de Fios"** (`hub/fios.html`), ao lado da Descrição Cirúrgica. Base: "Fios e materiais por cirurgia – Ortopedia (SOT)", atualizado em 01/12/2026 (regras gerais, 8 listas padrão + fios de tendão, 50 cirurgias).
 - **Cirurgias de hoje** (mesma fonte da faixa do Pós-op e da Descrição: Agenda guardada no aparelho + internograma): cada cirurgia vira um cartão com a lista sugerida e o motivo ("guia: Artroplastia total de quadril"). Quando só a região bate, avisa "⚠ parecido com … — confira"; fora do guia, "⚠ fora do guia — padrão: material básico".
 - **Editável:** trocar a lista, − / + na quantidade, tirar item, adicionar fio/material (sugere os já programados + Abocath 14 e Portovac 4.8, ou texto livre). "Dreno (exceção)" põe **Dreno Portovac 3.2 – 1** (fixo, decidido pelo usuário).
@@ -21,7 +27,7 @@
 - Ícone novo `fio` (agulha com fio). `sw.js`: `hub/fios.html` no `RESTO`. Modo escuro do app (`HUB_TEMA_PROPRIO`).
 - Teste novo `t_fios112` (12).
 
-## v111 (01/12, não publicada) — Descrição Cirúrgica: "quando não usa, não cita" (combinado com o usuário em 01/12)
+## v111 (publicada 01/12) — Descrição Cirúrgica: "quando não usa, não cita" (combinado com o usuário em 01/12)
 - **Garrote "não se aplica"**: nova opção, agora padrão em todos os procedimentos que não usam garrote (67, ex.: prótese de quadril, coluna, halo). Com "não se aplica" ou "sem garrote", a linha do garrote **não aparece** no texto e a verificação não pede tempo de garrote. As opções de garrote pneumático continuam iguais.
 - **"Sem drenagem" não vira linha.** Dreno usado continua no texto. (Radioscopia não utilizada e OPME não usado já não apareciam.) Continuam: "sem antibioticoprofilaxia", "sem intercorrências", "sem sutura (pontos de punção)".
 - **Imobilização fora da descrição** (quem define é a programação pós-operatória): a linha do curativo fica só "Curativo oclusivo estéril." e o campo Imobilização saiu do formulário (a chave continua salva, nada foi apagado).

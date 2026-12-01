@@ -59,6 +59,7 @@ input[type=search]{width:100%;font-size:16px}
 .sug button{min-height:40px;padding:4px 12px;border:1.5px solid var(--acc);color:var(--acc);background:var(--card);border-radius:999px;font:600 13px/1.2 inherit;cursor:pointer}
 .av{display:flex;flex-direction:column;gap:8px}.av input{flex:1;min-width:0;font:inherit;font-size:15px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .av>input{font-weight:700}
+.dias{display:flex;gap:6px;margin-top:8px}.dia{min-height:44px;padding:0 16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:600 14.5px inherit;cursor:pointer}.dia.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
 #impressao{display:none}
 @media print{
  @page{size:A4;margin:10mm}
@@ -82,10 +83,10 @@ input[type=search]{width:100%;font-size:16px}
 <div class="wrap">
   <h1>Guia de Fios</h1>
   <p class="sub">Fios e materiais por cirurgia no padrão do serviço. As cirurgias do dia vêm da Agenda: a lista vem sugerida, você ajusta e imprime o pedido de cada paciente (A4, 2 por folha).</p>
-  <div class="tabs"><button class="tab on" data-t="hoje">Cirurgias de hoje</button><button class="tab" data-t="busca">Buscar cirurgia</button><button class="tab" data-t="guia">Guia completo</button></div>
+  <div class="tabs"><button class="tab on" data-t="hoje">Cirurgias do dia</button><button class="tab" data-t="busca">Buscar cirurgia</button><button class="tab" data-t="guia">Guia completo</button></div>
 
   <section id="t-hoje">
-    <div class="topo"><h2 style="margin:12px 0 0" id="hojeTit">Cirurgias de hoje</h2><span class="sp"></span><button class="btn sec" id="avulso">+ Pedido avulso</button><button class="btn" id="imprimir">Imprimir pedidos</button></div>
+    <div class="topo"><div class="dias" id="dias"><button class="dia on" data-dia="0">Hoje</button><button class="dia" data-dia="1">Amanhã</button></div><span class="sp"></span><button class="btn sec" id="avulso">+ Pedido avulso</button><button class="btn" id="imprimir">Imprimir pedidos</button></div>
     <div class="grid" id="hoje"></div>
     <div class="grid" id="avulsos" style="margin-top:12px"></div>
   </section>
@@ -229,14 +230,23 @@ function cartao(st,el){
 function novoSt(proc,pac,nome,reg,leito,avulso){const r=classifica(proc);const st={titulo:proc,pac,nome:nome||'',reg:reg||'',leito:leito||'',avulso:!!avulso,sug:r.achou===1||!proc||!window.SOTCIRDIA?[]:SOTCIRDIA.sugestoes(proc,GUIA,palavrasDe,4),lista:r.lista,extra:r.extra,dreno:false,imp:true,r};aplicaLista(st);return st}
 /* ===== Cirurgias de hoje (mesmo motor da faixa do Pós-op e da Descrição) ===== */
 let HOJE=[],BUSCA=null;const AVULSOS=[];
-function montaHoje(){
- const L=window.SOTCIRDIA?SOTCIRDIA.lista():[], box=document.getElementById('hoje');
- const chave=JSON.stringify(L); if(chave===montaHoje.ult)return; montaHoje.ult=chave;   // não apaga o que foi editado ao voltar para a tela
- document.getElementById('hojeTit').textContent='Cirurgias de hoje'+(L.length?' ('+L.length+')':'');
- if(!L.length){box.innerHTML='<div class="vazio">Nenhuma cirurgia do dia na Agenda guardada no aparelho. Use “+ Pedido avulso” ou “Buscar cirurgia”.</div>';HOJE=[];contaImp();return}
- HOJE=L.map(c=>novoSt(c.proc,[c.hora,c.leito,c.nome,c.ass?'Dr '+String(c.ass).replace(/^\s*DR[A]?\.?\s+/i,''):''].filter(Boolean).join(' · '),c.nome,c.reg,c.leito));
+/* v114: hoje e amanhã (deixar pronto na véspera) — cada dia guarda as próprias edições enquanto o programa está aberto */
+const DIAS=[{st:[],chave:null},{st:[],chave:null}];let DIA=0;
+function leDia(d){
+ const L=window.SOTCIRDIA?SOTCIRDIA.lista(d):[], chave=JSON.stringify(L);
+ if(chave!==DIAS[d].chave){DIAS[d].chave=chave;   // não apaga o que foi editado ao voltar para a tela
+  DIAS[d].st=L.map(c=>novoSt(c.proc,[c.hora,c.leito,c.nome,c.ass?'Dr '+String(c.ass).replace(/^\s*DR[A]?\.?\s+/i,''):''].filter(Boolean).join(' · '),c.nome,c.reg,c.leito));return true}
+ return false}
+function montaHoje(forca){
+ const m0=leDia(0),m1=leDia(1);
+ if(montaHoje.ini===undefined){montaHoje.ini=1;if(!DIAS[0].st.length&&DIAS[1].st.length)DIA=1}
+ document.querySelectorAll('#dias [data-dia]').forEach(b=>{const d=+b.dataset.dia;b.textContent=(d?'Amanhã':'Hoje')+' ('+DIAS[d].st.length+')';b.classList.toggle('on',d===DIA)});
+ if(!forca&&!(DIA?m1:m0)&&document.getElementById('hoje').childElementCount)return;
+ const box=document.getElementById('hoje'); HOJE=DIAS[DIA].st;
+ if(!HOJE.length){box.innerHTML='<div class="vazio">Nenhuma cirurgia '+(DIA?'de amanhã':'de hoje')+' na Agenda guardada no aparelho. Use “+ Pedido avulso” ou “Buscar cirurgia”.</div>';contaImp();return}
  box.innerHTML='';HOJE.forEach(st=>{const d=document.createElement('div');d.className='card';box.appendChild(d);cartao(st,d)});contaImp();
 }
+document.querySelectorAll('#dias [data-dia]').forEach(b=>b.onclick=()=>{DIA=+b.dataset.dia;montaHoje(true)});
 const paraImp=()=>HOJE.filter(s=>s.imp).concat(AVULSOS.filter(s=>s.imp&&s.titulo)).concat(BUSCA&&BUSCA.imp&&document.getElementById('res').childElementCount?[BUSCA]:[]);
 function contaImp(){const n=paraImp().length,b=document.getElementById('imprimir');b.textContent='Imprimir pedidos ('+n+')';b.disabled=!n}
 /* ===== Impressão: A4, um pedido por paciente, 2 por folha com linha de corte ===== */
@@ -264,7 +274,7 @@ document.getElementById('guia').innerHTML=OPC.map(([l,x])=>{const cs=CIR.filter(
 /* abas */
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
  ['hoje','busca','guia'].forEach(t=>document.getElementById('t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='busca')q.focus()});
-montaHoje();addEventListener('focus',montaHoje);contaImp();
+montaHoje();addEventListener('focus',()=>montaHoje());contaImp();
 </script>
 </body>
 </html>

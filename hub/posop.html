@@ -1155,7 +1155,7 @@ if(window.SOTCIRDIA) SOTCIRDIA.montar(function(c){
     $("proc").value="";   // nada do paciente anterior: o procedimento vem quando a pessoa escolher o modelo
     msg="⚠ escolha o modelo na lista (filtrada pelo procedimento)";}
   setSide(L||"");   // sem lado no mapa: fica sem lado (não herda o do paciente anterior)
-  try{$("dt").value=SOTDATA.hojeISO();}catch(e){}
+  try{$("dt").value=c.data||SOTDATA.hojeISO();}catch(e){}   // v114: cirurgia de amanhã → data de amanhã
   readForm();update();
   const fim=msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa — marque o lado");
   if(m&&m.certo) return fim;

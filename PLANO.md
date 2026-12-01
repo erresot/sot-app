@@ -173,7 +173,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 ### ~~Descrição Cirúrgica — pontos clínicos (problema 12)~~ — ✅ v111 (decidido com o usuário em 01/12)
 - Cefazolina vale para tudo (postergado só em infecção/cultura específica); periprotética do ombro → cefazolina; revisões de ATQ ficam postergado (passo a passo coleta cultura antes) — confirmar com o usuário. Halo: antissepsia dos pinos, sem time-out, exame neurológico antes. Lateralidade da coluna: fica como está (depende). Pseudartrose/tipoia: imobilização saiu da descrição (é da programação pós-op). C1-C2: as duas opções de parafuso. Garrote "não se aplica" e "quando não usa, não cita".
 
-### Guia de Fios — ✅ v112/v113 (01/12)
+### Guia de Fios — ✅ v112/v113/v114 (01/12; v114: hoje e amanhã)
 - Feito: cirurgias do dia → lista sugerida, edição, impressão A4 (2 por folha), sugestões quando o nome não decide, pedido avulso. A folha de coluna da foto era hipotética (vale o guia).
 - Visto no mapa real (01/12): em algumas cirurgias o campo "nome" traz a célula inteira (nome, idade, prontuário, procedimento, assistente) — conferir o leitor da Agenda (`cirurgiasDoDia`, `31-mapa.js`). Ideia: lembrar as edições do Guia de Fios no aparelho.
 
