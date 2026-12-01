@@ -1,5 +1,15 @@
 # CHANGELOG — SOT APP
 
+## v107 (publicada 01/12) — Gestos dentro dos programas do OrthoHub e do Evoluir
+Continuação da v106, com o mesmo motor `sot-gestos.js` (ganhou `abasBotoes`: deslizar clica na aba vizinha).
+- **Mapa cirúrgico:** deslizar troca "Mapa do dia" ↔ "Por paciente"; o voltar (borda ou botão) fecha a janela aberta (captura, fotos em lote) antes de fechar o programa.
+- **Novo paciente:** deslizar passa de etapa (Entrada ↔ Revisar ↔ Conferir…); a janelinha de baixo fecha no voltar e arrastando para baixo.
+- **Exames:** deslizar troca "Exames lançados" ↔ "Referências".
+- **Descrição cirúrgica:** deslizar troca Formulário ↔ Texto; o voltar fecha a lista da busca antes do programa.
+- **Evoluir (enfermaria e ambulatório):** o voltar fecha primeiro a ajuda e a janelinha do campo (inclusive a do retorno).
+- Deslizar em cima de fileira de botões que rola para o lado ou de campo de texto não troca nada.
+- Teste novo `t_gestos107` (15).
+
 ## v106 (publicada 30/11) — Gestos no celular (como app), barra de teclas no celular e dois limites da v105
 1. **Barra de teclas do PS no celular** (print de 30/11: abria espremendo a tela e não fechava):
    - Nunca abre sozinha em tela estreita (antes um "ligada" guardado abria no celular); abre só pelo botão "⌨ Teclas".

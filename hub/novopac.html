@@ -962,5 +962,13 @@ function npPrefill(s){try{setState(Object.assign(blank(),s));go('saida');toast('
 try{const pf=localStorage.getItem('np-prefill');if(pf){localStorage.removeItem('np-prefill');npPrefill(JSON.parse(pf))}}catch(e){}
 addEventListener('message',e=>{if(e.data&&e.data.type==='np-prefill'){try{localStorage.removeItem('np-prefill')}catch(x){}npPrefill(e.data.state)}});
 </script>
+<script>
+/* v107: gestos no celular: deslizar passa de etapa (Colar ↔ Revisar ↔ …); a janelinha de baixo fecha no voltar e arrastando para baixo */
+if(window.SOTGESTOS){
+  SOTGESTOS.abasBotoes("#nav button[data-t]",function(b){return b.classList.contains("on");});
+  SOTGESTOS.aoVoltar(function(){ var p=document.getElementById("pop"); if(p&&!p.hidden){ p.hidden=true; return true; } return false; });
+  SOTGESTOS.folha(document.getElementById("pop"),function(){ document.getElementById("pop").hidden=true; },function(){ return !document.getElementById("pop").hidden; });
+}
+</script>
 </body>
 </html>

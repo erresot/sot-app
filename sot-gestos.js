@@ -27,6 +27,15 @@
 
   /* ---------- abas ---------- */
   function abas(fn) { ABAS = fn; }   // fn(+1 | -1) → true se trocou
+  /* v107: abas que já são botões na tela — deslizar clica no botão vizinho (sel: os botões, atual(b): é o da aba aberta) */
+  function abasBotoes(sel, atual) {
+    abas(function (dir) {
+      var bs = [].slice.call(document.querySelectorAll(sel)).filter(visivel), i = -1;
+      bs.forEach(function (b, k) { if (atual(b)) i = k; });
+      var n = bs[i + dir]; if (i < 0 || !n) return false;
+      n.click(); return true;
+    });
+  }
   function lado(dir) { if (ABAS) { try { if (ABAS(dir)) return true; } catch (e) {} } var p = pai(); return p ? p.lado(dir) : false; }
 
   /* ---------- onde o gesto não vale ---------- */
@@ -135,5 +144,5 @@
     });
   }
 
-  window.SOTGESTOS = { aoVoltar: aoVoltar, voltar: voltar, voltarLocal: voltarLocal, voltarFundo: voltarFundo, abas: abas, lado: lado, folha: folha, puxar: puxar };
+  window.SOTGESTOS = { aoVoltar: aoVoltar, voltar: voltar, voltarLocal: voltarLocal, voltarFundo: voltarFundo, abas: abas, abasBotoes: abasBotoes, lado: lado, folha: folha, puxar: puxar };
 })();

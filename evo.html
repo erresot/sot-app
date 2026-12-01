@@ -3084,5 +3084,13 @@ window.__AMB={ativar:ativar,evoTexto:evoTexto,evoCarregar:evoCarregar,ler:ler,ge
 })();
 
 </script>
+<script>
+/* v107: gestos no celular (motor sot-gestos.js): o voltar fecha primeiro a ajuda e a janelinha do campo (inclusive a do retorno) */
+if(window.SOTGESTOS) SOTGESTOS.aoVoltar(function(){
+  if(!$("help").classList.contains("hidden")){ toggleHelp(false); return true; }
+  if(typeof pop!=="undefined"&&pop&&pop.style.display&&pop.style.display!=="none"){ closePop(); return true; }
+  return false;
+});
+</script>
 </body>
 </html>

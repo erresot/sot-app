@@ -498,5 +498,9 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.ke
 montarRefs();
 montarSelecao();
 </script>
+<script>
+/* v107: gestos no celular: deslizar troca "Exames lançados" ↔ "Referências" */
+if(window.SOTGESTOS) SOTGESTOS.abasBotoes(".tab[data-tab]",function(b){return b.classList.contains("active");});
+</script>
 </body>
 </html>

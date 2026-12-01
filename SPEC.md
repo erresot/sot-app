@@ -250,7 +250,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `sot-frases.js` | **Motor** · banco de frases do Evoluir (glossário: 223 grupos / 1079 frases desde a v103, levantadas nas fichas do serviço), imobilizações conhecidas e (v104) lista única de chegada/acompanhante (`CHEGADA`, `ACOMP`) — v92 |
 | `sot-imob.js` | **Motor** · imobilizações por segmento/região, regra da heparina, abreviações — v92 |
 | `sot-retorno.js` | **Motor** · linha do retorno no ambulatório (padrão das Condutas do PS: dia, ambulatório, data opcional, "PARA"), leitura das linhas antigas — Condutas, Pós-op, Evolução Ambulatorial — v104 |
-| `sot-gestos.js` | **Motor** · gestos no celular: voltar pela borda (mesmo caminho do botão voltar; fecha do mais de dentro para fora), deslizar para trocar aba/passo, janela de baixo que fecha arrastando, puxar para atualizar — app, Evoluir e OrthoHub — v106 |
+| `sot-gestos.js` | **Motor** · gestos no celular: voltar pela borda (mesmo caminho do botão voltar; fecha do mais de dentro para fora), deslizar para trocar aba/passo, janela de baixo que fecha arrastando, puxar para atualizar — app, Evoluir e OrthoHub — v106; v107: `abasBotoes` e as abas/janelas de Mapa, Novo paciente, Exames, Descrição e Evoluir |
 | `sot-cirdia.js` | **Motor** · faixa "Cirurgias de hoje" do Pós-op e da Descrição (lê `cirurgiasDoDia()` do app: Agenda guardada + internograma; sem login funciona) — v104 |
 | `sot-preop.js` | **Motor** · checklists do pré-op (AMB e visita) e cirurgia de grande porte — v92 |
 | `sot-corpo3d.js` | **Motor** · cena e toque do corpo 3D (Anamnese, Condutas e Pós-op) — v92 |

@@ -29,8 +29,8 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 
 ## 3. Em discussão — decidir antes de fazer
 
-### Gestos no celular — ✅ base na v106 (4 opções aprovadas em 30/11)
-- Falta (mesmo motor, um programa por vez): abas internas dos outros programas do OrthoHub e as janelas que eles abrem (ex.: menu do retorno do Evoluir, busca da Descrição).
+### Gestos no celular — ✅ v106 + v107 (4 opções aprovadas em 30/11)
+- ✅ v107: abas e janelas de Mapa, Novo paciente, Exames, Descrição e Evoluir. Os demais programas não têm abas internas nem janelas próprias (só o voltar geral).
 
 ### Exames de rotina
 - Já feito (v66): regra rotina × urgência e avisos "pedir hoje na rotina" / "atrasado: pedir na urgência?".
@@ -219,6 +219,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 
 ## 8. Histórico das etapas (mais recente primeiro)
 
+- ✅ v107 (publicada 01/12): gestos dentro dos programas — Mapa, Novo paciente, Exames, Descrição (abas por deslize; voltar fecha a janela de dentro), Evoluir (voltar fecha ajuda/janelinha).
 - ✅ v106 (publicada 30/11): **gestos no celular** (motor `sot-gestos.js`: voltar pela borda e botão voltar fecham o de dentro primeiro, deslizar troca aba/passo, janelas de baixo arrastam para fechar, puxar para atualizar); barra de teclas no celular como folha embaixo (X e arrastar para baixo fecham; nunca abre sozinha no celular); lado do mapa só com palavra ortopédica; Descrição acusa procedimento do mapa não escolhido.
 - ✅ v105 (publicada 30/11): reteste com texto despadronizado — retorno lido de qualquer jeito (motor), Evolução Ambulatorial acha o retorno com CD:/listas/abreviações e a data certa da cirurgia, AMB lê "c/ muletas"/"cad. de rodas"/"acomp. da mãe", "Cirurgias de hoje" entende ESQ/DIR/(E)/ATQ/OS/RAFI e não chuta (limpa o do paciente anterior), teclas do PS com fila (digitar rápido não perde tecla; segurar não repete).
 - ✅ v104 (publicada 30/11): motor do retorno (`sot-retorno.js`) — Condutas e Pós-op escrevem igual (Pós-op no padrão do PS); Evolução Ambulatorial com retirada de pontos (cirurgia + 21 d), linha do RETORNO como campo e chegada/acompanhante; lista única de chegada (PS, AMB, retorno) e AMB sem padrão escondido; faixa "Cirurgias de hoje" (`sot-cirdia.js`) no Pós-op e na Descrição, sem login; teclas e combos do PS no Atendimento (`hub/teclas-ps.js`, só computador; condutas em revisão fora). Luva gessada no punho; tração cutânea sem peso.

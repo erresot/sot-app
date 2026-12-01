@@ -1578,5 +1578,16 @@ document.getElementById("estado").textContent=window.__SOT?"Salva automaticament
   parent.postMessage({src:"mapa",type:"mapa-pronto",dia:dia},"*");
 })();
 </script>
+<script>
+/* v107: gestos no celular: deslizar troca "Mapa do dia" ↔ "Por paciente"; o voltar fecha a janela aberta (captura, fotos em lote) antes do programa */
+if(window.SOTGESTOS){
+  SOTGESTOS.abasBotoes("#abaMapa,#abaPac",function(b){return b.classList.contains("ativa");});
+  SOTGESTOS.aoVoltar(function(){
+    if(document.getElementById("modal").classList.contains("aberto")){ fecharCap(); return true; }
+    var l=document.getElementById("modalLote"); if(l&&l.classList.contains("aberto")){ l.classList.remove("aberto"); return true; }
+    return false;
+  });
+}
+</script>
 </body>
 </html>

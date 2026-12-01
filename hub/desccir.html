@@ -1010,5 +1010,12 @@ if(window.SOTCIRDIA) SOTCIRDIA.montar(function(c){
   return msg+(L?" · lado "+({D:"direito",E:"esquerdo",B:"bilateral"})[L]:" · ⚠ lado não está no mapa");
 });
 </script>
+<script>
+/* v107: gestos no celular: deslizar troca Formulário ↔ Texto; o voltar fecha a lista da busca antes do programa */
+if(window.SOTGESTOS){
+  SOTGESTOS.abasBotoes("#tbF,#tbT",function(b){return b.classList.contains("on");});
+  SOTGESTOS.aoVoltar(function(){ var r=document.getElementById("res"); if(r&&!r.classList.contains("hid")){ r.classList.add("hid"); return true; } return false; });
+}
+</script>
 </body>
 </html>
