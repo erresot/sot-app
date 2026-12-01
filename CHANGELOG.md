@@ -1,5 +1,26 @@
 # CHANGELOG — SOT APP
 
+## v108 (publicada 01/12) — Condutas do PS com tempo nos combos (usuário, 01/12)
+Tabela do serviço passada pelo usuário em 01/12 entrou nos combos da barra de teclas do Atendimento (o texto é o das Condutas — os combos só apertam os mesmos botões e preenchem imobilização + tempo):
+| Situação | Imobilização · tempo | Combo |
+|---|---|---|
+| Falange do pé | esparadrapagem · 21 dias | **novo** |
+| Metatarso | tala bota (suropodálica) · 4 semanas | atualizado (antes sem imobilização) |
+| Tornozelo (conservador, maléolo) | tala bota · 4 ou 6 semanas (escolhe: tecla 4/6) | **novo** (o bi/trimaleolar com internação continua) |
+| Falange da mão | tala metálica · 21 dias | **novo** |
+| Metacarpo | tala intrinsic plus · 4 semanas; **base do 1º (Bennett) → pergunta:** spica 4 ou 6 semanas (sem desvio / redução mantida) ou **I** internação + cirurgia (desvio articular > 1 mm ou instável) — referência: Radiopaedia e AAOS OrthoInfo | atualizado (antes goteira ulnar só no 5º) |
+| Rádio distal | gesso AP 3 semanas + luva gessada 3 semanas | atualizado (antes sem tempo) |
+| Coluna cervical | fratura no RX → **solicito TC** (padrão, tecla T) + DDH + mov. em bloco + **colar Philadelphia até resultado de exames**; já com a TC: colar Philadelphia 90 ou 120 dias (tecla 9/1) | **novo** |
+| Coluna torácica / lombar | igual: TC primeiro; depois colete de Jewett 90 ou 120 dias | **novos** (dois combos) |
+| Suspeita de fratura de coluna com RX sem fratura | solicito TC (marque o segmento antes) | **novo** |
+| Úmero proximal | Velpeau · 28 dias | atualizado (antes sem tempo) |
+| Úmero diafisário | pinça de confeiteiro · 4, 6 ou 8 semanas (tecla 4/6/8) | **novo** |
+- Onde "depende", a barra pergunta o tempo depois do achado; Enter deixa em branco (lacuna). Retorno e assistente continuam para completar nas Condutas.
+- **Colar Philadelphia em toda cervical do PS (usuário, 01/12):** suspeita de fratura cervical ou sinal de alarme → colar. Nas Condutas aparece "COLAR PHILADELPHIA" logo depois do DDH + movimento em bloco sempre que a região for cervical: marcado sozinho quando o paciente fica (aguardando exames/internando) ou quando o Atendimento vê **queixa "suspeita de fratura"** ou **sinal de alarme no Exame do PS** (dor à palpação, dor à mobilização, força < 5 ou sensibilidade < 2 nas raízes, déficit neurológico); exame normal → fica desmarcado para marcar. Não repete quando a imobilização já é o colar.
+- Retorno dos combos: sem mudança (usuário, 01/12: "deixa essa parte quieta").
+- Teste geral antes de publicar (01/12): os 24 combos nos dois momentos sem erro nem "undefined" no texto; as 19 páginas abrem sem erro no celular e no computador, todas com o motor de gestos; bateria 111/111.
+- Teste novo `t_combos108` (18: um por situação, TC da coluna, colar na cervical com e sem alarme, Bennett, metacarpo comum sem pergunta).
+
 ## v107 (publicada 01/12) — Gestos dentro dos programas do OrthoHub e do Evoluir
 Continuação da v106, com o mesmo motor `sot-gestos.js` (ganhou `abasBotoes`: deslizar clica na aba vizinha).
 - **Mapa cirúrgico:** deslizar troca "Mapa do dia" ↔ "Por paciente"; o voltar (borda ou botão) fecha a janela aberta (captura, fotos em lote) antes de fechar o programa.

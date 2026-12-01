@@ -100,6 +100,8 @@ function conduta(tipo) {
 /* ---------- combos ---------- */
 // m1: 1º momento (reg = teclas de região; sem reg = usa a região já marcada) · m1fim: conduta no 1º momento (sem RX)
 // m2: Em tempo (ach: achado exato; escolher: regex para filtrar a lista; normal: RX sem fratura; fn: o que vai nas Condutas; intern: sugere a cirurgia)
+function sem(n) { return function (o) { o.S.imobSem = n; o.S.imobUn = 'SEMANAS'; }; }
+function dias(n) { return function (o) { o.S.imobSem = n; o.S.imobUn = 'DIAS'; }; }
 var COMBOS = [
   { id: 'contusao', n: 'Contusão', d: 'qualquer região (marque antes) · trauma direto · dor + edema · RX sem fratura → alta',
     m1: { q: 1, m: 'trauma direto', ex: 4 }, m2: { normal: 1, fn: function (o, r) { o.S.clin = [{ t: 'CONTUSÃO', reg: o.nomeReg(r) }]; o.S.desf = 'alta'; } } },
@@ -108,17 +110,28 @@ var COMBOS = [
     m1fim: function (o, r) { o.S.fase = 'final'; o.S.exs = []; o.S.regras = ['REGRA DO TORNOZELO DE OTTAWA NEGATIVA (SEM INDICAÇÃO DE RADIOGRAFIA)']; o.S.clin = [{ t: 'ENTORSE', reg: o.nomeReg(r) }]; o.S.desf = 'alta'; } },
   { id: 'entorse_rx', n: 'Entorse de tornozelo · RX sem fratura', d: 'tornozelo · entorse · dor + edema no LTFA · RX sem fratura → alta',
     m1: { reg: ['T'], q: 1, m: 'entorse', ex: 4, pt: 'Ligamento talofibular anterior' }, m2: { normal: 1, fn: function (o, r) { o.S.clin = [{ t: 'ENTORSE', reg: o.nomeReg(r) }]; o.S.desf = 'alta'; } } },
-  { id: 'radio', n: 'Fratura de rádio distal · redução + gesso AP + luva', d: 'punho · queda sobre a mão espalmada · dorso de garfo · redução satisfatória · gesso antebraquiopalmar → luva gessada · retorno',
+  { id: 'radio', n: 'Fratura de rádio distal · redução + gesso AP + luva', d: 'punho · queda sobre a mão espalmada · dorso de garfo · redução satisfatória · gesso AP 3 semanas + luva gessada 3 semanas · retorno',
     m1: { reg: ['P'], q: 2, m: 'queda sobre a mão espalmada', ex: 6 },
     m2: { ach: 'FRATURA DE RÁDIO DISTAL', fn: function (o) { o.PR('fratura', { anest: 'BLOQUEIO DE HEMATOMA', man: 'TRAÇÃO COM DEDEIRAS E CONTRATRAÇÃO NO BRAÇO + CORREÇÃO DA DEFORMIDADE', ctrl: 'SATISFATÓRIO' });
-      o.S.procs.imob = true; o.S.imobTipo = 'GESSO ANTEBRAQUIOPALMAR'; o.S.imob2 = 'LUVA GESSADA'; o.S.desf = 'conserv'; } } },
-  { id: 'metacarpo', n: 'Fratura de metacarpo (soco)', d: 'mão · trauma direto · dor + edema · escolhe o achado · goteira ulnar no 5º · retorno',
-    m1: { reg: ['M'], q: 2, m: 'trauma direto', ex: 4 }, m2: { escolher: /METACARPO/, fn: function (o) { var a = o.S.ach.map(function (x) { return x.t; }).join(' ');
-      if (/5º METACARPO/.test(a)) { o.S.procs.imob = true; o.S.imobTipo = 'TALA GESSADA EM GOTEIRA ULNAR'; } o.S.desf = 'conserv'; } } },   // goteira só no 5º (Bennett/outros: em revisão)
-  { id: 'metatarso', n: 'Fratura de metatarso', d: 'pé · trauma direto · dor + edema · escolhe qual metatarso · retorno',
-    m1: { reg: ['E'], q: 2, m: 'trauma direto', ex: 4 }, m2: { escolher: /METATARSO/, fn: function (o) { o.S.desf = 'conserv'; } } },
-  { id: 'umero', n: 'Fratura de úmero proximal', d: 'ombro · queda da própria altura · dor + edema + equimose · Velpeau · retorno',
-    m1: { reg: ['O'], q: 2, m: 'queda da própria altura', ex: 5 }, m2: { ach: 'FRATURA DE ÚMERO PROXIMAL', fn: function (o) { o.S.procs.imob = true; o.S.imobTipo = 'VELPEAU'; o.S.desf = 'conserv'; } } },
+      o.S.procs.imob = true; o.S.imobTipo = 'GESSO ANTEBRAQUIOPALMAR'; o.S.imobSem = '3'; o.S.imobUn = 'SEMANAS'; o.S.imob2 = 'LUVA GESSADA'; o.S.imob2Sem = '3'; o.S.imob2Un = 'SEMANAS'; o.S.desf = 'conserv'; } } },   // conduta do serviço (01/12): AP 3 sem + luva 3 sem
+  { id: 'metacarpo', n: 'Fratura de metacarpo', d: 'mão · trauma direto · dor + edema · escolhe o achado · tala intrinsic plus 4 semanas (base do 1º / Bennett: spica) · retorno',
+    m1: { reg: ['M'], q: 2, m: 'trauma direto', ex: 4 }, m2: { escolher: /METACARPO/, fn: function (o) { var a = o.S.ach.map(function (x) { return x.t; }).join(' '); o.S.procs.imob = true;
+      if (/BASE DO 1º METACARPO|BENNETT|ROLANDO/.test(a)) { o.S.imobTipo = 'GESSO COM INCLUSÃO DO POLEGAR (SPICA)'; o.S.imobSem = ''; }   // Bennett → spica (01/12); tempo: em branco
+      else { o.S.imobTipo = 'TALA INTRINSIC PLUS'; o.S.imobSem = '4'; } o.S.imobUn = 'SEMANAS'; o.S.desf = 'conserv'; },
+      // Bennett: spica 4–6 semanas só se sem desvio / redução estável; desvio articular > 1 mm ou instável → cirurgia (Radiopaedia, AAOS OrthoInfo)
+      escolha: function (a) { return /1º METACARPO|BENNETT|ROLANDO/.test(a) ? [['4', 'Spica 4 semanas', 'sem desvio / estável', sem('4')], ['6', 'Spica 6 semanas', 'redução mantida', sem('6')],
+        ['I', 'Internação + cirurgia', 'desvio articular > 1 mm ou instável', function (o) { o.S.procs.imob = true; o.S.imobTipo = 'GESSO COM INCLUSÃO DO POLEGAR (SPICA)'; o.S.imobSem = ''; o.S.desf = 'intern'; }]] : null; } } },   // conduta do serviço (01/12)
+  { id: 'falange_mao', n: 'Fratura de falange da mão', d: 'mão · trauma direto · dor + edema · escolhe a falange · tala metálica 21 dias · retorno',
+    m1: { reg: ['M'], q: 2, m: 'trauma direto', ex: 4 }, m2: { escolher: /FALANGE (DISTAL|MEDIA|PROXIMAL)/, fn: function (o) { o.S.procs.imob = true; o.S.imobTipo = 'TALA METÁLICA'; o.S.imobSem = '21'; o.S.imobUn = 'DIAS'; o.S.desf = 'conserv'; } } },
+  { id: 'metatarso', n: 'Fratura de metatarso', d: 'pé · trauma direto · dor + edema · escolhe qual metatarso · tala bota 4 semanas · retorno',
+    m1: { reg: ['E'], q: 2, m: 'trauma direto', ex: 4 }, m2: { escolher: /METATARSO/, fn: function (o) { o.S.procs.imob = true; o.S.imobTipo = 'TALA SUROPODÁLICA'; o.S.imobSem = '4'; o.S.imobUn = 'SEMANAS'; o.S.desf = 'conserv'; } } },   // tala bota 4 semanas (01/12)
+  { id: 'falange_pe', n: 'Fratura de falange do pé', d: 'pé · trauma direto · dor + edema · esparadrapagem 21 dias · retorno',
+    m1: { reg: ['E'], q: 2, m: 'trauma direto', ex: 4 }, m2: { escolher: /FALANGE DO PE/, fn: function (o) { o.S.procs.imob = true; o.S.imobTipo = 'ESPARADRAPAGEM'; o.S.imobSem = '21'; o.S.imobUn = 'DIAS'; o.S.desf = 'conserv'; } } },
+  { id: 'umero', n: 'Fratura de úmero proximal', d: 'ombro · queda da própria altura · dor + edema + equimose · Velpeau 28 dias · retorno',
+    m1: { reg: ['O'], q: 2, m: 'queda da própria altura', ex: 5 }, m2: { ach: 'FRATURA DE ÚMERO PROXIMAL', fn: function (o) { o.S.procs.imob = true; o.S.imobTipo = 'VELPEAU'; o.S.imobSem = '28'; o.S.imobUn = 'DIAS'; o.S.desf = 'conserv'; } } },   // 28 dias (01/12)
+  { id: 'umero_diaf', n: 'Fratura de diáfise do úmero', d: 'braço · queda da própria altura · dor + edema + equimose · pinça de confeiteiro 4–8 semanas (escolhe) · retorno',
+    m1: { reg: ['B'], q: 2, m: 'queda da própria altura', ex: 5 }, m2: { ach: 'FRATURA DE DIÁFISE DO ÚMERO', fn: function (o) { o.S.procs.imob = true; o.S.imobTipo = 'GESSO PINÇA DE CONFEITEIRO'; o.S.imobUn = 'SEMANAS'; o.S.desf = 'conserv'; },
+      escolha: [['4', '4 semanas', '', sem('4')], ['6', '6 semanas', '', sem('6')], ['8', '8 semanas', '', sem('8')]] } },
   { id: 'clavicula', n: 'Fratura de clavícula', d: 'clavícula · queda · proeminência do fragmento · tipoia · retorno',
     m1: { reg: ['V'], q: 2, m: 'queda da própria altura', ex: 6 }, m2: { ach: 'FRATURA DE CLAVÍCULA', fn: function (o) { o.S.procs.imob = true; o.S.imobTipo = 'TIPOIA SIMPLES'; o.S.desf = 'conserv'; } } },
   { id: 'lombalgia', n: 'Lombalgia sem déficits', d: 'coluna lombar · sem trauma · sinais de alerta negados · só dor · sem RX → alta (no 1º momento)',
@@ -130,6 +143,9 @@ var COMBOS = [
     m1: { reg: ['Q'], q: 2, m: 'queda da própria altura', ex: 6 }, m2: { escolher: /FEMUR PROXIMAL|COLO DO FEMUR|TRANSTROC|SUBTROC/, intern: 1, fn: function (o) { o.S.desf = 'intern'; } } },
   { id: 'tornozelo_fx', n: 'Fratura de tornozelo bi / trimaleolar', d: 'tornozelo · entorse · edema + equimose · escolhe o achado · tala suropodálica · internação',
     m1: { reg: ['T'], q: 2, m: 'entorse', ex: 6 }, m2: { escolher: /BIMALEOLAR|TRIMALEOLAR|FRATURA-LUXACAO|MALEOLO/, intern: 1, fn: function (o) { o.S.procs.imob = true; o.S.imobTipo = 'TALA SUROPODÁLICA'; o.S.desf = 'intern'; } } },
+  { id: 'tornozelo_cons', n: 'Fratura de tornozelo · tratamento conservador', d: 'tornozelo · entorse · edema + equimose · escolhe o maléolo · tala bota 4–6 semanas (escolhe) · retorno',
+    m1: { reg: ['T'], q: 2, m: 'entorse', ex: 6 }, m2: { escolher: /MALEOLO (LATERAL|MEDIAL)/, fn: function (o) { o.S.procs.imob = true; o.S.imobTipo = 'TALA SUROPODÁLICA'; o.S.imobUn = 'SEMANAS'; o.S.desf = 'conserv'; },
+      escolha: [['4', '4 semanas', '', sem('4')], ['6', '6 semanas', '', sem('6')]] } },
   { id: 'tibia', n: 'Fratura de diáfise da tíbia (moto)', d: 'perna · acidente motociclístico · deformidade + edema · internação',
     m1: { reg: ['N'], q: 2, m: 'acidente motociclístico', ex: 6 }, m2: { escolher: /DIAFISE/, intern: 1, fn: function (o) { o.S.desf = 'intern'; } } },   // tala da tíbia: em revisão (falta a inguinopodálica)
   { id: 'femur_diaf', n: 'Fratura de diáfise do fêmur (moto)', d: 'coxa · acidente motociclístico · encurtado e rodado · tração cutânea · internação',
@@ -142,6 +158,23 @@ var COMBOS = [
       escolha: [['T', 'Tala axilopalmar + retorno', 'grau que dá para tratar sem cirurgia', function (o) { o.S.procs.imob = true; o.S.imobTipo = 'TALA AXILOPALMAR'; o.S.desf = 'conserv'; }],
                 ['I', 'Internação + cirurgia', 'grau cirúrgico', function (o) { o.S.desf = 'intern'; }]] } }
 ];
+/* v108: coluna (usuário, 01/12): fratura no RX → pede TC (conduta intermediária); a imobilização com tempo vem depois da TC.
+   Suspeita sem fratura no RX → também TC. */
+function aguardaTC(o) { o.S.fase = 'inter'; o.S.sol = ['tc']; o.S.agu = ['tc']; o.S.procs.imob = false; o.S.imobTipo = ''; o.S.imobSem = ''; o.S.desf = ''; }
+function aposTC(tipo, n) { return function (o) { o.S.fase = 'final'; o.S.sol = []; o.S.agu = []; o.S.procs.imob = true; o.S.imobTipo = tipo; o.S.imobSem = n; o.S.imobUn = 'DIAS'; o.S.desf = 'conserv'; }; }
+function colunaCombo(id, nome, col, re, imob) {
+  return { id: id, n: 'Fratura de coluna ' + nome + ' · TC', d: 'coluna ' + nome + ' · suspeita de fratura · achado no RX → solicito TC · depois da TC: ' + imob.toLowerCase() + ' 90 ou 120 dias',
+    m1: { col: col, q: 2, m: '', ex: 2 }, m2: { escolher: re, fn: aguardaTC,
+      escolha: [['T', 'Solicito TC (aguardar)', 'padrão', aguardaTC], ['9', 'Já com a TC: ' + imob.toLowerCase() + ' 90 dias', '', aposTC(imob, '90')], ['1', 'Já com a TC: ' + imob.toLowerCase() + ' 120 dias', '', aposTC(imob, '120')]] } };
+}
+COMBOS.push(
+  colunaCombo('cervical', 'cervical', 'C', /CERVICAL|ODONTOIDE|ATLAS|AXIS|C1|C2/, 'COLAR PHILADELPHIA'),
+  colunaCombo('toracica', 'torácica', 'T', /TORACIC/, 'COLETE DE JEWETT'),
+  colunaCombo('lombar', 'lombar', 'L', /LOMBAR/, 'COLETE DE JEWETT'),
+  { id: 'coluna_susp', n: 'Suspeita de fratura de coluna · RX sem fratura → TC', d: 'coluna (marque o segmento antes) · dor à palpação · RX sem fratura · solicito TC',
+    m1: { q: 2, m: '', ex: 2 }, m2: { normal: 1, fn: aguardaTC } });
+/* a escolha pode depender do achado (ex.: metacarpo só pergunta no Bennett) */
+function escolhaDe(c) { var e = c && c.m2 && c.m2.escolha; if (typeof e === 'function') { var a = ''; try { a = JSON.stringify(S.achs); } catch (x) {} return e(a) || null; } return e || null; }
 function comboPorId(id) { return COMBOS.filter(function (c) { return c.id === id; })[0]; }
 /* ---------- passos ---------- */
 function opcoes() {
@@ -153,8 +186,8 @@ function opcoes() {
         [['/', cb && cb.m2 ? 'Combo: ' + cb.n : 'Combos'], ['⏎', 'Seguir para o RX']]]; }
     if (p === 1) { var L = S.lista; return ['Radiografia — ' + (rr ? rr.k + (rr.side ? ' ' + rr.side : '') : ''), 'Achados das próprias Condutas.' + (S.filtro ? ' (só os do combo)' : ''),
       L.map(function (a, i) { return [String(i + 1), a.toLowerCase()]; }).concat([['0', 'Sem fratura / luxação'], ['⏎', 'Pular']])]; }
-    var ce = S.combo && comboPorId(S.combo), esc = ce && ce.m2 && ce.m2.escolha;
-    if (p === 2 && esc && S.escolha) return ['Conduta — ' + ce.n, 'Depende do grau: escolha.', esc.map(function (x) { return [x[0], x[1], x[2]]; }).concat([['⏎', 'Terminar aqui']])];
+    var ce = S.combo && comboPorId(S.combo), esc = escolhaDe(ce);
+    if (p === 2 && esc && S.escolha) return ['Conduta — ' + ce.n, (S.combo === 'supracondiliana' ? 'Depende do grau: escolha.' : S.combo === 'metacarpo' ? 'Base do 1º metacarpo (Bennett): sem desvio → spica 4 ou 6 semanas; desvio articular > 1 mm ou instável → I.' : /^(cervical|toracica|lombar)$/.test(S.combo) ? 'Fratura no RX: TC primeiro (T). Já com a TC: 9 ou 1.' : 'Tempo da imobilização (conduta do serviço): escolha. Enter deixa em branco.'), esc.map(function (x) { return [x[0], x[1], x[2]]; }).concat([['⏎', 'Terminar aqui']])];
     if (p === 2) return ['Conduta', 'Aperta os botões das Condutas; o resto (retorno, imobilização, assistente) você completa lá.', [['I', 'Internação + cirurgia'], ['A', 'Alta'], ['R', 'Retorno em ambulatório'], ['⏎', 'Terminar aqui']]];
     return ['Pronto — complete e ajuste', 'Complete nas Condutas o que faltar (retorno, prazos, carga, assistente) e use o Copiar ficha.', [['Esc', 'Voltar um passo']]];
   }
@@ -266,8 +299,8 @@ function teclaEmTempo(k) {
     if (FIM) { var f = FIM; FIM = null; S.filtro = ''; f(); return; }   // combo: a conduta vem junto
     seguir(2); return;
   }
-  if (p === 2 && S.escolha) { var ce = comboPorId(S.combo), x = ce.m2.escolha.filter(function (y) { return y[0] === k; })[0];
-    if (x) { cd(x[3]); if (k === 'I') conduta('intern'); else toast('Complete a duração da tala e o retorno nas Condutas'); } else if (k !== 'ENTER') return; S.escolha = false; seguir(3); return; }
+  if (p === 2 && S.escolha) { var ce = comboPorId(S.combo), x = escolhaDe(ce).filter(function (y) { return y[0] === k; })[0];
+    if (x) { cd(x[3]); if (k === 'I' && (S.combo === 'supracondiliana' || S.combo === 'metacarpo')) conduta('intern'); else toast(S.combo === 'supracondiliana' ? 'Complete a duração da tala e o retorno nas Condutas' : (/^(cervical|toracica|lombar)$/.test(S.combo) ? (k === 'T' ? 'TC solicitada (conduta intermediária) — depois da TC, rode o combo de novo e escolha 9 ou 1' : x[1] + ' — complete o retorno e o assistente nas Condutas') : 'Imobilização: ' + x[1] + ' — complete o retorno e o assistente nas Condutas')); } else if (k !== 'ENTER') return; S.escolha = false; seguir(3); return; }
   if (p === 2) { if (k === 'I') conduta('intern'); else if (k === 'A') conduta('alta'); else if (k === 'R') conduta('conserv'); else if (k !== 'ENTER') return; seguir(3); }
 }
 function teclaFaz(k) {
@@ -364,8 +397,8 @@ function aplicaEmTempo(c) {
   function fim() { cd(function (o) { m.fn(o, o.S.regs[0]); });
     var a = S.achs[r.k + r.side];
     if (a && m.intern) { var ci = cirDe(a, r.side); if (ci) cd(function (o) { if (!o.S.cirNome) o.S.cirNome = ci; }); }
-    S.escolha = !!m.escolha; ir('condutas'); S.p = m.escolha ? 2 : 3; render(); montar();
-    toast(m.escolha ? 'Achado marcado — a conduta depende do grau: T (tala + retorno) ou I (cirurgia)' : 'Combo aplicado — complete retorno, prazos e assistente nas Condutas. ⌫ desfaz.'); }
+    var es = escolhaDe(c); S.escolha = !!es; ir('condutas'); S.p = es ? 2 : 3; render(); montar();
+    toast(es ? 'Achado marcado — escolha: ' + es.map(function (x) { return x[0] + ' (' + x[1].toLowerCase() + ')'; }).join(' ou ') : 'Combo aplicado — complete retorno, prazos e assistente nas Condutas. ⌫ desfaz.'); }
   if (m.normal) { rxNormal(); return setTimeout(fim, 150); }
   if (m.ach) { marcarAchado(r, m.ach); return setTimeout(fim, 150); }
   S.filtro = m.escolher.source; S.exI = 0; FIM = fim; seguir(1);

@@ -801,6 +801,10 @@ function colunaItens(add){
   const r=colRest();
   if(r==='exames') add('colddh','DDH + MOVIMENTO EM BLOCO ATÉ RESULTADO DE EXAMES',true);
   if(r==='ordem') add('colddh','DDH + MOVIMENTO EM BLOCO ATÉ SEGUNDA ORDEM',true);
+  // v108 (usuário, 01/12): suspeita de fratura cervical ou sinal de alarme (dor à palpação, dor à mobilização, déficit após trauma) → colar Philadelphia.
+  // Marcado sozinho quando o paciente fica (aguardando exames / internando) ou quando o Exame do PS tem sinal de alarme na cervical; senão fica para marcar.
+  if(S.regs.some(x=>x.k==='cervical')&&!(S.procs.imob&&S.imobTipo==='COLAR PHILADELPHIA'))
+    add('colcolar','COLAR PHILADELPHIA'+(r==='exames'?' ATÉ RESULTADO DE EXAMES':r==='ordem'?' ATÉ SEGUNDA ORDEM':''),r!=='nenhuma'||!!S.cervAlarme);
   add('colneuro','EXAME NEUROLÓGICO SERIADO',false);
   add('colsentar','ORIENTO NÃO SENTAR E NÃO LEVANTAR',false);
 }
@@ -825,6 +829,7 @@ function itemsFor(key){
     if(exp||reg) add('atb','ANTIBIOTICOTERAPIA',true,exp?alerta:null);
     add('jej','ORIENTO JEJUM',exp);
     if(temColuna()) add('ddh','DDH + MOVIMENTO EM BLOCO ATÉ SEGUNDA ORDEM',true);
+    if(S.regs.some(x=>x.k==='cervical')) add('icolar','COLAR PHILADELPHIA',!!S.cervAlarme);   // v108: suspeita de fratura cervical / sinal de alarme → colar
     add('seriada','REAVALIAÇÃO SERIADA',exp||temColuna());
     add('reav','REAVALIAR APÓS',true);
     // feito já no 1º momento → bloco REALIZADO: (antes saíam como conduta)
@@ -1930,6 +1935,7 @@ window.__condutas={gerar:gerar,
     if(o.cmb!=null)S.cmbEl=String(o.cmb);   // v87: CMB da Anamnese — só para saber se é cardiopata (ECG / avaliação cardiológica)
     if(o.muc!=null&&(!U(S.mucEl)||S.mucEl===o.mucAntes)){S.mucEl=o.muc;$('mucEl').value=S.mucEl;}   // não passa por cima do que o médico digitou
     if(o.fase)S.fase=o.fase;
+    if(o.cervAlarme!=null)S.cervAlarme=!!o.cervAlarme;   // v108: sinal de alarme na cervical (Exame do PS) → colar Philadelphia marcado
     update();}};
 window.__condutas.proto=fn=>{const r=fn({S,PR,RX,REG,nomeReg});writeForm();update();return r;};   // v104: barra de teclas do Atendimento (teclas-ps.js)
 writeForm();initMap();update();

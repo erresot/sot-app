@@ -284,7 +284,19 @@ function travarMuc(){
   try{ var d=F.condutas&&F.condutas.contentDocument, i=d&&d.getElementById('mucEl'); if(!i) return;
     var t=!!EST.mucPosto; if(i.readOnly!==t){ i.readOnly=t; i.title=t?'Vem da Anamnese (MUC): corrija lá':''; i.style.opacity=t?'.75':''; } }catch(e){}
 }
+/* v108: sinal de alarme na coluna cervical no Exame do PS (dor à palpação, dor à mobilização, déficit) → Condutas marcam o colar Philadelphia */
+var cervAntes=null;
+function cervAlarme(){
+  try{ if(/SUSPEITA DE FRATURA/.test(txtAnamnese())&&/CERVICAL/.test(txtAnamnese()+txtExame())) return true;   // queixa "suspeita de fratura" com a cervical marcada
+    var w=janela('exame'); if(!w) return false; var E=JSON.parse(w.eval('JSON.stringify(S.entries)')||'{}');
+    return Object.keys(E).some(function(k){ if(k.split('|')[0]!=='cervical') return false; var e=E[k]||{};
+      var raiz=Object.keys(e.roots||{}).some(function(r){ var x=e.roots[r]||{}; return ['fD','fE'].some(function(q){ return x[q]!=null&&+x[q]<5; })||['sD','sE'].some(function(q){ return x[q]!=null&&+x[q]<2; }); });
+      return raiz || (e.palp||[]).some(function(x){ return !/^Sem /i.test(x); }) || (e.mob||[]).indexOf('Dor à mobilização')>=0 ||
+        (e.neuro||[]).some(function(x){ return !/^Sem |sem déficit|simétrico/i.test(x); }) ||
+        Object.keys(e.forca||{}).some(function(m){ return +e.forca[m]<5; }); }); }catch(e){ return false; }
+}
 function montar(){
+  var ca=cervAlarme(); if(ca!==cervAntes&&condutasAplicar({cervAlarme:ca})) cervAntes=ca;
   descer();
   var a=MOM==='1'?txtAnamnese():'', e=txtExame(), c=txtConduta(), t='';
   passarMuc(a);

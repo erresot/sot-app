@@ -16,6 +16,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
 - [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
 - [ ] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
+- [ ] **v108:** combos com o tempo do serviço (falanges, metatarso, tornozelo, metacarpo/Bennett, rádio, coluna com TC, úmero); colar Philadelphia na cervical com suspeita ou alarme.
 - [ ] **v106:** no celular — deslizar entre abas, voltar pela borda/botão (fecha o de dentro primeiro), arrastar janelas para baixo, puxar para atualizar; barra de teclas como folha embaixo.
 - [ ] **v105:** escrever do jeito de sempre (abreviado, minúsculo) e ver se o retorno, a chegada e a faixa "Cirurgias de hoje" acertam; digitar rápido na barra de teclas.
 - [ ] v103: palavras que trocam — ver se aparece frase marcada que não deveria, ou frase comum que ainda não vira campo (mandar print).
@@ -109,14 +110,21 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 | Fêmur diáfise (moto) | Solicito RX | — | NV pré/pós · **tração cutânea sem peso** · internação · haste |
 | Fratura exposta (região marcada antes) | Curativo estéril + tala provisória · RX, analgesia, VAT, antibioticoterapia, jejum, reavaliação seriada | — | Limpeza da ferida · internação · cirurgia na urgência · aviso CC |
 | Supracondiliana (criança) | Solicito RX | — | Pelo grau: T = tala axilopalmar + retorno 7 d · I = internação + cirurgia |
+| **v108 — condutas do serviço com tempo (01/12):** | | | |
+| Falange do pé | Solicito RX | — | Esparadrapagem 21 dias · retorno |
+| Falange da mão | Solicito RX | — | Tala metálica 21 dias · retorno |
+| Tornozelo conservador (maléolo) | Solicito RX | — | Tala bota 4 ou 6 semanas · retorno |
+| Úmero diafisário | Solicito RX | — | Pinça de confeiteiro 4/6/8 semanas · retorno |
+| Coluna cervical / torácica / lombar | Solicito RX (cervical com suspeita/alarme: + colar Philadelphia) | **TC** + DDH (cervical: + colar até exames) | Depois da TC: colar Philadelphia / colete de Jewett 90 ou 120 dias · retorno |
+| (atualizados) | | | Metatarso tala bota 4 sem · metacarpo intrinsic plus 4 sem · rádio AP 3 sem + luva 3 sem · úmero proximal Velpeau 28 d |
 
 - **Conferir com o usuário (pontos clínicos dos combos, 30/11):**
   1. Exposta: o nome da cirurgia sai "osteossíntese (haste) na urgência" — deveria ser limpeza cirúrgica + estabilização (fixador externo ou definitiva); antibiótico genérico (Gustilo em branco); a limpeza aparece como feita no PS — é assim no serviço?
   2. Tíbia: o app só tem tala **inguinomaleolar** para a perna; para diáfise de tíbia esperar-se-ia tala que inclua o pé (inguinopodálica) — falta na lista (mexe no `sot-imob.js`).
   3. Tornozelo trimaleolar: TC antes (conduta intermediária)? Se luxado, falta a redução antes da tala.
   4. Supracondiliana cirúrgica: sem tala provisória enquanto aguarda (mexe nas Condutas).
-  5. Metacarpo: goteira ulnar fixa no combo; base do 1º metacarpo (Bennett) pediria spica.
-  6. Metatarso e joelho: sem imobilização e sem orientação de carga.
+  5. ~~Metacarpo~~ ✅ v108: tala intrinsic plus 4 semanas; base do 1º (Bennett) → spica 4/6 semanas ou cirurgia se desvio > 1 mm (pesquisa, 01/12 — usuário não tinha o padrão).
+  6. ~~Metatarso~~ ✅ v108: tala bota 4 semanas. Joelho: sem imobilização e sem orientação de carga.
   7. Lombalgia: a alta padrão das Condutas diz "crioterapia" (lombalgia mecânica: calor local?) — texto padrão do app.
   8. Entorse com RX normal: alta sem imobilização (bota/tornozeleira) — depende do grau.
 - **Feito na v104:** luva gessada liberada no punho; tração cutânea sem "COM ___ KG"; gancho `__condutas.proto`; barra liga sozinha só em tela larga (botão "⌨ Teclas"). **Ainda em revisão com o usuário (tabela acima, 8 pontos):** no app, exposta sai sem nome de cirurgia/lavagem (lacuna), tíbia sem tala, goteira ulnar só no 5º metacarpo. Em aberto: Novo paciente com 1 toque ou manter os 2 (segurança).
@@ -219,6 +227,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 
 ## 8. Histórico das etapas (mais recente primeiro)
 
+- ✅ v108 (publicada 01/12): condutas do PS com tempo nos combos (coluna: TC primeiro; Bennett: spica; falange pé/mão, metatarso, tornozelo conservador, metacarpo intrinsic plus, rádio 3+3, coluna cervical/torácica/lombar, úmero proximal 28 d, úmero diafisário 4–8 sem).
 - ✅ v107 (publicada 01/12): gestos dentro dos programas — Mapa, Novo paciente, Exames, Descrição (abas por deslize; voltar fecha a janela de dentro), Evoluir (voltar fecha ajuda/janelinha).
 - ✅ v106 (publicada 30/11): **gestos no celular** (motor `sot-gestos.js`: voltar pela borda e botão voltar fecham o de dentro primeiro, deslizar troca aba/passo, janelas de baixo arrastam para fechar, puxar para atualizar); barra de teclas no celular como folha embaixo (X e arrastar para baixo fecham; nunca abre sozinha no celular); lado do mapa só com palavra ortopédica; Descrição acusa procedimento do mapa não escolhido.
 - ✅ v105 (publicada 30/11): reteste com texto despadronizado — retorno lido de qualquer jeito (motor), Evolução Ambulatorial acha o retorno com CD:/listas/abreviações e a data certa da cirurgia, AMB lê "c/ muletas"/"cad. de rodas"/"acomp. da mãe", "Cirurgias de hoje" entende ESQ/DIR/(E)/ATQ/OS/RAFI e não chuta (limpa o do paciente anterior), teclas do PS com fila (digitar rápido não perde tecla; segurar não repete).
