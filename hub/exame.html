@@ -1,5 +1,18 @@
 <!doctype html><html data-barra-copiar="#copyBtn"><head><script src="../sot-trava.js"></script><script src="../sot-gestos.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-barra.js"></script><script src="../sot-datas.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* v90 material externo */
 .mt-box{display:flex;flex-direction:column;gap:2px}
+.dermbox{margin-top:10px;border:1px solid var(--line,#dde3ea);border-radius:12px;background:var(--card,#fff)}
+.dermbox summary{min-height:44px;display:flex;align-items:center;padding:0 12px;cursor:pointer;font-weight:600}
+.dermv{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px}.dermtroca{display:none;gap:6px;padding:0 12px 6px}
+.dermtroca button{min-height:44px;flex:1;border:1px solid var(--line,#c9d1dc);border-radius:22px;background:var(--card,#fff);font:inherit}.dermtroca button[aria-pressed=true]{background:#1f3b63;color:#fff;border-color:#1f3b63}
+@media (max-width:700px){.dermtroca{display:flex}.dermv{grid-template-columns:1fr}.dermv[data-vista=frente] .dv-costas,.dermv[data-vista=costas] .dv-frente{display:none}}.dermv svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.dermt{display:flex;justify-content:space-between;font-size:12px;color:var(--muted,#5b6677);padding:0 4px}
+.dermi{font-size:13px;padding:8px 12px 12px;line-height:1.5}.dermleg{color:var(--muted,#5b6677);margin-top:4px}.dermleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px -1px 8px}
+.dermbox .contorno *{fill:#33404f;stroke:#33404f;stroke-width:4;stroke-linejoin:round}.dermbox .pele *{fill:#fbe9dc;stroke:none}
+.dermbox .derm{stroke:#fff;stroke-width:1.1;cursor:pointer;opacity:.9}.dermbox .derm.v{cursor:default;opacity:.35}
+.dermbox .derm.fora{opacity:.12;cursor:default}.dermbox .kp.fora{opacity:.15;cursor:default}
+.dermbox .derm.s1{fill:#ffe14d!important;opacity:1;stroke:#7a5c00;stroke-width:1.6;stroke-dasharray:3 2}.dermbox .derm.s0{fill:#e5484d!important;opacity:1}.dermbox .derm.sel{stroke:#1b2330;stroke-width:2.2}
+.dermbox .kp{cursor:pointer}.dermbox .kp circle{fill:#fff;stroke:#1b2330;stroke-width:1.4}.dermbox .kp text{font-size:6.5px;text-anchor:middle;fill:#1b2330;font-weight:700;pointer-events:none}
+.dermbox .kp.s1 circle{fill:#ffe14d}.dermbox .kp.s0 circle{fill:#e5484d}.dermbox .kp.s0 text{fill:#fff}
 </style><link rel="stylesheet" href="sot-tema.css">
 </head><body>
 <title>Exame Ortopédico Rápido</title>
@@ -246,7 +259,7 @@ button.lhead:hover{color:var(--accent)}
 
 <div class="dock"><div class="dock-in"><span id="dockInfo">Nada marcado ainda</span><button class="copy" id="copyBtn" type="button">Copiar exame</button></div></div>
 
-<script src="../sot-frases.js"></script><script src="../sot-mat.js"></script>
+<script src="../sot-frases.js"></script><script src="dermatomos.js"></script><script src="../sot-mat.js"></script>
 <script>if(typeof SOTMAT!=="undefined"){const st=document.createElement("style");st.textContent=SOTMAT.CSS;document.head.appendChild(st)}</script>
 <script>
 var MAP3D=null;
@@ -279,6 +292,35 @@ function stabText(m){const o=[],hz=m.includes("Estável horizontalmente"),vt=m.i
 const ROOTS={T:Array.from({length:11},(_,i)=>["T"+(i+2),null]),   // torácica: só dermátomos (T2–T12)
   C:[["C5","Flexores do cotovelo"],["C6","Extensores do punho"],["C7","Extensores do cotovelo"],["C8","Flexores dos dedos"],["T1","Abdutores dos dedos"]],
              L:[["L2","Flexores do quadril"],["L3","Extensores do joelho"],["L4","Dorsiflexores do tornozelo"],["L5","Dorsiflexores longos do hálux"],["S1","Flexores plantares do tornozelo"]]};
+/* v110: mapa dos dermátomos (Keegan e Garrett, aprovado pelo usuário em 01/12) numa caixa que abre e fecha.
+   Tocar na faixa ou no rótulo muda a sensibilidade daquela raiz e lado (2 → 1 → 0) na mesma tabela de raízes — o texto não muda de formato.
+   Só as raízes do segmento (C5–T1, T2–T12, L2–S1) respondem; as outras ficam apagadas. */
+let dermAberto=false,dermUlt=null,dermVista='frente';
+const DERM_VB={C:'30 90 340 540',T:'60 140 280 320',L:'50 360 300 545'};   // recorte do desenho no segmento (o boneco fica maior e mais fácil de tocar)
+function mapaDerm(k,ro){
+  if(!window.SOTDERM)return null;
+  const ok=ROOTS[k].map(x=>x[0]);
+  const box=document.createElement("details");box.className="dermbox";if(dermAberto)box.open=true;
+  box.addEventListener("toggle",()=>{dermAberto=box.open});
+  const sv=t=>SOTDERM[t].replace(/clip(frente|costas)/g,"$&"+k);
+  box.innerHTML='<summary>Mapa dos dermátomos — toque para marcar (2 normal → 1 alterada → 0 ausente)</summary>'+
+    '<div class="dermtroca"><button type="button" data-v="frente">Frente</button><button type="button" data-v="costas">Costas</button></div>'+
+    '<div class="dermv" data-vista="'+dermVista+'"><div class="dv-frente"><div class="dermt"><span>Frente</span><span>D · E</span></div><svg viewBox="'+DERM_VB[k]+'" role="img" aria-label="Dermátomos, frente">'+sv("frente")+'</svg></div>'+
+    '<div class="dv-costas"><div class="dermt"><span>Costas</span><span>E · D</span></div><svg viewBox="'+DERM_VB[k]+'" role="img" aria-label="Dermátomos, costas">'+sv("costas")+'</svg></div></div><div class="dermi"></div>';
+  box.querySelectorAll(".dermtroca button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===dermVista));b.addEventListener("click",ev=>{ev.preventDefault();dermVista=b.dataset.v;box.querySelector(".dermv").dataset.vista=dermVista;box.querySelectorAll(".dermtroca button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))})});
+  const val=(r,l)=>{const v=(ro[r]||{})["s"+l];return v==null?2:v};
+  box.querySelectorAll(".derm,.kp").forEach(el=>{const r=el.dataset.r;if(!r||r==="V")return;
+    if(!ok.includes(r)){el.classList.add("fora");return}
+    const v=val(r,el.dataset.l);el.classList.toggle("s1",v===1);el.classList.toggle("s0",v===0);el.classList.toggle("sel",r===dermUlt)});
+  const info=box.querySelector(".dermi");
+  if(dermUlt&&ok.includes(dermUlt))info.innerHTML="<b>"+dermUlt+"</b> — "+(SOTDERM.KP[dermUlt]||"")+(SOTDERM.MUSC[dermUlt]?" · músculo-chave: "+SOTDERM.MUSC[dermUlt]:"")+" · <b>D "+val(dermUlt,"D")+" · E "+val(dermUlt,"E")+"</b>";
+  else info.textContent="Toque numa faixa de "+ok[0]+" a "+ok[ok.length-1]+". As outras raízes ficam apagadas neste segmento.";
+  info.insertAdjacentHTML('beforeend','<div class="dermleg"><i style="background:#ffe14d"></i>1 alterada <i style="background:#e5484d"></i>0 ausente</div>');
+  box.addEventListener("click",ev=>{const el=ev.target.closest(".derm:not(.v),.kp");if(!el)return;const r=el.dataset.r,l=el.dataset.l;
+    if(!ok.includes(r))return;ev.preventDefault();
+    const v=val(r,l),n=v===2?1:v===1?0:2,o=ro[r]||(ro[r]={});o["s"+l]=n;dermUlt=r;update()});
+  return box;
+}
 function rootsText(k,ro){
   const list=ROOTS[k].filter(([rt])=>ro[rt]&&Object.values(ro[rt]).some(v=>v!=null));if(!list.length)return[];
   const rng=ROOTS[k][0][0]+" a "+ROOTS[k][ROOTS[k].length-1][0];
@@ -1225,7 +1267,8 @@ function renderPanel(){
         h("button",{type:"button",class:"ghost",text:"Todos normais",on:{click:()=>{ROOTS[d.roots].forEach(([rt,m])=>ro[rt]=m?{fD:5,fE:5,sD:2,sE:2}:{sD:2,sE:2});update()}}})),
       h("div",{class:"roots"},ROOTS[d.roots].map(([rt,m])=>h("div",{class:"rrowr"},h("div",{class:"rhead"},h("b",{},rt+" ",m?h("span",{text:m}):null),
         h("button",{type:"button",class:"btn-normal sm",text:"Normal","aria-label":rt+" normal",on:{click:()=>{ro[rt]=m?{fD:5,fE:5,sD:2,sE:2}:{sD:2,sE:2};update()}}})),
-        h("div",{class:"rgs"},m?grades(rt,"fD",5,"Força D"):null,m?grades(rt,"fE",5,"Força E"):null,grades(rt,"sD",2,"Sens. D"),grades(rt,"sE",2,"Sens. E")))))));
+        h("div",{class:"rgs"},m?grades(rt,"fD",5,"Força D"):null,m?grades(rt,"fE",5,"Força E"):null,grades(rt,"sD",2,"Sens. D"),grades(rt,"sE",2,"Sens. E"))))),
+      mapaDerm(d.roots,ro)));
   }
   if(r==="lombar"){
     P.append(blk("Sensibilidade perineal (S2–S5)",h("div",{class:"chips"},SELA.map(([c])=>h("button",{type:"button",class:"chip"+(c==="Anestesia em sela"?" alarm":""),"aria-pressed":String(e.sela===c),text:c,on:{click:()=>{e.sela=e.sela===c?"":c;update()}}}))),

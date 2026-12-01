@@ -1,5 +1,14 @@
 # CHANGELOG — SOT APP
 
+## v110 (publicada 01/12) — Mapa dos dermátomos no Exame da coluna (desenho aprovado em 01/12)
+- **Caixa "Mapa dos dermátomos"** no Exame da coluna (Atendimento e Exame Físico), logo abaixo da tabela de raízes, nas três colunas (cervical C5–T1, torácica T2–T12, lombossacra L2–S1). Abre e fecha; fica aberta enquanto você marca.
+- **Desenho próprio seguindo a distribuição de Keegan e Garrett** (referência que o usuário mandou como regra absoluta): frente e costas, faixas em espiral nas pernas, longitudinais nos braços, S2–S3 na genitália, anéis S2–S5 em volta do ânus. Aprovado pelo usuário.
+- **Tocar na faixa ou no rótulo** muda a sensibilidade daquela raiz e daquele lado na **mesma tabela de raízes** (2 normal → 1 alterada → 0 ausente). O texto continua no formato de sempre ("DERMÁTOMO SENSITIVO DE L4 ESQ 2 E DIR 1"). Cores: amarelo tracejado = alterada, vermelho = ausente.
+- Só as raízes do segmento respondem; as outras ficam apagadas. Embaixo aparece a raiz tocada com a região, o músculo-chave e o valor D/E.
+- **Celular:** botões Frente/Costas (uma vista por vez) e o desenho recortado no segmento, para os toques ficarem grandes. Computador: as duas vistas lado a lado.
+- Arquivos: `hub/dermatomos.js` (desenho, gerado por `ferramentas/gera_dermatomos.py`; entra no `RESTO` do `sw.js`).
+- Teste novo `t_derm110` (12).
+
 ## v109 (publicada 01/12) — Ajustes clínicos dos combos e do Exame (usuário, 01/12)
 Respostas do usuário aos pontos clínicos dos combos (barra de teclas do Atendimento), com a correção "nem tudo é internação". Onde "depende", a barra pergunta (tecla); Enter deixa para decidir nas Condutas.
 | Ponto | Antes | Agora |

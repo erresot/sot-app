@@ -16,6 +16,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
 - [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
 - [ ] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
+- [ ] **v110:** Exame da coluna → abrir "Mapa dos dermátomos", tocar nas faixas e conferir o texto; no celular, Frente/Costas.
 - [ ] **v109:** combos com internação / eletiva / conservador (tíbia, tornozelo, supra, joelho, Bennett); exposta F/O/A; entorse B/R/A; membro normal sem "força grau 5"; Pós-op com convênio e modelo sínfise + sacroilíaca.
 - [ ] **v108:** combos com o tempo do serviço (falanges, metatarso, tornozelo, metacarpo/Bennett, rádio, coluna com TC, úmero); colar Philadelphia na cervical com suspeita ou alarme.
 - [ ] **v106:** no celular — deslizar entre abas, voltar pela borda/botão (fecha o de dentro primeiro), arrastar janelas para baixo, puxar para atualizar; barra de teclas como folha embaixo.
@@ -31,8 +32,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 
 ## 3. Em discussão — decidir antes de fazer
 
-### Dermátomos no Exame da coluna (pedido de 01/12)
-- Usuário mandou a referência (mapa de Keegan e Garrett) como **regra absoluta** (01/12). Desenho refeito por ela (frente/costas, faixas, rótulos, S2–S3 na genitália, anéis S2–S5); arquivos de revisão fora do repositório. **Aguardando aprovação do desenho** antes de entrar no Exame da coluna (caixa expansível).
+### Dermátomos no Exame da coluna — ✅ v110 (desenho aprovado em 01/12; Keegan e Garrett)
 
 ### Gestos no celular — ✅ v106 + v107 (4 opções aprovadas em 30/11)
 - ✅ v107: abas e janelas de Mapa, Novo paciente, Exames, Descrição e Evoluir. Os demais programas não têm abas internas nem janelas próprias (só o voltar geral).
@@ -224,6 +224,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 
 ## 8. Histórico das etapas (mais recente primeiro)
 
+- ✅ v110 (publicada 01/12): mapa dos dermátomos no Exame da coluna, ligado à tabela de raízes.
 - ✅ v109 (publicada 01/12): ajustes clínicos dos combos ("nem tudo é internação"), força só na coluna, Pós-op com seguimento via convênio e modelo sínfise + sacroilíaca.
 - ✅ v108 (publicada 01/12): condutas do PS com tempo nos combos (coluna: TC primeiro; Bennett: spica; falange pé/mão, metatarso, tornozelo conservador, metacarpo intrinsic plus, rádio 3+3, coluna cervical/torácica/lombar, úmero proximal 28 d, úmero diafisário 4–8 sem).
 - ✅ v107 (publicada 01/12): gestos dentro dos programas — Mapa, Novo paciente, Exames, Descrição (abas por deslize; voltar fecha a janela de dentro), Evoluir (voltar fecha ajuda/janelinha).
