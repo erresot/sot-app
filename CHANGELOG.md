@@ -1,6 +1,11 @@
 # CHANGELOG — SOT APP
 
-## v114 (01/12) — Cirurgias de hoje e de amanhã (deixar pronto na véspera)
+## v115 (01/12) — Checagem geral do app
+- **Checagem:** 16 programas do OrthoHub abertos no computador e no celular, claro e escuro — nenhum erro de página; nenhum programa passa da largura do celular (390 px); todas as referências de arquivos existem; o `sw.js` cobre todos os arquivos (letras e leitor de fotos em caches próprios; só os `.md` ficam de fora, de propósito).
+- **Correção — cirurgias do dia (Descrição, Pós-op, Guia de Fios):** paciente que não está no internograma (ambulatorial) vinha com a **célula inteira do Agenda no lugar do nome** (nome, idade, prontuário, procedimento, assistente). Agora usa o nome e a idade que o Agenda já separa (`parseEvento`); o registro e o procedimento continuam como antes.
+- Teste novo `t_agenda115` (4).
+
+## v114 (publicada 01/12) — Cirurgias de hoje e de amanhã (deixar pronto na véspera)
 - **Motor `sot-cirdia.js`:** a faixa agora tem os botões **hoje (n)** e **amanhã (n)** — Descrição Cirúrgica e Pós-op. Sem cirurgia hoje, abre direto em amanhã. Amanhã = dia seguinte à data do app.
 - **Pós-op:** escolher uma cirurgia de amanhã já põe a **data de amanhã**.
 - **Guia de Fios:** aba "Cirurgias do dia" com **Hoje (n) · Amanhã (n)**; cada dia guarda as próprias edições enquanto o programa está aberto; "Imprimir pedidos" imprime o dia que está na tela (+ avulsos).

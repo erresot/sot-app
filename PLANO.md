@@ -16,6 +16,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
 - [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
 - [ ] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
+- [ ] **v111–v115:** Descrição sem garrote "não se aplica", sem "sem drenagem" e sem imobilização; halo revisado; **Guia de Fios** (sugestão, edição, impressão A4, avulso, hoje/amanhã); sugestões na faixa da Descrição e do Pós-op; nome certo de paciente ambulatorial na faixa.
 - [ ] **v110:** Exame da coluna → abrir "Mapa dos dermátomos", tocar nas faixas e conferir o texto; no celular, Frente/Costas.
 - [ ] **v109:** combos com internação / eletiva / conservador (tíbia, tornozelo, supra, joelho, Bennett); exposta F/O/A; entorse B/R/A; membro normal sem "força grau 5"; Pós-op com convênio e modelo sínfise + sacroilíaca.
 - [ ] **v108:** combos com o tempo do serviço (falanges, metatarso, tornozelo, metacarpo/Bennett, rádio, coluna com TC, úmero); colar Philadelphia na cervical com suspeita ou alarme.
@@ -63,7 +64,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - Aplicar as correções direto no Doc (Apps Script ou app) — hoje a conta do app só lê; só se um dia ganhar permissão (decisão do usuário).
 - ✅ Aviso de PDF sem texto (v73). Memória do app para contadores sem data e separar fichas juntadas no PDF: **parados** (30/11: o Atualizador fica como está).
 
-### Agilidade e padronização (ideias de 29/11 — **futuro**, nada feito)
+### Agilidade e padronização (ideias de 29/11 — **futuro**; conferido 01/12: (4) e (5) já existem em parte no Atendimento do PS)
 - **(1) Expansor de texto com lacunas** (o "Espanso do serviço"), motor `sot-atalhos.js` carregado em todos os campos de texto, como o `sot-icones.js`:
   - gatilho `..` (no celular o `;` fica na 2ª página do teclado), listinha que filtra enquanto digita; "Desfeito? ↶" / Ctrl+Z;
   - lacunas: escolha `{DIREITO|ESQUERDO}`, texto livre, número, data; variáveis automáticas `{hoje}`, `{ass}` (escala), `{leito}`, `{dih}`, `{po}`;
@@ -75,11 +76,11 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   - segurar o ícone → Condutas PS, Ler foto da folha, Leitos, Mapa (manifesto + `?abrir=…` ao iniciar);
   - `share_target`: o `sw.js` recebe imagem/texto, guarda no aparelho e pergunta o destino (OCR da folha, Novo paciente, anexar ao leito X, Mapa, Exames Updater, colar na evolução). Nada sai do celular.
 - **(3) Fila de colagem** no computador do hospital (sem instalar nada): texto em blocos (HMA → exame → conduta), "próximo" a cada colagem. Exportar atalhos para Espanso/AutoHotkey/teclado do celular (conferir aparelho por aparelho). **Não** fazer script que preencha o prontuário sozinho (exige TI e mexe com dado de paciente).
-- **(4) Busca de comandos + combos de caso típico:**
+- **(4) Busca de comandos + combos de caso típico:** — ✅ em parte: no Atendimento do PS já há 25 combos com busca `/` (v104–v109). Falta a busca geral do app (Ctrl+K) e "Salvar como combo".
   - campo único (lupa no topo / Ctrl+K), sem acento e com sinônimos dos motores (regiões, mecanismos, apelidos das luxações): `lux ombro`, `1260`, `evo 1260`, `imprimir`, `noturno`, `rx joelho`; cada resultado diz o que vai fazer; paciente só pelo que está no aparelho;
   - combos = sequência de toques gravada ("Salvar como combo", só as escolhas, sem dados do paciente). Ex.: fx distal do rádio · redução + gesso · alta; entorse de tornozelo · bota · alta; fx de colo de fêmur · internação;
   - texto continua o do serviço (o combo aperta os mesmos botões); itens marcados "veio do combo — conferir"; lado e exame físico sempre em branco.
-- **(5) Hotkeys dentro do app**, motor `sot-teclas.js` + tela de ajuda (`?`):
+- **(5) Hotkeys dentro do app**, motor `sot-teclas.js` + tela de ajuda (`?`): — ✅ em parte: barra de teclas do Atendimento do PS (v104, `hub/teclas-ps.js`). Falta o resto do app.
   - gerais: Ctrl+K busca; Alt+1…5 Leitos/Pendências/Evoluções/Agenda/Ajustes; Alt+H OrthoHub; Esc fecha/volta;
   - lista: ↑↓ (J/K), Enter abre, V/E/P marca visitado/evoluído/prescrito, C copia a evolução;
   - programas de texto: Ctrl+Enter copiar; Alt+L próxima lacuna; Alt+→/← seção; Ctrl+Shift+C fila de colagem;
@@ -88,7 +89,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - **Ordem sugerida:** expansor → busca + combos → hotkeys → ícone/compartilhar. Para o protótipo: o usuário manda 10–15 frases do plantão e os 3 casos mais comuns do PS.
 
 ### Teclas e combos no Atendimento do PS — ✅ no app desde a v104 (protótipo fiel de 30/11)
-- **Onde:** cópia do app no ambiente de trabalho (`proto/fiel/`, barra `proto/fiel_teclas.js`), publicada só como artefato "Protótipo · teclas no Atendimento PS (fiel)". O app publicado **não** mudou. Na cópia: trava desligada, `__condutas.proto` (gancho só da barra).
+- **Onde:** no app desde a v104 (`hub/teclas-ps.js`); o protótipo de 30/11 (`proto/fiel/`) ficou só como histórico. Na cópia: trava desligada, `__condutas.proto` (gancho só da barra).
 - **Como funciona:** barra à direita por cima do Atendimento real; as teclas apertam os botões da Anamnese, do Exame do PS e das Condutas, e o texto continua o do app. Dois momentos como no serviço:
   - **1º momento:** lado (D/E, C = coluna) → região (letras; a mesma letra tira) → queixa → mecanismo → hoje/ontem + EVA → antecedentes (N = nega todos) → exame 1–6 + **ponto da dor** (lista do próprio Exame; edema/equimose seguem o lado do 1º ponto) → conduta inicial (⏎ solicito RX + analgesia · A alta sem RX).
   - **Em tempo:** ficha anterior (ou região já vinda do 1º momento) → RX (achados da região; 0 = sem fratura) → conduta (I/A/R).
@@ -168,14 +169,14 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   - **por caso** (lista de 26: internação, politrauma, coluna, redução/imobilização, alta, fluxo do plantão; ★ das fichas reais: fêmur proximal, exposta, tornozelo/pilão, politrauma, coluna, rádio distal, antebraço, pé);
   - **por região** (~16 modelos: a região prepara anamnese + exame; o achado da lista de 93 das Condutas decide a conduta — ex.: tornozelo · maléolo lateral → alta com bota; bimaleolar/pilão → internação).
   - Sugestão: por região + 3–5 atalhos dos casos mais comuns. Antes de fazer: revisar com o usuário a conduta típica de cada achado (quadril, tornozelo, punho, coluna primeiro).
-- Achados que faltam na lista das Condutas (vistos nas fichas reais): epifisiólise, fratura periprotética, cuboide/cuneiformes, Hill-Sachs/cabeça do úmero, Pipkin.
+- Achados que faltam na lista das Condutas (vistos nas fichas reais; conferido 01/12: continuam faltando — cuboide e cuneiformes só existem como ponto de dor no Exame): epifisiólise, fratura periprotética, cuboide/cuneiformes, Hill-Sachs/cabeça do úmero, Pipkin.
 
 ### ~~Descrição Cirúrgica — pontos clínicos (problema 12)~~ — ✅ v111 (decidido com o usuário em 01/12)
 - Cefazolina vale para tudo (postergado só em infecção/cultura específica); periprotética do ombro → cefazolina; revisões de ATQ ficam postergado (passo a passo coleta cultura antes) — confirmar com o usuário. Halo: antissepsia dos pinos, sem time-out, exame neurológico antes. Lateralidade da coluna: fica como está (depende). Pseudartrose/tipoia: imobilização saiu da descrição (é da programação pós-op). C1-C2: as duas opções de parafuso. Garrote "não se aplica" e "quando não usa, não cita".
 
 ### Guia de Fios — ✅ v112/v113/v114 (01/12; v114: hoje e amanhã)
 - Feito: cirurgias do dia → lista sugerida, edição, impressão A4 (2 por folha), sugestões quando o nome não decide, pedido avulso. A folha de coluna da foto era hipotética (vale o guia).
-- Visto no mapa real (01/12): em algumas cirurgias o campo "nome" traz a célula inteira (nome, idade, prontuário, procedimento, assistente) — conferir o leitor da Agenda (`cirurgiasDoDia`, `31-mapa.js`). Ideia: lembrar as edições do Guia de Fios no aparelho.
+- ✅ v115: o nome que vinha com a célula inteira do Agenda (paciente fora do internograma) foi corrigido. Ideia: lembrar as edições do Guia de Fios no aparelho.
 
 ## 4. Para depois
 
