@@ -189,6 +189,8 @@ html.escuro #ambPainel #amb_alertas .a.i{background:#17263a;border-color:#2c4a6e
   html.escuro{--bg:#11161d;--card:#19202a;--ink:#e6ebf1;--muted:#97a3b3;--line:#2b3542;--accent:#4c8dff;--accent-ink:#0b1220;--pend:#f0b54a;--pend-bg:#3a2e14;--keep:#5fd08f;--keep-bg:#163225;--chg:#79a8ff;--chg-bg:#18284a;--auto:#b39cff;--auto-bg:#2a2148;--warn:#ff8a7a;--warn-bg:#3a1a17;color-scheme:dark}
   html.claro{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--muted:#5d6b7c;--line:#dde3ea;--accent:#1f6feb;--accent-ink:#fff;--pend:#b7791f;--pend-bg:#fdf3dd;--keep:#2f855a;--keep-bg:#e3f4ea;--chg:#1f5fbf;--chg-bg:#e2ecfb;--auto:#6b46c1;--auto-bg:#ede7fb;--warn:#b42318;--warn-bg:#fdecea;color-scheme:light}
 input.date.naohoje{background:#c92a2a!important;color:#fff!important;font-weight:700;border-color:#c92a2a!important}
+.novoPac{font-weight:600}
+body.comPac .novoPac{display:none!important}
 </style>
 <link rel="stylesheet" href="hub/sot-tema.css">
 </head>
@@ -279,6 +281,7 @@ input.date.naohoje{background:#c92a2a!important;color:#fff!important;font-weight
     <div class="row" style="margin-bottom:10px">
       <strong>1. Evolução anterior</strong>
       <span class="spacer"></span>
+      <button class="novoPac" id="btnNovoPac1" title="Limpa tudo para evoluir outro paciente">↺ Novo paciente</button>
       <button id="btnModoAmb" title="Abre o painel de AMB Internação (pré-operatório) aqui dentro do evoluidor">🏥 Modo AMB Internação</button>
       <button id="btnExample">Carregar exemplo</button>
     </div>
@@ -304,7 +307,8 @@ input.date.naohoje{background:#c92a2a!important;color:#fff!important;font-weight
       <label class="inl">Acentuação
         <select id="accent"><option value="mirror">Manter como no texto</option><option value="correct">Corrigir</option></select>
       </label>
-      <label class="inl">Data <input type="text" class="date" id="evalDate2" inputmode="numeric"></label><div id="avisoData" class="hidden" style="flex-basis:100%;color:#fff;background:#c92a2a;border-radius:8px;padding:6px 10px;font-weight:700;margin-top:6px"></div>
+      <label class="inl">Data <input type="text" class="date" id="evalDate2" inputmode="numeric"></label>
+      <button class="novoPac" id="btnNovoPac2" title="Limpa tudo para evoluir outro paciente">↺ Novo paciente</button><div id="avisoData" class="hidden" style="flex-basis:100%;color:#fff;background:#c92a2a;border-radius:8px;padding:6px 10px;font-weight:700;margin-top:6px"></div>
     </div>
     <div class="warnbar hidden" id="draftBar" style="margin:0 0 12px">Rascunho desta aba restaurado. <button class="small" id="btnDiscard">Descartar e começar de novo</button></div>
     <div id="visitBox" class="vbox hidden"></div>
@@ -467,8 +471,8 @@ const COUNTERS = [
   {label:"Dia de antibiótico (inserido)", kind:"d1", cat:"atb", missing:true, after:true, re:R("\\b(D)(?=\\s+(?:D[EO]\\s+)?(?:"+ABX+")\\b)")},
   {label:"Dia de antibiótico (inserido)", kind:"d1", cat:"atb", missing:true, prefixD:true, re:R("(?<=^[ \\t]*)((?:"+ABX+"))(?=\\b[^\\n]*?(?:\\bDI\\b|IN[ÍI]CIO)[^\\n]*?\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})","gimd")},
   // genérico: "5D PERDA DE FORÇA … 05/11/2026" — qualquer motivo, no início da linha e com data na mesma linha
-  {label:"Dia de evolução (nD)", kind:"d1", cat:"any", re:/(?<=^[ \t#>*-]*)(\d{1,2})\s?D(?=\s+[A-Za-zÀ-ÿ](?:(?!\n[ \t]*\n|\n[ \t]*-{3})[\s\S]){0,500}?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d))/gimd},   // v100: data com barra ou traço (forma estrita)
-  {label:"Dia de evolução (inserido)", kind:"d1", cat:"any", missing:true, re:/(?<=^[ \t#>*-]*)(D)(?=\s+[A-Za-zÀ-ÿ][^\n]*?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d))/gmd},   // v100: data com barra ou traço (forma estrita)
+  {label:"Dia de evolução (nD)", kind:"d1", cat:"any", re:/(?<=^[ \t#>*-]*)(\d{1,2})\s?D(?=\s+[A-Za-zÀ-ÿ](?:(?!\n[ \t]*\n|\n[ \t]*-{3})[\s\S]){0,500}?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\(\s*\d{1,2}\/\d{1,2}\s*\)))/gimd},   // v100: data com barra ou traço (forma estrita); v117: ou (dd/mm) entre parênteses — "35D … (19/10)"
+  {label:"Dia de evolução (inserido)", kind:"d1", cat:"any", missing:true, re:/(?<=^[ \t#>*-]*)(D)(?=\s+[A-Za-zÀ-ÿ][^\n]*?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\(\s*\d{1,2}\/\d{1,2}\s*\)))/gmd},   // v100: data com barra ou traço (forma estrita); v117: ou (dd/mm) entre parênteses
   // tempo decorrido com unidade (retornos)
   {label:"Tempo decorrido", unit:true, re:R(NB+"(\\d{1,3})\\s+(SEMANAS?|MESES|M[ÊE]S|DIAS?)(?=\\s+(?:D[EAO]\\s+|AP[ÓO]S\\s+(?:[AO]\\s+)?)?(?:PO\\b|P[ÓO]S|FRATURA|TRAUMA|CIRURGIA|PROCEDIMENTO|QUEDA|ACIDENTE|LES[ÃA]O|EVOLU))")},
 ];
@@ -1526,6 +1530,19 @@ function go(){
 $("btnAnalyze").onclick=()=>{ $("draftBar").classList.add("hidden"); go(); };
 $("btnUndo").onclick=undo;
 $("btnRevert").onclick=revertAll;
+/* v117 (usuário, 07/12): "Novo paciente" — limpa tudo (texto, revisão, rascunho da aba, Montar evolução de enfermaria) para o próximo.
+   Só aparece fora do paciente do internograma (Evolução Ambulatorial / sem paciente). */
+function novoPaciente(){
+  const temAlgo=$("input").value.trim()||!$("step2").classList.contains("hidden");
+  if(temAlgo && !confirm("Começar um paciente novo? O texto e a revisão atuais serão apagados (copie antes, se precisar).")) return;
+  ssDel(SS_DRAFT); ssDel(SS_INPUT); segs=[]; SRC=""; HIST=[]; $("input").value=""; $("days").value=1;
+  $("draftBar").classList.add("hidden"); $("step2").classList.add("hidden"); $("step1").classList.remove("hidden");
+  $("embedHint").innerHTML="";
+  ["enfBox","enfPOI"].forEach(id=>{ const b=$(id); if(b) b.hidden=true; });
+  try{ if(window.SOTMONTAR&&window.SOTENF){ const st=SOTMONTAR.st; Object.assign(st,{ e:SOTENF.ENF_EMPTY(), sexo:"", cab:"", poi:"", prog:"", ass:"", hma:"", ap:"", demais:"", conduta:"", seg:"", ef:[], mat:[] }); } }catch(e){}
+  window.scrollTo(0,0); $("input").focus();
+}
+["btnNovoPac1","btnNovoPac2"].forEach(id=>{ const b=$(id); if(b) b.onclick=novoPaciente; });
 $("btnDiscard").onclick=()=>{ ssDel(SS_DRAFT); ssDel(SS_INPUT); segs=[]; SRC=""; $("input").value=""; $("draftBar").classList.add("hidden"); $("step2").classList.add("hidden"); $("step1").classList.remove("hidden"); };
 $("input").addEventListener("input",()=>ssSet(SS_INPUT,$("input").value));
 document.addEventListener("keydown",ev=>{
@@ -2194,6 +2211,7 @@ if(EMBED){
     const d=ev.data||{};
     if(d.type==="evo-tema"){ document.documentElement.classList.toggle("escuro",!!d.escuro); document.documentElement.classList.toggle("claro",!d.escuro); }
     if(d.type==="evo-load" && d.rascunho){
+      document.body.classList.toggle("comPac",!!d.pac);
       VISIT={dihConv:0, marks:null, obs:d.obs||"", pac:d.pac||"", ig:null, visited:!!d.visited, rascunho:true}; VISIT_RES=[];
       $("input").value=d.text; $("evalDate").value=d.date; $("days").value=0;
       $("embedHint").innerHTML=`Rascunho recuperado (salvo às ${new Date(d.rascunho).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}) — continue de onde parou. <button class="small" id="rascDesc">Descartar rascunho e recomeçar</button>`;
@@ -2203,6 +2221,7 @@ if(EMBED){
     if(d.type==="evo-load"){
       COUNTERS.forEach(c=>{ if(c.label==="Dia de internação (DIH)") c.kind = d.dihConv ? "d1" : "days"; });
       VISIT={dihConv:d.dihConv, marks:d.marks||null, obs:d.obs||"", pac:d.pac||"", ig:d.ig||null, visited:!!d.visited}; VISIT_RES=[];
+      document.body.classList.toggle("comPac",!!d.pac);   // v117: paciente do internograma → sem "Novo paciente"
       $("input").value=d.text||""; $("evalDate").value=d.date; $("days").value=d.ndays||1;
       $("step2").classList.add("hidden"); $("step1").classList.remove("hidden"); $("draftBar").classList.add("hidden");
       $("embedHint").innerHTML = (d.naoHoje?`<b style="color:#c92a2a">⚠ Data desta evolução: ${d.date} — NÃO é hoje (o app está em outro dia; toque em HOJE no app se for engano).</b><br>`:"") + (d.visited?"":"⚠ Paciente ainda não marcado como visitado hoje. ") + (d.text

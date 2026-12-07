@@ -655,7 +655,7 @@ html{overscroll-behavior-y:contain}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v116</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v117</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -1997,10 +1997,13 @@ const EXAMES = [
   { ab: 'CL',    nomes: ['cloreto', 'cloro'], ref: { min: 98, max: 107 }, plaus: [50, 160] },
   { ab: 'TSH',   nomes: ['tsh', 'hormonio tireoestimulante', 'tireotrofina'], ref: { min: 0.4, max: 4.0 }, plaus: [0, 500] },
   { ab: 'T4L',   nomes: ['t4 livre', 't4l', 'tiroxina livre'], ref: { min: 0.8, max: 1.8 }, plaus: [0, 20] },
-  { ab: 'TGO',   nomes: ['transaminase oxalacetica', 'aspartato aminotransferase', 'tgo', 'ast'], ref: { min: null, max: 40 }, plaus: [1, 50000] },
-  { ab: 'TGP',   nomes: ['transaminase piruvica', 'alanina aminotransferase', 'tgp', 'alt'], ref: { min: null, max: 55 }, plaus: [1, 50000] },
+  { ab: 'TGO',   nomes: ['transaminase oxalacetica', 'aspartato aminotransferase', 'tgo', 'ast'], ref: { min: null, max: 40 }, plaus: [1, 50000],
+    sexAge: () => ({ min: 5, max: 34 }), sexNota: '5–34 (laudo do HC, auto)' },
+  { ab: 'TGP',   nomes: ['transaminase piruvica', 'alanina aminotransferase', 'tgp', 'alt'], ref: { min: null, max: 55 }, plaus: [1, 50000],
+    sexAge: sx => sx === 'F' ? { min: null, max: 34 } : sx === 'M' ? { min: null, max: 45 } : null, sexNota: 'F < 34 · M < 45 (laudo do HC, auto)' },
   { ab: 'FA',    nomes: ['fosfatase alcalina'], ref: { min: 40, max: 150 }, plaus: [1, 10000], thousands: true },
-  { ab: 'GGT',   nomes: ['gama[\\s\\-]*glutamil[\\s\\-]*transferase', 'gama[\\s\\-]*glutamil', 'gama[\\s\\-]*gt', 'ggt'], ref: { min: 9, max: 64 }, plaus: [1, 10000], thousands: true },
+  { ab: 'GGT',   nomes: ['gama[\\s\\-]*glutamil[\\s\\-]*transferase', 'gama[\\s\\-]*glutamil', 'gama[\\s\\-]*gt', 'ggt'], ref: { min: 9, max: 64 }, plaus: [1, 10000], thousands: true,
+    sexAge: sx => sx === 'F' ? { min: null, max: 38 } : sx === 'M' ? { min: null, max: 55 } : null, sexNota: 'F < 38 · M < 55 (laudo do HC, auto)' },
   { ab: 'AMILASE', nomes: ['amilase'], ref: { min: 25, max: 125 }, plaus: [1, 20000], thousands: true },
   { ab: 'LIPASE',  nomes: ['lipase'], ref: { min: 13, max: 60 }, plaus: [1, 50000], thousands: true },
   { ab: 'BT',    nomes: ['bilirrubinas?[\\s\\-]*total'], bili: 'total', ref: { min: 0.2, max: 1.2 }, plaus: [0, 60] },
@@ -2013,7 +2016,7 @@ const EXAMES = [
   { ab: 'INR',   coag: 'inr', ref: { min: null, max: 1.24 }, plaus: [0.5, 20] },
   { ab: 'TTPA',  nomes: ['tempo de tromboplastina parcial ativad[ao]', 'tromboplastina parcial ativad[ao]', 'tromboplastina parcial', 'ttpa', 'kptt', 'aptt'], secs: true, ref: { min: 22, max: 40 }, plaus: [10, 250] },
   { ab: 'FIBRI', nomes: ['fibrinogenio'], ref: { min: 180, max: 350 }, plaus: [10, 2000], thousands: true },
-  { ab: 'AC LAT',nomes: ['acido lactico', 'lactato'], ref: { min: 4.5, max: 19.8 }, plaus: [0.1, 300],
+  { ab: 'AC LAT',nomes: ['acido lactico', 'lactato'], notAfter: /^\s*desidrogenase/, ref: { min: 4.5, max: 19.8 }, plaus: [0.1, 300],
     unit: a => /^\s*mmol/.test(a) ? { min: 0.5, max: 2.2, nota: 'mmol/L' } : null, unidadeNota: 'mg/dL; em mmol/L usa 0,5–2,2' },
   { ab: 'DDIM',  nomes: ['d[\\s\\-]*dimero', 'dimero[\\s\\-]*d', 'dimero'], thousands: true, ref: { min: null, max: 500, strict: true }, plaus: [0, 200000],
     unit: (a, v) => (/^\s*(ug|mg)\s*(\/\s*(ml|l)\b|feu)/.test(a)) || (!/^\s*ng/.test(a) && v < 20) ? { min: null, max: 0.5, strict: true, nota: 'µg/mL' } : null,
@@ -2025,6 +2028,17 @@ const EXAMES = [
   { ab: 'CPK',   nomes: ['cpk', 'creatinofosfoquinase', 'creatinoquinase', 'creatina[\\s\\-]*(?:fosfo)?quinase', 'ck total', 'ck'], notAfter: /^[\s\-]*mb/, thousands: true, ref: { min: 30, max: 200 }, plaus: [1, 500000] },
   { ab: 'BNP',   nomes: ['bnp'], ref: { min: null, max: 100, strict: true }, plaus: [0, 50000], thousands: true },
   { ab: 'NTPROBNP', nomes: ['nt[\\s\\-]*pro[\\s\\-]*bnp', 'pro[\\s\\-]*bnp'], ref: { min: null, max: 125, strict: true }, plaus: [0, 100000], thousands: true },
+  // v117 (laudo do HC, 07/12): DHL, marcadores tumorais, alfa-fetoproteína, eTFG. raro = só aparece quando vem no laudo (não entra em "não encontrados")
+  { ab: 'DHL',   nomes: ['desidrogenase lactica', 'lactato desidrogenase', 'dhl', 'ldh'], ref: { min: 125, max: 220 }, plaus: [10, 20000], thousands: true, raro: true },
+  { ab: 'CA-125', nomes: ['ca[\\s\\-]*125'], ref: { min: null, max: 35 }, plaus: [0, 100000], raro: true },
+  { ab: 'CA 15-3', nomes: ['ca[\\s\\-]*15[\\s\\-.]*3'], ref: { min: null, max: 31.3 }, plaus: [0, 100000], raro: true },
+  { ab: 'CA 19-9', nomes: ['ca[\\s\\-]*19[\\s\\-.]*9'], ref: { min: null, max: 37 }, plaus: [0, 100000], raro: true },
+  { ab: 'AFP',   nomes: ['alfa[\\s\\-]*fetoproteina', 'afp'], ref: { min: null, max: 8.04 }, plaus: [0, 100000], raro: true },
+  { ab: 'TFG',   nomes: ['etfg', 'tfg', 'taxa de filtracao glomerular'], ref: { min: 60, max: null }, plaus: [1, 200], raro: true },
+  // Urina tipo I (EAS): lido só dentro do bloco da urina (antes os leucócitos da urina viravam "LEUCO → 283200" do hemograma)
+  { ab: 'EAS-LEUCO', eas: 'leucocitos', ref: { min: null, max: 20000 }, plaus: [0, 50000000], raro: true },
+  { ab: 'EAS-HEM', eas: 'eritrocitos|hemacias', ref: { min: null, max: 20000 }, plaus: [0, 50000000], raro: true },
+  { ab: 'EAS-NIT', eas: 'nitritos?', qual: true, ref: { min: null, max: null }, raro: true },
   { ab: 'BHCG',  nomes: ['gonadotrofina corionica(?: humana)?(?:[\\s\\-]*fracao beta| beta)?', 'beta[\\s\\-]*hcg', 'b[\\s\\-]*hcg', 'bhcg', 'hcg'], qual: true, ref: { min: null, max: 5, strict: true }, plaus: [0, 2000000], thousands: true },
 ];
 
@@ -2040,9 +2054,12 @@ const GRUPOS = [
   ['Fígado / pâncreas', ['TGO', 'TGP', 'FA', 'GGT', 'BT', 'BI', 'BD', 'PT', 'AMILASE', 'LIPASE']],
   ['Cardíaco', ['TROP', 'CKMB', 'BNP', 'NTPROBNP']],
   ['Tireoide', ['TSH', 'T4L']],
+  ['Urina tipo I (EAS)', ['EAS-LEUCO', 'EAS-HEM', 'EAS-NIT']],
+  ['Outros', ['DHL', 'CA-125', 'CA 15-3', 'CA 19-9', 'AFP', 'TFG']],
 ];
 const PADRAO_SOT = new Set(['HB', 'HT', 'LEUCO', 'PLAQ', 'PCR', 'VHS', 'AC LAT', 'CR', 'UR', 'NA', 'K',
-  'TP', 'ATV', 'INR', 'TTPA', 'FIBRI', 'GLIC', 'HBA1C', 'ALB', 'CPK', 'BHCG']);
+  'TP', 'ATV', 'INR', 'TTPA', 'FIBRI', 'GLIC', 'HBA1C', 'ALB', 'CPK', 'BHCG',
+  'DHL', 'CA-125', 'CA 15-3', 'CA 19-9', 'AFP', 'EAS-LEUCO', 'EAS-HEM', 'EAS-NIT']);   // v117: novos ligados (só aparecem quando vêm no laudo); eTFG começa desligado
 EXAMES.forEach(e => { e.off = !PADRAO_SOT.has(e.ab); });
 const oculto = (ab, cfg) => { const d = (cfg.disabled || {})[ab]; return d === undefined ? !PADRAO_SOT.has(ab) : !!d; };
 
@@ -2290,6 +2307,27 @@ function refFor(ex, cfg, ctx) {
   return { ...ex.ref };
 }
 
+// v117: bloco da urina tipo I (EAS) — do título até a linha de traços (fim do exame) ou o fim do laudo
+const EAS_HEAD = /urina tipo (?:i|1)\b|urina rotina|sumario de urina|elementos anormais(?: e sedimento)?|(?<![a-z])eas(?![a-z])/;
+function blocoEAS(t) {
+  const m = t.match(EAS_HEAD); if (!m) return null;
+  // fim: linha de traços, outro laudo, ou outro exame começando a linha (laudo colado sem separador); no máximo 3000 caracteres
+  const rest = t.slice(m.index, m.index + 3000), fim = rest.slice(5).search(/\n-{10,}|\nrequisicao|\n\s*(?:hemograma|eritrograma|leucograma|coagulograma|tempo de protrombina|gasometria|creatinina|ureia|sodio|potassio|plaquetas|contagem de plaquetas|proteina c[\s\-]*reativa|pcr|vhs)(?![a-z])/);
+  return { start: m.index, end: m.index + (fim >= 0 ? fim + 5 : rest.length) };
+}
+function extractEAS(txt, ex) {
+  const m = txt.match(new RegExp('(?<![a-z])(?:' + ex.eas + ')(?![a-z])([^\\n]{0,90})'));
+  if (!m) return null;
+  const w = m[1];
+  if (ex.qual) { const q = w.match(/\b(negativo|ausente|positivo|presente)\b/); return q ? { qualTxt: /negativo|ausente/.test(q[1]) ? 'NEG' : 'POS', altered: /positivo|presente/.test(q[1]) } : null; }
+  const n = w.match(/(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,]\d+)?/); if (!n) return null;
+  const v = toNum(n[1], true); if (isNaN(v) || v < ex.plaus[0] || v > ex.plaus[1]) return null;
+  const rf = w.match(/\[\s*ate\s*(\d{1,3}(?:\.\d{3})+|\d+)/);          // referência do próprio laudo: "[Até 20.000 / mL]"
+  const porCampo = /campo|p\/c/.test(w);
+  const ref = rf ? { min: null, max: toNum(rf[1], true) } : porCampo ? { min: null, max: 5 } : null;
+  return { v, display: String(Math.round(v)), ref };
+}
+
 // Processa UM laudo/segmento
 function processarSegmento(t, cfg, ctx) {
   const disabled = cfg.disabled || {};
@@ -2308,6 +2346,8 @@ function processarSegmento(t, cfg, ctx) {
   });
   let tMain = t;
   for (const b of gasoBlocks) tMain = tMain.slice(0, b.start) + ' '.repeat(b.end - b.start) + tMain.slice(b.end);
+  const eas = blocoEAS(tMain), tEAS = eas ? tMain.slice(eas.start, eas.end) : '';
+  if (eas) tMain = tMain.slice(0, eas.start) + ' '.repeat(eas.end - eas.start) + tMain.slice(eas.end);
 
   const walls = buildWalls(tMain, mainGroups.concat(
     [{ id: 'stop', nomes: STOPPERS }],
@@ -2316,7 +2356,8 @@ function processarSegmento(t, cfg, ctx) {
   const itens = {};
   for (const ex of EXAMES) {
     let r = null;
-    if (ex.coag) r = extractCoag(tMain, ex.coag);
+    if (ex.eas) { r = tEAS ? extractEAS(tEAS, ex) : null; if (r && r.ref) r.refEAS = r.ref; }
+    else if (ex.coag) r = extractCoag(tMain, ex.coag);
     else {
       r = extractGeneric(tMain, ex, walls);
       if (!r && ex.bili) r = extractBiliBlock(tMain, ex);
@@ -2325,7 +2366,7 @@ function processarSegmento(t, cfg, ctx) {
     let item;
     if (r.qualTxt) item = { val: r.qualTxt, alt: r.altered };
     else {
-      let ref = refFor(ex, cfg, ctx);
+      let ref = r.refEAS && !(cfg.refs || {})[ex.ab] ? r.refEAS : refFor(ex, cfg, ctx);
       if (ex.unit) { const u = ex.unit(r.a || '', r.v); if (u) ref = u; }
       item = { val: r.display, v: r.v, alt: r.op ? avaliarOp(r.op, r.v, ref) : isAltered(r.v, ref), unidade: ref.nota || '', tag: r.tag || '' };
     }
@@ -2400,7 +2441,7 @@ function processar(raw, cfg = {}) {
     gasos: d.gasos,
     ocultos: d.ocultos
   })).filter(d => d.itens.length || d.gasos.length || d.ocultos.length);
-  const faltando = EXAMES.filter(e => !encontrados.has(e.ab) && !oculto(e.ab, cfg)).map(e => e.ab);
+  const faltando = EXAMES.filter(e => !e.raro && !encontrados.has(e.ab) && !oculto(e.ab, cfg)).map(e => e.ab);
   return { dias, faltando, sexo: ctx.sexo, idade: ctx.idade, nSeg: segs.length };
 }
 
@@ -2413,13 +2454,13 @@ const ALIAS = [
   ['CR', /^(CR|CREAT|CREATININA|CREA)$/], ['UR', /^(UR|U|UREIA)$/], ['NA', /^(NA|SODIO)$/], ['K', /^(K|POTASSIO)$/], ['GLIC', /^(GLIC|GLICEMIA|GLI|GJ|GLICOSE)$/],
   ['TSH', /^TSH$/], ['T4L', /^(T4L|T4 LIVRE|T4LIVRE)$/], ['PCR', /^PCR$/], ['VHS', /^VHS$/], ['MG', /^(MG|MAGNESIO)$/], ['CA', /^(CA|CAI|CALCIO|CA ION|CAION)$/], ['P', /^(P|FOSFORO)$/], ['ALB', /^(ALB|ALBUMINA)$/],
   ['TGO', /^(TGO|AST)$/], ['TGP', /^(TGP|ALT)$/], ['BT', /^BT$/], ['BD', /^BD$/], ['BI', /^BI$/], ['FA', /^FA$/], ['GGT', /^(GGT|GAMA GT)$/], ['CPK', /^(CK|CPK)$/], ['LAC', /^(LACTATO|LAC)$/],
-  ['HBA1C', /^(HBA1C|HB GLICADA|A1C|GLICADA)$/], ['TROP', /^(TROP|TROPONINA)$/], ['BNP', /^(BNP|NT PROBNP)$/], ['DDIM', /^(D DIMERO|DIMERO D|DDIMERO)$/], ['AMILASE', /^AMILASE$/], ['LDH', /^(LDH|DHL)$/],
+  ['HBA1C', /^(HBA1C|HB GLICADA|A1C|GLICADA)$/], ['TROP', /^(TROP|TROPONINA)$/], ['BNP', /^(BNP|NT PROBNP)$/], ['DDIM', /^(D DIMERO|DIMERO D|DDIMERO)$/], ['AMILASE', /^AMILASE$/], ['DHL', /^(LDH|DHL)$/],
   ['CAT', /^CAT$/], ['AC LAT', /^AC LAT$/], ['SEG', /^(SEG|SEGMENTADOS)$/], ['LINF', /^(LINF|LINFOCITOS)$/], ['MONO', /^(MONO|MONOCITOS)$/], ['T4', /^T4$/], ['T3', /^T3$/], ['PTH', /^PTH$/],
   ['VITD', /^(VIT D|VITD|VITAMINA D)$/], ['FERRITINA', /^FERRITINA$/], ['PROCALC', /^(PROCALCITONINA|PCT)$/]
 ];
 const MAPA_AB = { HB: 'Hb', HT: 'Ht', LEUCO: 'Leuco', PLAQ: 'Plaq', TP: 'TP', INR: 'INR', TTPA: 'TTPA', FIBRI: 'Fib', CR: 'Cr', UR: 'Ur', NA: 'Na', K: 'K', GLIC: 'Glic' };
 const MAPA_ORDEM = ['HB', 'HT', 'LEUCO', 'PLAQ', 'TP', 'INR', 'TTPA', 'FIBRI', 'CR', 'UR', 'NA', 'K', 'GLIC'];
-const NOME_EXTRA = { HBA1C: 'HbA1c', ALB: 'Alb', BHCG: 'β-hCG', 'AC LAT': 'Ac Lat', FIBRI: 'Fib', CAT: 'Cat', LDH: 'LDH' };
+const NOME_EXTRA = { HBA1C: 'HbA1c', ALB: 'Alb', BHCG: 'β-hCG', 'AC LAT': 'Ac Lat', FIBRI: 'Fib', CAT: 'Cat', LDH: 'LDH', DHL: 'DHL' };
 const SEMACENTO = (G.SOTBASE || require('./sot-base.js')).A;   // v92: motor base
 function abDe(nome) {
   const u = SEMACENTO(nome).replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -3260,7 +3301,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '116';
+var VERSAO = '117';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }

@@ -1,5 +1,15 @@
 # CHANGELOG — SOT APP
 
+## v117 (07/12) — Exames: laudo do HC com marcadores, DHL, urina tipo I (motor `sot-exames.js`) + data (dd/mm) nas contagens da evolução
+- **Correção:** os leucócitos da **urina tipo I** entravam como segundo leucograma ("LEUCO 5390 (0-0-0-62) → 283200"). Agora a urina é lida só dentro do próprio bloco (do título até a linha de traços, outro laudo ou outro exame).
+- **Urina tipo I (EAS):** `EAS-LEUCO`, `EAS-HEM`, `EAS-NIT` — referência tirada do próprio laudo ("[Até 20.000 / mL]"); por campo usa ≤ 5.
+- **Novos:** DHL (125–220), CA-125 (< 35), CA 15-3 (< 31,3), CA 19-9 (< 37), alfa-fetoproteína AFP (≤ 8,04) — ligados, mas só aparecem quando vêm no laudo (não entram em "não encontrados"); eTFG (alterado < 60) começa desligado.
+- **Referências do laudo do HC por sexo** (com "Ref. por sexo/idade do laudo"): TGO 5–34; TGP F < 34 · M < 45; GGT F < 38 · M < 55. Esses continuam desligados por padrão (aparecem no aviso "desmarcados com alteração").
+- "lactato desidrogenase" não é mais lido como lactato. Linha do internograma: DHL/LDH → DHL.
+- Teste novo `t_exames117` (13) com laudo fictício no formato do HC (`tests/fixtures/laudo_hc_ficticio_117.txt`).
+- **Evolução (Evoluir / Evolução Ambulatorial) — correção:** a contagem "nD" não via a data **(dd/mm) entre parênteses, sem ano** ("35D TRANSTROCHANTERIC … (19/10)" ficava 35). Agora conta pela data, como já fazia com dd/mm/aaaa. Continua não lendo "(1/3)" nem números depois de EVA/força/PA. Teste novo `t_evo117` (4).
+- **Evolução Ambulatorial — botão "↺ Novo paciente"** (pedido do usuário, 07/12): no passo 1 e na revisão; limpa texto, revisão, rascunho da aba e o Montar evolução de enfermaria (pede confirmação se há texto). Não aparece no paciente do internograma (Evoluir). Teste novo `t_novopac117` (6).
+
 ## v116 (07/12) — Exames Updater: alterados em vermelho ao copiar + Descrição: botão "Limpar" no topo
 - **Exames Updater (pedido do usuário, 07/12):** o botão **copiar** agora leva os resultados alterados em **vermelho** (#ff0000) e negrito, como aparecem na tela — para colar no internograma. O resto continua preto, Nunito 8. "copiar texto" segue texto puro, e onde só aceita texto simples o "copiar" continua pondo os alterados entre asteriscos. Teste novo `t_exames116` (7).
 - **Correção — "Montar evolução de enfermaria" (Evolução Ambulatorial e Evoluir):** o botão **Fechar** não fechava (o estilo `display:flex` do quadro vencia o `hidden`). Teste novo `t_fechar116` (7).

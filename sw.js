@@ -1,5 +1,5 @@
 /* SOT APP — funcionamento offline. O número da versão é carimbado pelo build (python3 build.py N). */
-var V = 'sot-v116';
+var V = 'sot-v117';
 var C_OCR = 'sot-ocr-1';        // leitor de fotos (12 MB): NÃO é apagado quando sai versão nova. Se trocar os arquivos do leitor, mude este nome.
 var C_3D = 'sot-3d-1';          // v94: three.js do boneco 3D (1,3 MB) — não muda entre versões, não baixa de novo
 var C_FONTES = 'sot-fontes-2';  // letras dos programas (arquivos locais em hub/fonts): não mudam entre versões
