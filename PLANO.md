@@ -16,8 +16,10 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
 - [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
 - [ ] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
+- [ ] **v120:** topo sem "sincronizando…"; ATB no 1º momento; APA "no sistema" e pré-op em duas linhas no AMB/mapa; POT só em Cir. prévias.
+- [ ] **v118–v119:** contagens (cirurgia em nD = PO; 3 dígitos), linguagem dos atendimentos (frases e corretor), "Montar Avalio paciente", RX no formato da última linha, prazo da imobilização, ano incompleto e frase repetida.
 - [ ] **v117:** Exames Updater com laudo do HC (urina tipo I separada do hemograma, DHL, CA-125/15-3/19-9, AFP); "35D … (19/10)" conta pela data; "↺ Novo paciente" na Evolução Ambulatorial.
-  - **Esperando resposta:** (1) "nD" de cirurgia conta como PO (49) ou D1 na data (50, como está)? (2) formato da urina (EAS-LEUCO/HEM/NIT)? (3) TGO, TGP, FA, GGT, amilase e cálcio ligados por padrão?
+  - ✅ (1) resolvido na v118: cirurgia em nD conta como PO (49); fratura segue D1 na data. **Esperando resposta:** (2) formato da urina (EAS-LEUCO/HEM/NIT)? (3) TGO, TGP, FA, GGT, amilase e cálcio ligados por padrão?
 - [ ] **v116:** Exames Updater — "copiar" com os alterados em vermelho no internograma; "Fechar" do Montar evolução de enfermaria; "Limpar" no topo da Descrição.
 - [ ] **v111–v115:** Descrição sem garrote "não se aplica", sem "sem drenagem" e sem imobilização; halo revisado; **Guia de Fios** (sugestão, edição, impressão A4, avulso, hoje/amanhã); sugestões na faixa da Descrição e do Pós-op; nome certo de paciente ambulatorial na faixa.
 - [ ] **v110:** Exame da coluna → abrir "Mapa dos dermátomos", tocar nas faixas e conferir o texto; no celular, Frente/Costas.

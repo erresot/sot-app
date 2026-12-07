@@ -827,7 +827,7 @@ function itemsFor(key){
     const reg=S.fase==='completo'&&pOn('regul');   // amputação/regularização no completo: VAT + ATB já na conduta inicial
     // v82: exposta sem Gustilo no texto (o esquema fica no guia da tela): VAT e ANTIBIOTICOTERAPIA em linhas separadas
     add('vat','VAT',reg||exp);
-    if(exp||reg) add('atb','ANTIBIOTICOTERAPIA',true,exp?alerta:null);
+    add('atb','ANTIBIOTICOTERAPIA',exp||reg,exp?alerta:null);   // v120 (usuário, 07/12): sempre disponível no 1º momento (como a VAT); marcada só na exposta/regularização
     add('jej','ORIENTO JEJUM',exp);
     if(temColuna()) add('ddh','DDH + MOVIMENTO EM BLOCO ATÉ SEGUNDA ORDEM',true);
     if(S.regs.some(x=>x.k==='cervical')) add('icolar','COLAR PHILADELPHIA',!!S.cervAlarme);   // v108: suspeita de fratura cervical / sinal de alarme → colar

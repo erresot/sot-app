@@ -318,3 +318,6 @@ Programas da tabela 4.2, mais `mapa.html` (Mapa Cirúrgico), `condutas-guia.html
 - Programa do OrthoHub → `hub/` + entrada em `HUB` (`21-orthohub.js`) + `RESTO` (`sw.js`).
 - Regra usada em mais de um lugar → motor `sot-*.js` na raiz + `ESSENCIAL` (`sw.js`).
 - Parte nova do app → `src/js/app/NN-nome.js` + marcador no `src/index.html`.
+
+### Evoluidor (v119)
+- "Montar Avalio paciente" por toques; um só "+ RX de hoje" no formato da última linha de RX; prazo da imobilização da conduta contado da data da fratura com início editável; avisos de ano incompleto e frase repetida na conduta.

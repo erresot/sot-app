@@ -544,8 +544,9 @@ var SYNC = (function () {
     var el = document.getElementById('sync'); if (!el) return;
     var ic = { ok: '☁︎', sync: '⟳', off: '📴', login: '🔑', erro: '⚠', local: '📱' }[st.estado] || '';
     var pend = contarPend().total;
-    el.className = 'sync ' + st.estado + (st.estado === 'ok' && !pend ? ' quieto' : '');   // tudo certo: a linha some (o ícone da nuvem mostra o estado)
+    el.className = 'sync ' + st.estado + ((st.estado === 'ok' || st.estado === 'sync') && !pend ? ' quieto' : '');   // tudo certo: a linha some (o ícone da nuvem mostra o estado); v120: "sincronizando…" também não aparece (a linha entrava e saía a cada 30 s e empurrava a tela) — o ícone da nuvem pisca
     el.innerHTML = ic + ' ' + esc(st.msg) + (pend ? ' · <b>' + pend + ' aguardando envio</b>' : '');
+    try { [].forEach.call(document.querySelectorAll('.sdot'), function (d) { d.className = 'sdot ' + (st.estado || ''); }); } catch (e) {}   // v120: o pontinho da nuvem mostra o "sincronizando"
   }
 
   window.addEventListener('online', function () { agendar(); });

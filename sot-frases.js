@@ -98,7 +98,7 @@ const BUILTIN = [
   ["Mobilidade anormal", ["sem mobilidade anormal","com mobilidade anormal"]],
   ["Degrau", ["sem degraus palpáveis","sem degrau palpável","com degrau palpável"]],
   ["Atitude do membro", ["sem encurtamento ou rotação do membro","membro encurtado e rodado externamente","encurtado e rodado externamente","membro encurtado","rodado externamente"]],
-  ["Dor à mobilização", ["sem dor à mobilização","com dor à mobilização","dor à mobilização ativa e passiva","dor à mobilização passiva"]],
+  ["Dor à mobilização", ["sem dor à mobilização","com dor à mobilização","dor à mobilização ativa e passiva","dor à mobilização passiva","dor à tentativa de mobilização"]],
   ["Amplitude de movimento", ["amplitude de movimento preservada","amplitude de movimento reduzida","amplitude de movimento diminuída","amplitude de movimento reduzida por dor",
     "amplitude de movimento não testada","amplitude de movimento não avaliada","ADM preservada","ADM reduzida","ADM reduzida por dor","ADM não testada"]],
   ["Proeminências ósseas", ["indolor à palpação de proeminências ósseas","doloroso à palpação de proeminências ósseas","dolorosa à palpação de proeminências ósseas","dor à palpação de proeminências ósseas"]],
@@ -152,6 +152,9 @@ const BUILTIN = [
   ["TEC", ["TEC < 3 s","TEC > 3 s"]],
   ["TEC", ["TEC < 3s","TEC > 3s"]],
   ["TEC", ["TEC <3s","TEC >3s"]],
+  ["TEC", ["TEC<3s","TEC>3s"]],   // v118: como vem nos atendimentos reais (07/12)
+  ["TEC", ["TC < 3 seg","TC > 3 seg"]],
+  ["TEC", ["TEC menor que 3 segundos","TEC maior que 3 segundos"]],
   ["TEC", ["TEC < 3","TEC > 3"]],
   ["Panturrilhas", ["panturrilhas livres","panturrilhas empastadas"]],
   ["Imobilização (estado)", ["tala gessada bem posicionada","tala íntegra","gesso íntegro","imobilização íntegra","imobilização frouxa","imobilização danificada"]],
@@ -203,6 +206,19 @@ BUILTIN.push(
   ["Piercing", ["nega uso de piercing","nega uso de piercings","em uso de piercing"]],
   ["Postiços", ["nega uso de unha ou cabelo postiço","nega uso de cabelos ou cílios postiços","em uso de unha postiça","em uso de cílios postiços"]],
   ["Intercorrências no período", ["nega intercorrências no período","refere intercorrências no período","sem intercorrências no período"]],
+  // v118 (07/12): linguagem dos atendimentos ambulatoriais reais do serviço
+  ["Intercorrências", ["nega intercorrências","refere intercorrências"]],
+  ["Novos traumas", ["nega novos traumas","refere novo trauma"]],
+  ["Quadro álgico (evolução)", ["refere melhora do quadro álgico","refere melhora de quadro álgico","refere piora do quadro álgico","quadro álgico controlado"]],
+  ["Força / sensibilidade (relato)", ["nega alterações de força ou sensibilidade","refere alteração de força","refere alteração de sensibilidade"]],
+  ["Criança (fem.)", ["ativa e reativa","hipoativa","irritada"]],
+  ["Criança (masc.)", ["ativo e reativo","hipoativo","irritado"]],
+  ["Fácies de dor", ["sem fácies de dor","com fácies de dor"]],
+  ["Colaboração (masc.)", ["calmo e colaborativo","agitado e pouco colaborativo"]],
+  ["Colaboração (fem.)", ["calma e colaborativa","agitada e pouco colaborativa"]],
+  ["ADM passiva", ["ADM passiva preservada","ADM passiva preservada e dolorosa","ADM passiva reduzida"]],
+  ["ADM e mobilidade", ["ADM e mobilidade preservada","ADM e mobilidade preservadas","ADM e mobilidade reduzidas"]],
+  ["Mobilidade", ["mobilidade preservada","mobilidade reduzida","mobilidade reduzida devido imobilização"]],
   ["Liberação para cirurgia", ["liberado para cirurgia","liberada para cirurgia","não liberado para cirurgia","não liberada para cirurgia","aguardando liberação para cirurgia"]],
 // v103 (30/11): retorno no ambulatório
   ["Consolidação (clínica)", ["sem dor à palpação do foco","com dor à palpação do foco","sem mobilidade no foco","com mobilidade no foco"]]

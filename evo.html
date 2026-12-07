@@ -191,6 +191,9 @@ html.escuro #ambPainel #amb_alertas .a.i{background:#17263a;border-color:#2c4a6e
 input.date.naohoje{background:#c92a2a!important;color:#fff!important;font-weight:700;border-color:#c92a2a!important}
 .novoPac{font-weight:600}
 body.comPac .novoPac{display:none!important}
+#imobBox .imob{margin:6px 0;padding:8px 12px;border-radius:8px;font-size:13.5px;line-height:1.6;border-left:4px solid}
+#imobBox .imob.red{background:#fdecec;border-color:#c92a2a}#imobBox .imob.warn{background:#fff4df;border-color:#d08700}#imobBox .imob.info{background:#eef3fa;border-color:#5b7db1}
+#imobBox input.date{width:110px;min-height:34px}
 </style>
 <link rel="stylesheet" href="hub/sot-tema.css">
 </head>
@@ -282,6 +285,7 @@ body.comPac .novoPac{display:none!important}
       <strong>1. Evolução anterior</strong>
       <span class="spacer"></span>
       <button class="novoPac" id="btnNovoPac1" title="Limpa tudo para evoluir outro paciente">↺ Novo paciente</button>
+      <button id="btnAval1" title="Montar a linha “Avalio paciente em …” por toques">✎ Montar “Avalio paciente”</button>
       <button id="btnModoAmb" title="Abre o painel de AMB Internação (pré-operatório) aqui dentro do evoluidor">🏥 Modo AMB Internação</button>
       <button id="btnExample">Carregar exemplo</button>
     </div>
@@ -308,6 +312,7 @@ body.comPac .novoPac{display:none!important}
         <select id="accent"><option value="mirror">Manter como no texto</option><option value="correct">Corrigir</option></select>
       </label>
       <label class="inl">Data <input type="text" class="date" id="evalDate2" inputmode="numeric"></label>
+      <button id="btnAval" title="Montar a linha “Avalio paciente em …” por toques">✎ Montar “Avalio paciente”</button>
       <button class="novoPac" id="btnNovoPac2" title="Limpa tudo para evoluir outro paciente">↺ Novo paciente</button><div id="avisoData" class="hidden" style="flex-basis:100%;color:#fff;background:#c92a2a;border-radius:8px;padding:6px 10px;font-weight:700;margin-top:6px"></div>
     </div>
     <div class="warnbar hidden" id="draftBar" style="margin:0 0 12px">Rascunho desta aba restaurado. <button class="small" id="btnDiscard">Descartar e começar de novo</button></div>
@@ -439,8 +444,8 @@ const VITALS = [
   ["Débito do dreno (mL)", /\bd[ée]bito\D{0,25}?(\d{1,4})\s*m[lL]/gid],
   ["Força muscular (0–5)", /\bfor[çc]a(?:\s+muscular)?(?:\s+grau)?\s*[:=]?\s*([0-5][+-]?)(?!\d|\/\s*5\b)/gid, {scale:5, kind:"forca"}],
   // escore sensitivo por dermátomo (0 = ausente, 1 = alterado, 2 = normal): "DERMATOMO SENSITIVO DE C5 ESQ 2 E DIR 2"
-  ["Sensibilidade (0–2) ESQ", /(?<=DERMAT[ÓO]MOS?\s+(?:SENSITIVOS?\s+)?(?:DE\s+)?([CTLS]\d{1,2})\b[^\n]{0,30}?\bESQ(?:UERD[OA])?\.?\s*[:=]?\s*)([0-2])(?![\d\/])/gid, {scale:2, kind:"sens", side:"ESQ"}],
-  ["Sensibilidade (0–2) DIR", /(?<=DERMAT[ÓO]MOS?\s+(?:SENSITIVOS?\s+)?(?:DE\s+)?([CTLS]\d{1,2})\b[^\n]{0,40}?\bDIR(?:EIT[OA])?\.?\s*[:=]?\s*)([0-2])(?![\d\/])/gid, {scale:2, kind:"sens", side:"DIR"}],
+  ["Sensibilidade (0–2) ESQ", /(?<=DERM[ÁA]T[ÓO]MOS?\s+(?:SENSITIVOS?\s+)?(?:DE\s+)?([CTLS]\d{1,2})\b[^\n]{0,30}?\bESQ(?:UERD[OA])?\.?\s*[:=]?\s*)([0-2])(?![\d\/])/gid, {scale:2, kind:"sens", side:"ESQ"}],
+  ["Sensibilidade (0–2) DIR", /(?<=DERM[ÁA]T[ÓO]MOS?\s+(?:SENSITIVOS?\s+)?(?:DE\s+)?([CTLS]\d{1,2})\b[^\n]{0,40}?\bDIR(?:EIT[OA])?\.?\s*[:=]?\s*)([0-2])(?![\d\/])/gid, {scale:2, kind:"sens", side:"DIR"}],
   ["Estágio da lesão por pressão", /les[ãa]o\s+por\s+press[ãa]o[^\n.]{0,45}?(?:est[áa]gio|grau)\s*([1-4])/gid],
 ];
 
@@ -456,7 +461,7 @@ const COUNTERS = [
   {label:"Dia de pós-operatório", kind:"po", cat:"surg", re:R(NB+"(\\d{1,2})\\s*[ºo°]?\\s*P[ÓO]S[-\\s]?OPERAT[ÓO]RIO(?!\\s+IMEDIATO)")},
   {label:"Dia de pós-operatório", kind:"po", cat:"surg", re:R(NB+"(\\d{1,2})\\s*[ºo°]?\\s*DIA\\s+D[EO]\\s+P[ÓO]S[-\\s]?OPERAT[ÓO]RIO")},
   // contagens em que o dia do evento é o dia 1
-  {label:"Dia de fratura / evento (nD)", kind:"d1", cat:"event", re:R(NB+"(\\d{1,2})\\s?D\\b(?=\\s+(?:D[EAO]\\s+)?(?:FRATURA|TRAUMA|QUEDA|ACIDENTE|LES[ÃA]O|LUXA[ÇC][ÃA]O|ENTORSE|EVOLU|SINTOMA|DOR))")},
+    {label:"Dia de fratura / evento (nD)", kind:"d1", cat:"event", re:R(NB+"(\\d{1,3})\\s?D\\b(?=\\s+(?:D[EAO]\\s+)?(?:FRATURA|TRAUMA|QUEDA|ACIDENTE|LES[ÃA]O|LUXA[ÇC][ÃA]O|ENTORSE|EVOLU|SINTOMA|DOR))")},
   {label:"Dia de internação (nD)", kind:"d1", cat:"intern", re:R(NB+"(\\d{1,2})\\s?D\\b(?=\\s+(?:D[EAO]\\s+)?INTERNA)")},
   {label:"Dia de antibiótico (Dn)", kind:"d1", cat:"atb", re:R("\\bD(\\d{1,2})\\b(?=\\s*(?:D[EO]\\s+|[-–:]\\s*|\\(\\s*)?(?:"+ABX+"))")},
   {label:"Dia de antibiótico (Dn)", kind:"d1", cat:"atb", re:R("(?:"+ABX+")\\s*[-–:(]?\\s*\\bD(\\d{1,2})\\b")},
@@ -471,7 +476,7 @@ const COUNTERS = [
   {label:"Dia de antibiótico (inserido)", kind:"d1", cat:"atb", missing:true, after:true, re:R("\\b(D)(?=\\s+(?:D[EO]\\s+)?(?:"+ABX+")\\b)")},
   {label:"Dia de antibiótico (inserido)", kind:"d1", cat:"atb", missing:true, prefixD:true, re:R("(?<=^[ \\t]*)((?:"+ABX+"))(?=\\b[^\\n]*?(?:\\bDI\\b|IN[ÍI]CIO)[^\\n]*?\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})","gimd")},
   // genérico: "5D PERDA DE FORÇA … 05/11/2026" — qualquer motivo, no início da linha e com data na mesma linha
-  {label:"Dia de evolução (nD)", kind:"d1", cat:"any", re:/(?<=^[ \t#>*-]*)(\d{1,2})\s?D(?=\s+[A-Za-zÀ-ÿ](?:(?!\n[ \t]*\n|\n[ \t]*-{3})[\s\S]){0,500}?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\(\s*\d{1,2}\/\d{1,2}\s*\)))/gimd},   // v100: data com barra ou traço (forma estrita); v117: ou (dd/mm) entre parênteses — "35D … (19/10)"
+  {label:"Dia de evolução (nD)", kind:"d1", cat:"any", re:/(?<=^[ \t#>*-]*)(\d{1,3})\s?D(?=\s+[A-Za-zÀ-ÿ](?:(?!\n[ \t]*\n|\n[ \t]*-{3})[\s\S]){0,500}?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\(\s*\d{1,2}\/\d{1,2}\s*\)))/gimd},   // v100: data com barra ou traço (forma estrita); v117: ou (dd/mm) entre parênteses — "35D … (19/10)"
   {label:"Dia de evolução (inserido)", kind:"d1", cat:"any", missing:true, re:/(?<=^[ \t#>*-]*)(D)(?=\s+[A-Za-zÀ-ÿ][^\n]*?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\(\s*\d{1,2}\/\d{1,2}\s*\)))/gmd},   // v100: data com barra ou traço (forma estrita); v117: ou (dd/mm) entre parênteses
   // tempo decorrido com unidade (retornos)
   {label:"Tempo decorrido", unit:true, re:R(NB+"(\\d{1,3})\\s+(SEMANAS?|MESES|M[ÊE]S|DIAS?)(?=\\s+(?:D[EAO]\\s+|AP[ÓO]S\\s+(?:[AO]\\s+)?)?(?:PO\\b|P[ÓO]S|FRATURA|TRAUMA|CIRURGIA|PROCEDIMENTO|QUEDA|ACIDENTE|LES[ÃA]O|EVOLU))")},
@@ -511,7 +516,8 @@ const ACCENT_FIX = Object.fromEntries(("saida:saída,flogisticos:flogísticos,fl
  "membros:membros,saidas:saídas,flictena:flictena,equimotico:equimótico,hiperemico:hiperêmico,eritematoso:eritematoso,purulento:purulento")
  .split(",").map(p=>p.split(":")).filter(([a,b])=>a!==b));
 // "radio" e "pe" são ambíguos fora de contexto ortopédico; ficam como sugestão
-const TYPOS = {mobildiade:"mobilidade",mobilidae:"mobilidade",ampliude:"amplitude",amplitue:"amplitude",reavaaliacao:"reavaliação",
+const TYPOS = {/* v118: erros que se repetem nos atendimentos reais (07/12) */ vizualizada:"visualizada",vizualizado:"visualizado",vizualizadas:"visualizadas",vizualizados:"visualizados",preserado:"preservado",preserada:"preservada",demias:"demais",interocrrencias:"intercorrências",orietacoes:"orientações",orietacao:"orientação",cinte:"ciente",adequadro:"adequado",deficitis:"déficits",cotevelo:"cotovelo",esquedo:"esquerdo",esqueda:"esquerda",alteracos:"alterações",sensistivas:"sensitivas",sensistiva:"sensitiva",
+  mobildiade:"mobilidade",mobilidae:"mobilidade",ampliude:"amplitude",amplitue:"amplitude",reavaaliacao:"reavaliação",
   philadelphiaa:"Philadelphia",filadelfia:"Philadelphia",kisschner:"Kirschner",kischner:"Kirschner",kirchner:"Kirschner",kirshner:"Kirschner",
   kirschiner:"Kirschner",kirchiner:"Kirschner",shanz:"Schanz",schans:"Schanz",chanz:"Schanz",shantz:"Schanz",jewet:"Jewett",juett:"Jewett",
   velpo:"Velpeau",velpeu:"Velpeau",sarmento:"Sarmiento",portovaque:"Portovac",flogistcos:"flogísticos",deicencia:"deiscência",deicencias:"deiscências",
@@ -815,7 +821,12 @@ function collectCounters(text){
   for(const c of COUNTERS) for(const m of text.matchAll(c.re)){
     const s=m.indices[1][0], e=c.unit?m.indices[2][1]:m.indices[1][1];
     if((c.kind==="po"||c.cat==="surg") && planejado(text,s)) continue;
-    list.push({s,e,seg:{type:"counter",label:c.label,kind:c.unit?unitKind(m[2]):c.kind,cat:c.unit?unitCat(text.slice(e,e+40)):c.cat,
+    /* v118 (usuário, 07/12): "nD" genérico de CIRURGIA conta como PO (operou hoje = POI, amanhã 1) — "49D TRANSTROCHANTERIC … (19/10)" em 07/12 = 49.
+       Fratura/evento continua como o serviço escreve (dia da data = D1: "7d FRATURA … 01/12" em 07/12). */
+    let kind=c.unit?unitKind(m[2]):c.kind;
+    if(kind==="d1" && c.cat==="any"){ const ls=text.lastIndexOf("\n",s-1)+1; let le=text.indexOf("\n",e); if(le<0) le=text.length;
+      const L=upS(text.slice(ls,le)); if((SURG_KW.test(L)||SURG_EXTRA.test(L)) && !/FRATURA|TRAUMA|QUEDA|ACIDENTE|LUXA[CÇ][AÃ]O|ENTORSE/.test(L)) kind="days"; }
+    list.push({s,e,seg:{type:"counter",label:c.label,kind,cat:c.unit?unitCat(text.slice(e,e+40)):c.cat,
       orig:text.slice(s,e),num:parseInt(m[1]),unitWord:c.unit?m[2]:null,missing:!!c.missing,after:!!c.after,prefixD:!!c.prefixD,manual:false,ctx:lineCtx(text,s,e)}});
   }
   for(const P of POI_RES) for(const m of text.matchAll(P.re)){
@@ -900,6 +911,17 @@ function inicioRelato(text){
   }
   return -1;
 }
+/* v119 (3): a linha nova copia o jeito da última ("RX CONTROLE 23/11 - MANTENDO PADRAO - VISUALIZADO POR DR. X"),
+   trocando a data (mesmo formato, com ou sem ano) e o achado */
+const RX_ACH=/MANTENDO PADR[AÃ]O(?: POI)?|PADR[AÃ]O (?:IN)?SATISFAT[OÓ]RIO|SEM ALTERA[CÇ][OÕ]ES EM RELA[CÇ][AÃ]O AO ANTERIOR|PERDA DE REDU[CÇ][AÃ]O|SOLTURA DE MATERIAL DE S[IÍ]NTESE|CONSOLIDA[CÇ][AÃ]O EM CURSO/i;
+function rxNoModelo(s,o){
+  const t=s.tpl||"", m=t.match(/(\d{1,2})\/(\d{1,2})(\/\d{2,4})?/);
+  if(!m) return s.date+" "+o;
+  const [d,mo,y]=s.date.split("/"); const nd=m[3]? (m[3].length===3? d+"/"+mo+"/"+y.slice(2) : d+"/"+mo+"/"+y) : d+"/"+mo;
+  let L=t.slice(0,m.index)+nd+t.slice(m.index+m[0].length);
+  L = RX_ACH.test(L) ? L.replace(RX_ACH, s.upper?o.toUpperCase():o) : L.replace(nd, nd+" "+o);
+  return L;
+}
 function dataCirurgia(text){
   // a data que vem DEPOIS da palavra (PO/POT/POI ou o nome da cirurgia), até 120 letras — não a data da queda que vem antes;
   // com mais de uma cirurgia, a mais recente que não está no futuro
@@ -952,9 +974,11 @@ function analyze(text){
       kept.push({start:fe,end:fe,prio:3,seg:{type:"pts",label:"Retirada de pontos",state:"off",value:"",upper:isUpper(text.slice(Math.max(0,fe-80),fe)),
         date:dc?fmtBR(new Date(dc.getTime()+21*864e5)):"__/__/____",temCx:!!dc}}); }
   }
+  const ultRx=blocks.filter(b=>b.rx).pop();   // v119 (3): só um botão, depois da última linha de RX
   for(const b of blocks){
     kept.push({start:b.start,end:b.end,prio:-1,seg:{type:"prot",value:text.slice(b.start,b.end)}});
-    if(b.rx) kept.push({start:b.end,end:b.end,prio:3,seg:{type:"rx",label:"Radiografia de hoje",upper:b.upper,date:fmtBR(EVAL),opt:null,value:"",state:"off"}});
+    if(b.rx && b===ultRx){ const ult=text.slice(b.start,b.end).split("\n").map(l=>l.trim()).filter(l=>l && !/^[-–—]{3,}$/.test(l)).pop()||"";
+      kept.push({start:b.end,end:b.end,prio:3,seg:{type:"rx",label:"Radiografia de hoje",upper:b.upper,date:fmtBR(EVAL),opt:null,value:"",state:"off",tpl:ult}}); }
   }
   if(!blocks.some(b=>b.rx)){
     // sem seção de RX: botão para criar a seção antes da conduta (ou no fim do texto)
@@ -1132,6 +1156,7 @@ function renderAlerts(){
 }
 
 /* lateralidade: fratura × procedimento × exame físico */
+const SURG_EXTRA=/TENOTOMIA|OSTEOTOMIA|REDU[CÇ][AÃ]O CRUENTA|BI[OÓ]PSIA|SPARING|TRANSTROCH|RESSEC|ARTROTOMIA|SINOVECT|NEUR[OÓ]LISE|NEURORRAF|CAPSULOTOMIA|ALONGAMENTO|TRANSFER[EÊ]NCIA|ARTRODESE|LIMPEZA CIR|FIXADOR|\bRAFI\b|\bOS\b/;
 const SURG_KW=/\bPOI?\b|\bDPO\b|OPERATORI|OSTEOSS|ARTROPLAS|ARTRODES|CIRURG|PROCEDIMENTO|FIXAC|ARTROSCOP|TENORRAF|AMPUTA|\bRAFI\b/;
 const EVT_KW=/FRATURA|LUXACAO|LESAO|TRAUMA|ENTORSE|RUPTURA|\bQPA\b|QUEDA/;
 const UPPER_KW=/UMERO|\bRADIO\b|\bULNA|CLAVICULA|ESCAPULA|OMBRO|COTOVELO|PUNHO|\bMAO\b|METACARP|ANTEBRACO|\bBRACO\b|OLECRANO|ESCAFOIDE|MEMBRO SUPERIOR|\bMS[DE]\b/;
@@ -1369,7 +1394,7 @@ function openPop(i){
       if(s.newSection){
         const head=s.upper?"RADIOGRAFIA CONTROLE":"Radiografia controle", line=s.date+" "+o;
         s.value = s.atEnd ? `\n---\n${head}\n${line}` : `${s.sepBefore?"":"---\n"}${head}\n${line}\n---\n`;
-      } else s.value="\n"+s.date+" "+o;
+      } else s.value="\n"+rxNoModelo(s,o);
       s.state="chg"; closePop(); render(i);
     };
     pop.querySelectorAll("[data-rx]").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation(); setRx(b.dataset.rx);}));
@@ -2111,6 +2136,73 @@ function igCross(ig){
   return {warn:W,info:I,spell:SP};
 }
 
+/* ===== v119 (4) prazo da imobilização · (5) data com ano incompleto e frase repetida na conduta ===== */
+const IMOB_RE=/\b(TALA(?:\s+(?:AP|AB|BOTA|SUROPODAL[IÍ]CA|AXILOPALMAR|ANTEBRAQUIOPALMAR|INTRINSIC PLUS|METALICA|METÁLICA|DE ABDU[CÇ][AÃ]O))?|GESSO(?:\s+\w+)?|BOTA\s+GESSADA|COLETE(?:\s+(?:DE\s+)?JEWETT)?|COLAR(?:\s+(?:DE\s+)?PHILADELPHIA)?|VELPEAU|TIPOIA|TIPÓIA|PIN[CÇ]A DE CONFEITEIRO|SPICA|ROBOFOOT|BRACE|ESPARADRAPAGEM|ESPARADRAPO)\b[^\n\d]{0,25}?(\d{1,3})(?:\s*(?:-|A|À|E)\s*(\d{1,3}))?\s*(SEMANAS?|DIAS?|MES(?:ES)?)\b/i;
+function dataCabecalho(){
+  const head=SRC.split("\n").slice(0,4).join("\n");
+  const m=head.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/); if(!m) return null;
+  let y=m[3]?+m[3]:EVAL.getUTCFullYear(); if(y<100) y+=2000;
+  let d=new Date(Date.UTC(y,+m[2]-1,+m[1])); if(!m[3] && d>EVAL) d=new Date(Date.UTC(y-1,+m[2]-1,+m[1]));
+  return d;
+}
+/* início = data da fratura (usuário, 07/12: "contar a partir da data da fratura, mas deixar em aberto — às vezes a imobilização é feita em outro dia") */
+function dataFratura(){
+  for(const line of SRC.split("\n").slice(0,40)){
+    if(!/FRATURA|QUEDA|TRAUMA|ACIDENTE|ENTORSE|LUXA[CÇ][AÃ]O|\bQPA\b|\bQDA\b/i.test(line)) continue;
+    const m=line.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/); if(!m) continue;
+    let y=m[3]?+m[3]:EVAL.getUTCFullYear(); if(y<100) y+=2000;
+    let d=new Date(Date.UTC(y,+m[2]-1,+m[1])); if(!m[3] && d>EVAL) d=new Date(Date.UTC(y-1,+m[2]-1,+m[1]));
+    return d;
+  }
+  return null;
+}
+const IMOB_INI={};          // início escolhido à mão, por linha da conduta (vale enquanto a evolução está aberta)
+let IMOB_ITENS=[];
+function protoChecks(W,I){
+  // (5a) data com ano incompleto
+  for(const m of SRC.matchAll(/\b\d{1,2}\/\d{1,2}\/(\d{3})\b/g)) W.push(`Data com ano incompleto: “${m[0]}” — conferir o ano.`);
+  const base=dataCabecalho(), fra=dataFratura(); IMOB_ITENS=[];
+  for(const b of protectedBlocks(SRC)){
+    if(!b.conduta) continue;
+    const bloco=SRC.slice(b.start,b.end);
+    // (4) prazo da imobilização
+    for(const line of bloco.split("\n")){
+      const m=line.match(IMOB_RE); if(!m) continue;
+      if(/FINALIZAD|RETIRAD|SUSPENS|TROCAD|SUBSTITU/i.test(line)) continue;
+      const own=line.match(/(?:DESDE|EM|DIA)\s+(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/i);
+      const key=line.trim();
+      let ini=fra, de="data da fratura";
+      if(!ini && base){ ini=base; de="data do cabeçalho"; }
+      if(own){ let y=own[3]?+own[3]:EVAL.getUTCFullYear(); if(y<100) y+=2000; ini=new Date(Date.UTC(y,+own[2]-1,+own[1])); de="data da linha"; }
+      if(IMOB_INI[key]){ ini=IMOB_INI[key]; de="escolhida"; }
+      const n=+(m[3]||m[2]), u=m[4].toUpperCase(), dias=/SEM/.test(u)?n*7:/MES/.test(u)?n*30:n;
+      IMOB_ITENS.push({key, nome:m[0].trim().toUpperCase(), dias, ini, de});
+    }
+    // (5b) frase repetida na conduta
+    const fr=bloco.split(/\n|\+|;/).map(x=>upS(x).replace(/[^A-Z ]/g," ").replace(/\s+/g," ").trim()).filter(x=>x.split(" ").length>=3);
+    const vistos={}; fr.forEach(x=>vistos[x]=(vistos[x]||0)+1);
+    // também dentro da mesma linha: "RETORNO AO PS SE NECESSÁRIO … RETORNO AO PS SE NECESSÁRIO"
+    for(const line of bloco.split("\n")){ const u=upS(line); for(const k of ["RETORNO AO PS SE NECESSARIO","ORIENTACOES GERAIS","SINAIS DE ALARME","CIENTE DO QUADRO"]){ const c=u.split(k).length-1; if(c>1) vistos[k]=Math.max(vistos[k]||0,c); } }
+    for(const [x,c] of Object.entries(vistos)) if(c>1) W.push(`Frase repetida na conduta (${c}×): “${x}”.`);
+  }
+  setTimeout(desenhaImob,0);
+}
+/* quadro do prazo da imobilização: início editável (data da fratura por padrão) */
+function desenhaImob(){
+  let box=$("imobBox"); if(!box){ box=document.createElement("div"); box.id="imobBox"; $("alerts").after(box); }
+  if(!IMOB_ITENS.length){ box.innerHTML=""; return; }
+  box.innerHTML=IMOB_ITENS.map((it,i)=>{
+    if(!it.ini) return `<div class="imob info">🩹 <b>${esc(it.nome)}</b> — sem data da fratura no texto. Início: <input class="date imobIni" data-i="${i}" placeholder="dd/mm/aaaa" inputmode="numeric"></div>`;
+    const fim=new Date(it.ini.getTime()+it.dias*864e5), k=diffDays(EVAL,fim);
+    const cls=k<0?"red":k<=7?"warn":"info", st=k<0?`venceu há ${-k} dia(s) — rever a conduta (retirar? manter?)`:k<=7?`faltam ${k} dia(s) — programar a retirada no retorno`:`faltam ${k} dias`;
+    return `<div class="imob ${cls}">🩹 <b>${esc(it.nome)}</b> — início <input class="date imobIni" data-i="${i}" value="${fmtBR(it.ini)}" inputmode="numeric" title="Mude se a imobilização foi feita em outro dia"> <span class="why">(${it.de})</span> → completa em <b>${fmtBR(fim)}</b> · ${st}</div>`;
+  }).join("");
+  box.querySelectorAll(".imobIni").forEach(inp=>inp.onchange=()=>{
+    const it=IMOB_ITENS[+inp.dataset.i], m=inp.value.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+    if(m){ let y=m[3]?+m[3]:EVAL.getUTCFullYear(); if(y<100) y+=2000; IMOB_INI[it.key]=new Date(Date.UTC(y,+m[2]-1,+m[1])); } else delete IMOB_INI[it.key];
+    if(IMOB_INI[it.key]){ it.ini=IMOB_INI[it.key]; it.de="escolhida"; } setTimeout(desenhaImob,0);
+  });
+}
 /* ---------------- datas: palavras relativas e conduta vencida ---------------- */
 const REL=/\b(ANTEONTEM|ONTEM|HOJE|AMANH[ÃA]|NESTA (?:NOITE|MANH[ÃA]|TARDE)|ESTA (?:NOITE|MANH[ÃA]|TARDE)|NA NOITE DE HOJE)\b/gi;
 function relDate(w){ const u=upS(w), b=baseDate(); const n=/ANTEONTEM/.test(u)?-2:/ONTEM/.test(u)?-1:/AMANH/.test(u)?1:/HOJE|NESTA|ESTA/.test(u)?0:null; return n==null?null:fmtBR(addDays(b,n)); }
@@ -2131,6 +2223,7 @@ function dateChecks(){
       }
     }
   }
+  protoChecks(W,I);
   return {warn:W,info:I};
 }
 
@@ -2696,7 +2789,7 @@ var RE_PROC=/(OSTEOSS|ARTROPL|ARTRODES|ARTROSCOP|RESSEC|RETIRADA|REVIS|TENTATIVA
 function corpoPreops(l){
   var r=String(l||'').replace(/^[^A-Za-zÀ-ú]*/,'');
   if(/^EXAMES PR/i.test(A(r))) return r.replace(/^[^:]*:\s*/,'');
-  r=r.replace(/^PR[EÉ]O?[\s\-]*OPS?\s*/i,'');
+  r=r.replace(/^PR[EÉ]O?[\s\-]*OPS?\s*/i,'').replace(/^[:\-–]\s*/,'');   // v120: "PRÉ OP: 10/11/2026 : CR …" (dois-pontos antes da data)
   r=r.replace(/^\(?\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*(?:-\s*EXTERN\w*)?\s*\)?\s*:?\s*/i,'').replace(/^\(?\s*EXTERN\w*\s*\)?\s*:?\s*/i,'').replace(/^[:\-–]\s*/,'');
   var m=r.match(/^\((.*)\)\s*\.?$/); if(m) r=m[1];
   return r.trim();
@@ -2716,6 +2809,8 @@ function lerConduta(L){
   var extras=[], ultimoProc=-1, proc='', preops=[], noPre=false, cxs=[], blkDr='', blkData='';
   AMB_CX=[]; AMB_EXB=[]; if($('cxEsc')) $('cxEsc').innerHTML='';
   L=L.map(function(l){ return l.replace(/^[\s\-–—•*\[\](|{!$]+/,'').replace(/^[IÍ](?=(RCH|UTI|AVISO|APA|RX|PR[EÉ]|ORIENT|SOLICIT))/,'').replace(/[\s,;|]+$/,'').trim(); }).filter(function(l){ return l&&!/^\W*$/.test(l); });
+  // v120: pré-op quebrado em duas linhas ("… / NA 140 / HB" + "13,9 / HMT 42,6 / …") vira uma linha só
+  L=L.reduce(function(o,l){ var ant=o.length?o[o.length-1]:''; if(ant&&/^\d+[.,]?\d*\s*(\/|$)/.test(l)&&/^(PR[EÉ]O?[\s\-]*OPS?|EXAMES PR)/i.test(A(ant))&&/[A-Z]$/i.test(ant.trim())) o[o.length-1]=ant+' '+l; else o.push(l); return o; },[]);
   L.forEach(function(l,i){
     var u=A(l);
     if(/^#?\s*(CONDUTAS?|CD|PROGRAMA[CÇ][AÃ]O)\s*:?\s*$/.test(u)) return;
@@ -3066,7 +3161,11 @@ function carregarForm(o){ Object.keys(o).forEach(function(k){ var el=$(k); if(!e
 function paraMapa(texto,P){
   var f=window.SOTOCR?SOTOCR.ficha('# AMB INTERNAÇÃO #\n'+$('cab').value):{dx:'',mec:'',cirPrev:''};
   var stM=function(v){ return v==='SOLICITADO'||v==='SOLICITAR'?'SOLIC':v==='OK'?'✓':v==='NÃO NECESSÁRIA'?'—':''; };
-  return { dx:f.dx||UP($('cab').value.split('\n')[0]||''), mec:f.mec||'', cirPrev:f.cirPrev||'', cmb:UP($('cmb').value.trim()), muc:UP($('muc').value.trim()), alergia:UP($('alergia').value.trim()),
+  /* v120 (usuário, 07/12): as linhas de PO/POT/POI vão só para "Cir. prévias" — no Dx saíam repetidas (mesma regra do mapa pelo internograma, v99) */
+  var RE_PO=/^\W*(\d+\s*[º°]?\s*(PO|DPO|POI|POT)\b|POT?\b|POI\b)/i, po=String(f.cirPrev||'').split(/\s+\/\s+/).map(function(x){ return A(x).trim(); });
+  var dxL=String(f.dx||'').split(/\s+\/\s+/).filter(function(x){ return x.trim() && !RE_PO.test(A(x)) && po.indexOf(A(x).trim())<0; });
+  var cab1=UP($('cab').value.split('\n')[0]||''), dxM=dxL.length?dxL.join(' / '):(f.cirPrev?'':(RE_PO.test(A(cab1))?'':cab1));
+  return { dx:dxM, mec:f.mec||'', cirPrev:f.cirPrev||'', cmb:UP($('cmb').value.trim()), muc:UP($('muc').value.trim()), alergia:UP($('alergia').value.trim()),
     preData:P.data||'', labs:P.labs||{}, extras:P.outros?UP(P.outros):'',
     apa:($('apaData').value||$('apaRes').value)?[$('apaData').value.trim(),UP($('apaRes').value.trim())].filter(Boolean).join(' - ')+($('apaExt').checked?' (EXTERNA)':''):'',
     cardio:($('carData').value||$('carRes').value)?[$('carData').value.trim(),UP($('carRes').value.trim())].filter(Boolean).join(' - ')+($('carExt').checked?' (EXTERNA)':''):'',
@@ -3100,7 +3199,7 @@ function ativar(){ if(ativo){ P.classList.remove('hidden'); return; } ativo=true
   if(!NOAPP) parent.postMessage({src:'ambint',type:'ambint-pronto'},'*'); desenharLista(); gerar(); }
 var btM=document.getElementById('btnModoAmb'); if(btM) btM.addEventListener('click',function(){ ativar(); P.scrollIntoView({block:'start'}); });
 if(/[?&]modo=amb\b/.test(location.search)) ativar();
-window.__AMB={ativar:ativar,evoTexto:evoTexto,evoCarregar:evoCarregar,ler:ler,gerar:gerar,escolher:escolher,blocos:blocos,preTexto:preTexto,formAtual:formAtual};
+window.__AMB={paraMapa:paraMapa,ativar:ativar,evoTexto:evoTexto,evoCarregar:evoCarregar,ler:ler,gerar:gerar,escolher:escolher,blocos:blocos,preTexto:preTexto,formAtual:formAtual};
 })();
 
 </script>
@@ -3111,6 +3210,77 @@ if(window.SOTGESTOS) SOTGESTOS.aoVoltar(function(){
   if(typeof pop!=="undefined"&&pop&&pop.style.display&&pop.style.display!=="none"){ closePop(); return true; }
   return false;
 });
+</script>
+<div id="avalBox" hidden style="position:fixed;inset:0;background:rgba(10,20,35,.45);z-index:9999;overflow:auto">
+ <div style="max-width:860px;margin:24px auto;background:var(--card,#fff);color:var(--ink,#123);border-radius:14px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+  <div style="display:flex;align-items:center;gap:10px"><b style="font-size:17px;flex:1">Montar “Avalio paciente em …” </b><button id="avalX" style="min-height:40px">Fechar</button></div>
+  <div id="avalGrupos"></div>
+  <div style="margin-top:12px;font-size:12.5px;color:#6b7a90">Como vai ficar:</div>
+  <div id="avalPrev" style="font:13.5px/1.55 'IBM Plex Mono',monospace;background:#eef3fa;border-radius:10px;padding:10px 12px;margin-top:4px"></div>
+  <div id="avalHint" style="font-size:12.5px;color:#8a5a00;margin-top:8px"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="avalOk" style="min-height:44px;padding:0 18px;background:#1a5fb4;color:#fff;border:0;border-radius:10px;font-weight:700">Trocar a linha na evolução</button></div>
+ </div>
+</div>
+<style>
+#avalGrupos .g{margin-top:12px}#avalGrupos .g>span{display:block;font-size:12.5px;color:#6b7a90;margin-bottom:4px}
+#avalGrupos .c{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;margin:0 6px 6px 0;border:1.5px solid #c9d6ea;border-radius:999px;background:#fff;color:#123;font:600 13px inherit;cursor:pointer}
+#avalGrupos .c.on{background:#1a5fb4;border-color:#1a5fb4;color:#fff}
+#avalGrupos input{min-height:38px;border:1.5px solid #c9d6ea;border-radius:10px;padding:0 10px;font:inherit}
+</style>
+<script>
+/* v119 (1): mesma ideia do "Montar evolução de enfermaria" — toques montam a linha, o que já está escrito vem marcado */
+(function(){
+ const G=[
+  {k:"local",t:"Local",um:1,o:["SALA DE GESSO AMB ORTOPEDIA","AMB ORTOPEDIA GESSO","AMBULATORIO ORTOPEDIA CURATIVO","AMBULATORIO ORTOPEDIA PEDIATRICA","RETORNO AMBULATORIAL"]},
+  {k:"acomp",t:"Acompanhante",um:1,o:["DESACOMPANHADO","ACOMPANHADO","ACOMPANHADO POR MÃE","ACOMPANHADO POR PAI","ACOMPANHADO POR FILHA","ACOMPANHADO POR FILHO","ACOMPANHADO POR ESPOSA","ACOMPANHADO POR CUIDADORA"],nome:1},
+  {k:"cheg",t:"Chegada",um:1,o:["DEAMBULANDO","DEAMBULANDO COM AUXÍLIO DE MULETAS","DEAMBULANDO COM ANDADOR","EM CADEIRA DE RODAS","EM MACA"]},
+  {k:"imob",t:"Imobilização em uso",um:1,o:["SEM IMOBILIZAÇÃO","EM USO DE TALA AP","EM USO DE TALA BOTA","EM USO DE GESSO","EM USO DE COLETE JEWETT","EM USO DE COLAR PHILADELPHIA","EM USO DE VELPEAU","EM USO DE TIPOIA"]},
+  {k:"est",t:"Estado da imobilização",um:1,o:["EM BOM ESTADO","EM REGULAR ESTADO DE CONSERVAÇÃO","EM MAU ESTADO DE CONSERVAÇÃO"]},
+  {k:"q",t:"Queixas (vários)",o:["NEGA QUEIXAS ÁLGICAS","REFERE MELHORA DO QUADRO ÁLGICO","REFERE DOR","NEGA PARESTESIAS","NEGA FEBRE","NEGA NOVOS TRAUMAS","NEGA INTERCORRÊNCIAS","NEGA QUEIXAS EM DEMAIS SEGMENTOS"]}];
+ const st={nome:""}; G.forEach(g=>st[g.k]=g.um?"":new Set());
+ const U=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+ const fem=()=>document.getElementById("sex").value==="f";
+ const gen=x=>fem()?x.replace(/\bACOMPANHADO\b/,"ACOMPANHADA").replace(/\bDESACOMPANHADO\b/,"DESACOMPANHADA"):x;
+ const RE_L=/^\s*(?:#\s*)?(?:AV(?:ALIO)?\.?\s+PACIENTE|PACIENTE AVALIAD[OA])\b.*$/mi;
+ function lerLinha(){
+  const m=SRC.match(RE_L); const L=m?U(m[0]):"";
+  G.forEach(g=>{ if(g.um){ st[g.k]=""; for(const o of g.o.slice().sort((a,b)=>b.length-a.length)) if(L.includes(U(o).replace(/^ACOMPANHADO/,"ACOMPANHAD"))||L.includes(U(gen(o)))){ st[g.k]=o; break; } }
+                 else { st[g.k]=new Set(g.o.filter(o=>L.includes(U(o)))); } });
+  if(!st.local && /SALA DE GESSO/.test(L)) st.local=G[0].o[0];
+  if(!st.local && /GESSO/.test(L)) st.local=G[0].o[1];
+  if(!st.local && /CURATIVO/.test(L)) st.local=G[0].o[2];
+  const p=L.match(/POR\s+(?:SUA\s+)?(MAE|PAI|FILHA|FILHO|ESPOSA|CUIDADORA)\b\s*(?:\(([^)]+)\)|([A-Z]+))?/);
+  if(p){ st.acomp=G[1].o.find(o=>U(o).endsWith(p[1]))||st.acomp; st.nome=(p[2]||p[3]||"").replace(/^(EM|E|NEGA|COM)$/,""); }
+  return m;
+ }
+ function texto(){
+  const p=[]; if(st.local) p.push("AVALIO PACIENTE EM "+st.local); else p.push("AVALIO PACIENTE");
+  if(st.acomp) p.push(gen(st.acomp)+(st.nome&&/POR/.test(st.acomp)?" ("+st.nome.toUpperCase()+")":""));
+  if(st.cheg) p.push(st.cheg);
+  if(st.imob) p.push(st.imob+(st.imob!=="SEM IMOBILIZAÇÃO"&&st.est?" "+st.est:""));
+  G[5].o.forEach(o=>{ if(st.q.has(o)) p.push(o); });
+  return p.join(", ")+".";
+ }
+ function desenha(){
+  const box=document.getElementById("avalGrupos"); box.innerHTML="";
+  G.forEach(g=>{ const d=document.createElement("div"); d.className="g"; d.innerHTML="<span>"+g.t+"</span>";
+   g.o.forEach(o=>{ const b=document.createElement("button"); b.className="c"+((g.um?st[g.k]===o:st[g.k].has(o))?" on":""); b.textContent=gen(o).toLowerCase();
+     b.onclick=()=>{ if(g.um) st[g.k]=st[g.k]===o?"":o; else st[g.k].has(o)?st[g.k].delete(o):st[g.k].add(o); desenha(); }; d.appendChild(b); });
+   if(g.nome){ const i=document.createElement("input"); i.placeholder="nome (opcional)"; i.value=st.nome; i.oninput=()=>{st.nome=i.value;document.getElementById("avalPrev").textContent=texto();}; d.appendChild(i); }
+   box.appendChild(d); });
+  document.getElementById("avalPrev").textContent=texto();
+ }
+ let doPasso1=false;
+ const abrir=p1=>{ doPasso1=p1; if(p1) SRC=document.getElementById("input").value; lerLinha(); desenha(); document.getElementById("avalHint").textContent=p1?"":"Trocar a linha refaz a análise: o que já foi revisado volta a ficar pendente. Dica: monte a linha logo no passo 1, antes de analisar."; document.getElementById("avalBox").hidden=false; };
+ document.getElementById("btnAval").onclick=()=>abrir(false);
+ document.getElementById("btnAval1").onclick=()=>abrir(true);
+ document.getElementById("avalX").onclick=()=>{ document.getElementById("avalBox").hidden=true; };
+ document.getElementById("avalOk").onclick=()=>{
+  const inp=document.getElementById("input"); const t=inp.value, m=t.match(RE_L), nova=texto();
+  inp.value = m ? t.slice(0,m.index)+nova+t.slice(m.index+m[0].length) : t.replace(/\n(?=\s*(?:EF|EXAME|#\s*EXAME))/i,"\n"+nova+"\n---\n");
+  document.getElementById("avalBox").hidden=true; if(!doPasso1) document.getElementById("btnAnalyze").click();
+ };
+})();
 </script>
 </body>
 </html>

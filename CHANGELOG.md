@@ -1,5 +1,28 @@
 # CHANGELOG — SOT APP
 
+## v120 (07/12) — 4 correções vistas no uso (fotos do usuário, 07/12)
+- **"⟳ sincronizando…" não aparece mais como linha** no topo (entrava e saía a cada 30 s e empurrava a tela). O estado fica no pontinho do ícone da nuvem (pisca enquanto sincroniza). Problemas (sem internet, erro, login) e "aguardando envio" continuam aparecendo.
+- **Atendimento/Condutas — ANTIBIOTICOTERAPIA no 1º momento:** agora sempre disponível na lista (desmarcada), como a VAT; marcada sozinha só na exposta/regularização.
+- **AMB Internação:** "AVALIAÇÃO PRE ANESTESICA - NO SISTEMA" (já lia) — o **mapa pelo internograma** agora também lê "AVALIAÇÃO PRÉ-ANESTÉSICA" (antes só "APA"/"AV ANEST"); **pré-op quebrado em duas linhas** ("… / HB" + "13,9 / HMT …") fica inteiro; "PRÉ OP: 10/11/2026 : CR …" sai sem o ": " na frente.
+- **Mapa (vindo do AMB Internação):** as linhas de POT/PO ficam só em "Cir. prévias" — saíam repetidas no Dx (mesma regra do mapa pelo internograma, v99).
+- Teste novo `t_v120` (8).
+
+## v119 (07/12) — Evoluidor: "Avalio paciente" por toques, RX no formato da última linha, prazo da imobilização, corretor
+- **"✎ Montar 'Avalio paciente'"** (passo 1 e revisão): toques para local, acompanhante (+ nome), chegada, imobilização e estado, queixas; o que já está escrito vem marcado; feminino pelo sexo do paciente. No passo 1 só troca a linha; na revisão troca e refaz a análise (avisa que o revisado volta a pendente).
+- **Um só "+ RX de hoje"**, depois da última linha de RX, copiando o jeito dela ("RX CONTROLE dd/mm - MANTENDO PADRÃO - VISUALIZADO POR DR X": troca a data e o achado).
+- **Prazo da imobilização da conduta** ("VELPEAU 4 SEMANAS", "COLETE JEWETT 120 DIAS", "TALA … 3 SEMANAS"…): conta da **data da fratura** (usuário, 07/12), com **início editável** ("às vezes a imobilização é feita em outro dia"); data na própria linha ("desde/em dd/mm") tem prioridade. Vermelho se venceu, amarelo se falta ≤ 7 dias. "FINALIZADO/RETIRADA" não conta.
+- **Corretor:** data com ano incompleto ("07/12/206") e frase repetida na conduta ("RETORNO AO PS SE NECESSÁRIO" 2×).
+- Teste novo `t_evo119` (11).
+
+## v118 (07/12) — Evolução: contagens com os atendimentos ambulatoriais reais (11 exemplos do usuário, 07/12)
+- **"nD" de cirurgia conta como PO** (convenção do serviço: operou hoje = POI, amanhã 1): "49D TRANSTROCHANTERIC SPARING + TENOTOMIA … (19/10)" em 07/12 = **49** (antes 50). Vale quando a linha é de cirurgia (palavras de cirurgia, inclusive tenotomia, osteotomia, redução cruenta, biópsia…) e não fala de fratura/trauma.
+- **Fratura/evento continua como o serviço escreve** (dia da data = D1): conferido nos exemplos — "7d FRATURA DE CLAVÍCULA EM 01/12", "28d … (10/11)", "20D … 18/11" em 07/12.
+- **Correção:** contagem com 3 dígitos não era lida ("121 D FRATURA DE T3, T11 E L2" — colete 120 dias). Agora até 999.
+- Teste `t_evo117` ampliado (7): cirurgia em nD, fratura em D1, PO escrito, 3 dígitos com a data na linha de baixo.
+- **Exame físico como vem nos atendimentos:** "DERMÁTOMO" com acento no A agora vira campo de sensibilidade (antes só "DERMATOMO"/"DERMÓTOMO"); TEC escrito "TEC<3S", "TC < 3 SEG" e "TEC MENOR QUE 3 SEGUNDOS" vira campo. Teste novo `t_amb118` (11).
+- **Linguagem dos atendimentos (frases que viram campo):** "ativa e reativa" (criança), "calmo e colaborativo", "ADM passiva preservada e dolorosa", "ADM e mobilidade preservada", "mobilidade reduzida devido imobilização", "dor à tentativa de mobilização", "refere melhora de quadro álgico", "nega novos traumas", "nega intercorrências", "nega alterações de força ou sensibilidade", "sem fácies de dor".
+- **Corretor:** VIZUALIZADA/O, PRESERADO, DEMIAS, INTEROCRRENCIAS, ORIETAÇÕES, CINTE, ADEQUADRO, DEFICITIS, COTEVELO, ESQUEDO, ALTERAÇÕS, SENSISTIVAS.
+
 ## v117 (07/12) — Exames: laudo do HC com marcadores, DHL, urina tipo I (motor `sot-exames.js`) + data (dd/mm) nas contagens da evolução
 - **Correção:** os leucócitos da **urina tipo I** entravam como segundo leucograma ("LEUCO 5390 (0-0-0-62) → 283200"). Agora a urina é lida só dentro do próprio bloco (do título até a linha de traços, outro laudo ou outro exame).
 - **Urina tipo I (EAS):** `EAS-LEUCO`, `EAS-HEM`, `EAS-NIT` — referência tirada do próprio laudo ("[Até 20.000 / mL]"); por campo usa ≤ 5.
