@@ -108,6 +108,7 @@ dialog ul{list-style:none;padding:0;margin:8px 0}
  .grid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:520px){.grid{grid-template-columns:1fr}}
+.sel .limpar{min-height:44px;padding:0 14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:600 14px inherit;cursor:pointer;white-space:nowrap}
 @media print{body *{visibility:hidden}#printOut,#printOut *{visibility:visible}#printOut{display:block;position:absolute;left:0;top:0;white-space:pre-wrap;font:12pt/1.45 Arial,sans-serif;color:#000;padding:1.5cm}}
 </style>
 </head>
@@ -118,6 +119,7 @@ dialog ul{list-style:none;padding:0;margin:8px 0}
   <select id="seg" aria-label="Segmento"></select>
   <select id="proc" aria-label="Procedimento"></select>
   <div class="srch"><input id="busca" placeholder="🔎 Buscar procedimento…" autocomplete="off"><div id="res" class="hid"></div></div>
+  <button id="bLimpar" class="limpar" title="Limpar os campos para outro paciente (o procedimento escolhido continua)">Limpar</button>
  </div>
  <div class="tabs"><button id="tbF" class="on">Formulário</button><button id="tbT">Texto <span id="tbBadge"></span></button></div>
 </header>
@@ -130,7 +132,7 @@ dialog ul{list-style:none;padding:0;margin:8px 0}
    <button id="bPrint">Imprimir</button>
    <button id="bSalvar">Salvar rascunho</button>
    <button id="bAbrir">Rascunhos</button>
-   <button id="bNovo">Novo caso</button>
+   <button id="bNovo">Limpar</button>
    <label class="chk"><input type="checkbox" id="upper"> MAIÚSCULAS</label>
    <span id="badge" class="badge"></span>
   </div>
@@ -974,7 +976,8 @@ function copiarNow(){
 $("bCopiar").onclick=copiar;
 $("bTxt").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("texto").value],{type:"text/plain;charset=utf-8"}));a.download=`descricao_${I().pid}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("bPrint").onclick=()=>{$("printOut").textContent=$("texto").value;window.print()};
-$("bNovo").onclick=()=>ask("Iniciar um novo caso? Os dados atuais serão descartados (salve um rascunho antes, se precisar).",novoCaso);
+/* v116: "Limpar" também no topo (antes só existia "Novo caso" na aba Texto) */
+$("bNovo").onclick=$("bLimpar").onclick=()=>ask("Limpar para outro paciente? Os campos voltam ao padrão do procedimento (salve um rascunho antes, se precisar).",novoCaso);
 function novoCaso(){newCase(I().pid);manual=false;$("manualMsg").classList.add("hid");$("upper").checked=S.upper;renderAll()};
 $("bSalvar").onclick=()=>{const st=store();st.drafts=st.drafts||[];const nome=S.items.map(it=>byId(it.pid).n+(it.lado?" ("+it.lado+")":"")).join(" + ");st.drafts.unshift({nome,ts:Date.now(),S:JSON.parse(JSON.stringify(S)),texto:manual?$("texto").value:null});st.drafts=st.drafts.slice(0,40);persist(st);flash("bSalvar","Salvo ✓")};
 $("bAbrir").onclick=()=>{const l=store().drafts||[];$("dlgList").innerHTML=l.length?l.map((d,i)=>`<li><span>${esc(d.nome)}<br><small>${new Date(d.ts).toLocaleString("pt-BR")}</small></span><span><button data-load="${i}">Abrir</button> <button data-del="${i}">✕</button></span></li>`).join(""):"<li>Nenhum rascunho salvo.</li>";$("dlg").showModal()};

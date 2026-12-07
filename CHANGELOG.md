@@ -1,6 +1,12 @@
 # CHANGELOG — SOT APP
 
-## v115 (01/12) — Checagem geral do app
+## v116 (07/12) — Exames Updater: alterados em vermelho ao copiar + Descrição: botão "Limpar" no topo
+- **Exames Updater (pedido do usuário, 07/12):** o botão **copiar** agora leva os resultados alterados em **vermelho** (#ff0000) e negrito, como aparecem na tela — para colar no internograma. O resto continua preto, Nunito 8. "copiar texto" segue texto puro, e onde só aceita texto simples o "copiar" continua pondo os alterados entre asteriscos. Teste novo `t_exames116` (7).
+- **Correção — "Montar evolução de enfermaria" (Evolução Ambulatorial e Evoluir):** o botão **Fechar** não fechava (o estilo `display:flex` do quadro vencia o `hidden`). Teste novo `t_fechar116` (7).
+- O botão para recomeçar só existia como "Novo caso" na aba Texto (difícil de achar). Agora há **"Limpar"** no topo, ao lado da busca, visível nas duas abas; o da aba Texto passou a se chamar "Limpar" também (igual aos outros programas). Pede confirmação; os campos voltam ao padrão e o procedimento escolhido continua.
+- Teste novo `t_limpar116` (10).
+
+## v115 (publicada 01/12) — Checagem geral do app
 - **Checagem:** 16 programas do OrthoHub abertos no computador e no celular, claro e escuro — nenhum erro de página; nenhum programa passa da largura do celular (390 px); todas as referências de arquivos existem; o `sw.js` cobre todos os arquivos (letras e leitor de fotos em caches próprios; só os `.md` ficam de fora, de propósito).
 - **Correção — cirurgias do dia (Descrição, Pós-op, Guia de Fios):** paciente que não está no internograma (ambulatorial) vinha com a **célula inteira do Agenda no lugar do nome** (nome, idade, prontuário, procedimento, assistente). Agora usa o nome e a idade que o Agenda já separa (`parseEvento`); o registro e o procedimento continuam como antes.
 - Teste novo `t_agenda115` (4).

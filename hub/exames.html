@@ -185,7 +185,7 @@
     </div>
   </div>
   <div class="result-line" id="resultLine" contenteditable="true" spellcheck="false"></div>
-  <div class="hint">Você pode editar o resultado acima antes de copiar. Em vermelho: fora da referência (vai em <b>negrito</b> ao colar). Vários resultados no mesmo dia aparecem em ordem de horário (ex.: HB 8.8 → 12.3).</div>
+  <div class="hint">Você pode editar o resultado acima antes de copiar. Em vermelho: fora da referência (com <b>copiar</b> vai em <b style="color:#ff0000">vermelho e negrito</b>; onde só aceita texto simples, entre asteriscos; <b>copiar texto</b> vai sem destaque). Vários resultados no mesmo dia aparecem em ordem de horário (ex.: HB 8.8 → 12.3).</div>
   <div class="hint" id="semData" style="display:none">Laudo sem data identificada — digite a data: <input type="text" id="optDataVal" placeholder="dd/mm/aaaa" maxlength="10" style="font-family:var(--mono);font-size:12px;width:96px;padding:3px 6px;border:1px solid var(--border2);border-radius:6px"></div>
   <div class="ocultos" id="ocultos"></div>
   <div class="missing" id="missing"></div>
@@ -321,7 +321,8 @@ function lerResultado() {
   const limpas = linhas.filter(l => l.some(s => s.t.trim()));
   const BASE = "font-family:'Nunito',sans-serif;font-size:8pt;color:#000000;background-color:#ffffff";
   const texto = limpas.map(l => l.map(s => s.b && cfg.ast ? `*${s.t.trim() === s.t ? s.t : s.t}*` : s.t).join('').replace(/\*\s*\*/g, '')).join('\n');
-  const html = limpas.map(l => l.map(s => s.b ? `<b style="${BASE};font-weight:bold">${esc(s.t)}</b>` : esc(s.t)).join('')).join('<br>');
+  /* v116 (usuário, 07/12): "copiar" leva os alterados em VERMELHO e negrito, como na tela, para o internograma */
+  const html = limpas.map(l => l.map(s => s.b ? `<b style="${BASE};font-weight:bold;color:#ff0000">${esc(s.t)}</b>` : esc(s.t)).join('')).join('<br>');
   return {
     texto,
     textoSemAst: limpas.map(l => l.map(s => s.t).join('')).join('\n'),
