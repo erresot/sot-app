@@ -1,10 +1,11 @@
 # PLANO — SOT APP
 
-Situação em **07/12/2026 — v121 publicada (contagem "nD" com o dia do evento = 0); lista de testes do plantão toda conferida**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **07/12/2026 — v122 publicada (revisão de ATQ com cefazolina e cultura no intraoperatório)**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
 **✅ 07/12/2026: o usuário testou tudo desta lista (v88 a v120) — "ok testado".** A v121 também foi considerada testada pelo usuário (07/12).
+- [ ] **v122:** revisão de ATQ — cefazolina, escolha de culturas no intraoperatório e aviso; Pós-op com trava com ATB 7 dias.
 - [x] **v121:** contagem "nD" de fratura/internação/genérico com o dia do evento = 0 (avisos de concordância nas evoluções antigas escritas com D1).
 
 Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e trazer print.
@@ -180,7 +181,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
 - Achados que faltam na lista das Condutas (vistos nas fichas reais; conferido 01/12: continuam faltando — cuboide e cuneiformes só existem como ponto de dor no Exame): epifisiólise, fratura periprotética, cuboide/cuneiformes, Hill-Sachs/cabeça do úmero, Pipkin.
 
 ### ~~Descrição Cirúrgica — pontos clínicos (problema 12)~~ — ✅ v111 (decidido com o usuário em 01/12)
-- Cefazolina vale para tudo (postergado só em infecção/cultura específica); periprotética do ombro → cefazolina; revisões de ATQ ficam postergado (passo a passo coleta cultura antes) — confirmar com o usuário. Halo: antissepsia dos pinos, sem time-out, exame neurológico antes. Lateralidade da coluna: fica como está (depende). Pseudartrose/tipoia: imobilização saiu da descrição (é da programação pós-op). C1-C2: as duas opções de parafuso. Garrote "não se aplica" e "quando não usa, não cita".
+- Cefazolina vale para tudo (postergado só em infecção/cultura específica); periprotética do ombro → cefazolina; revisões de ATQ: cefazolina padrão, cultura decidida no intraoperatório, ATB 7 dias na alta (decidido 07/12, v122). Halo: antissepsia dos pinos, sem time-out, exame neurológico antes. Lateralidade da coluna: fica como está (depende). Pseudartrose/tipoia: imobilização saiu da descrição (é da programação pós-op). C1-C2: as duas opções de parafuso. Garrote "não se aplica" e "quando não usa, não cita".
 
 ### Guia de Fios — ✅ v112/v113/v114 (01/12; v114: hoje e amanhã)
 - Feito: cirurgias do dia → lista sugerida, edição, impressão A4 (2 por folha), sugestões quando o nome não decide, pedido avulso. A folha de coluna da foto era hipotética (vale o guia).

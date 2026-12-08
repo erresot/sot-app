@@ -1,5 +1,12 @@
 # CHANGELOG — SOT APP
 
+## v122 (08/12) — Revisão de ATQ: cefazolina padrão; cultura decidida no intraoperatório
+- **Decisão do usuário (07/12):** "o padrão é cefazolina; na alta ATB 7 dias; exceções para cirurgias que envolvem coleta de cultura — a coleta (cultura, anatomopatológico) pode ser decidida no intraoperatório".
+- **Descrição Cirúrgica — revisão de ATQ (soltura/instabilidade/desgaste) e revisão por fratura periprotética:** antibiótico padrão = cefazolina na indução (antes "postergado"). Nova escolha **"Culturas (decidir no intraoperatório)"**: sem coleta (padrão) · 5 amostras · 3 amostras, "com antibiótico após a coleta". O material de cultura não entra mais sozinho em "Material enviado para exame". Se marcar coleta e o ATB estiver na indução, a verificação avisa para conferir ("postergado até a coleta").
+- Infecção (espaçador, Girdlestone, artrite séptica…) continua "postergado" (exceção).
+- **Pós-op:** "Revisão de ATQ com trava de abdução" ganhou "ATB EV ATÉ ALTA + VO 7 DIAS" (igual à revisão de ATQ); na revisão de ATQ, "CHECAR CULTURA…" passou a "SE COLETADA CULTURA INTRAOPERATÓRIA, CHECAR E DISCUTIR COM CCIH EM RETORNOS".
+- Teste novo `t_desccir122` (11); `t_desccir111` atualizado.
+
 ## v121 (07/12) — Contagem "nD": o dia do evento é o dia 0
 - **Convenção do serviço confirmada pelo usuário (07/12):** "fratura em 07/12: hoje 0d, amanhã (08/12) 1d" — igual ao PO (operou hoje = POI). Todos os "nD" (fratura/evento, internação e o genérico) passam a contar a diferença de dias. Antes o "nD" de fratura contava o dia da data como D1 (dava 1 a mais). "79 DIAS …" já contava assim.
 - Atenção: evoluções antigas escritas com o D1 (ex.: "7D … 01/12" em 07/12) aparecem com aviso de concordância e são corrigidas pela data (6D).
