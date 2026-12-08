@@ -461,8 +461,10 @@ const COUNTERS = [
   {label:"Dia de pós-operatório", kind:"po", cat:"surg", re:R(NB+"(\\d{1,2})\\s*[ºo°]?\\s*P[ÓO]S[-\\s]?OPERAT[ÓO]RIO(?!\\s+IMEDIATO)")},
   {label:"Dia de pós-operatório", kind:"po", cat:"surg", re:R(NB+"(\\d{1,2})\\s*[ºo°]?\\s*DIA\\s+D[EO]\\s+P[ÓO]S[-\\s]?OPERAT[ÓO]RIO")},
   // contagens em que o dia do evento é o dia 1
-    {label:"Dia de fratura / evento (nD)", kind:"d1", cat:"event", re:R(NB+"(\\d{1,3})\\s?D\\b(?=\\s+(?:D[EAO]\\s+)?(?:FRATURA|TRAUMA|QUEDA|ACIDENTE|LES[ÃA]O|LUXA[ÇC][ÃA]O|ENTORSE|EVOLU|SINTOMA|DOR))")},
-  {label:"Dia de internação (nD)", kind:"d1", cat:"intern", re:R(NB+"(\\d{1,2})\\s?D\\b(?=\\s+(?:D[EAO]\\s+)?INTERNA)")},
+    /* v121 (usuário, 07/12): convenção do serviço — o dia do evento é o dia 0 ("fratura em 07/12: hoje 0d, amanhã 1d"; operou hoje = POI).
+     Todos os "nD" (fratura/evento, internação, genérico) contam a diferença de dias. */
+  {label:"Dia de fratura / evento (nD)", kind:"days", cat:"event", re:R(NB+"(\\d{1,3})\\s?D\\b(?=\\s+(?:D[EAO]\\s+)?(?:FRATURA|TRAUMA|QUEDA|ACIDENTE|LES[ÃA]O|LUXA[ÇC][ÃA]O|ENTORSE|EVOLU|SINTOMA|DOR))")},
+  {label:"Dia de internação (nD)", kind:"days", cat:"intern", re:R(NB+"(\\d{1,2})\\s?D\\b(?=\\s+(?:D[EAO]\\s+)?INTERNA)")},
   {label:"Dia de antibiótico (Dn)", kind:"d1", cat:"atb", re:R("\\bD(\\d{1,2})\\b(?=\\s*(?:D[EO]\\s+|[-–:]\\s*|\\(\\s*)?(?:"+ABX+"))")},
   {label:"Dia de antibiótico (Dn)", kind:"d1", cat:"atb", re:R("(?:"+ABX+")\\s*[-–:(]?\\s*\\bD(\\d{1,2})\\b")},
   {label:"Dia de internação", kind:"d1", cat:"intern", re:R(NB+"(\\d{1,2})\\s*[ºo°]?\\s*DIA\\s+D[EO]\\s+INTERNA[ÇC][ÃA]O")},
@@ -471,13 +473,13 @@ const COUNTERS = [
   {label:"Dia de internação (DIH)", kind:"days", cat:"intern", re:R(NB+"(\\d{1,2})\\s*[ºo°]?\\s*DIH\\b")},
   // número ausente: "PÓS OPERATÓRIO … (05/11/2026)", "D FRATURA … (04/11/2026)", "D VANCOMICINA Di 05/11/2026"
   {label:"Dia de pós-operatório (inserido)", kind:"po", cat:"surg", missing:true, re:/(?<=^[ \t]*)((?:[°º][ \t]*)?P[ÓO]S)(?=[-\s]?OPERAT[ÓO]RIO(?!\s+IMEDIATO))/gimd},
-  {label:"Dia de fratura / evento (inserido)", kind:"d1", cat:"event", missing:true, re:/(?<=^[ \t]*)(D)(?=\s+(?:D[EAO]\s+)?(?:FRATURA|TRAUMA|QUEDA|ACIDENTE|LES[ÃA]O|LUXA[ÇC][ÃA]O|ENTORSE))/gimd},
-  {label:"Dia de internação (inserido)", kind:"d1", cat:"intern", missing:true, re:/(?<=^[ \t]*)(D)(?=\s+(?:D[EAO]\s+)?INTERNA)/gimd},
+  {label:"Dia de fratura / evento (inserido)", kind:"days", cat:"event", missing:true, re:/(?<=^[ \t]*)(D)(?=\s+(?:D[EAO]\s+)?(?:FRATURA|TRAUMA|QUEDA|ACIDENTE|LES[ÃA]O|LUXA[ÇC][ÃA]O|ENTORSE))/gimd},
+  {label:"Dia de internação (inserido)", kind:"days", cat:"intern", missing:true, re:/(?<=^[ \t]*)(D)(?=\s+(?:D[EAO]\s+)?INTERNA)/gimd},
   {label:"Dia de antibiótico (inserido)", kind:"d1", cat:"atb", missing:true, after:true, re:R("\\b(D)(?=\\s+(?:D[EO]\\s+)?(?:"+ABX+")\\b)")},
   {label:"Dia de antibiótico (inserido)", kind:"d1", cat:"atb", missing:true, prefixD:true, re:R("(?<=^[ \\t]*)((?:"+ABX+"))(?=\\b[^\\n]*?(?:\\bDI\\b|IN[ÍI]CIO)[^\\n]*?\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})","gimd")},
   // genérico: "5D PERDA DE FORÇA … 05/11/2026" — qualquer motivo, no início da linha e com data na mesma linha
-  {label:"Dia de evolução (nD)", kind:"d1", cat:"any", re:/(?<=^[ \t#>*-]*)(\d{1,3})\s?D(?=\s+[A-Za-zÀ-ÿ](?:(?!\n[ \t]*\n|\n[ \t]*-{3})[\s\S]){0,500}?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\(\s*\d{1,2}\/\d{1,2}\s*\)))/gimd},   // v100: data com barra ou traço (forma estrita); v117: ou (dd/mm) entre parênteses — "35D … (19/10)"
-  {label:"Dia de evolução (inserido)", kind:"d1", cat:"any", missing:true, re:/(?<=^[ \t#>*-]*)(D)(?=\s+[A-Za-zÀ-ÿ][^\n]*?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\(\s*\d{1,2}\/\d{1,2}\s*\)))/gmd},   // v100: data com barra ou traço (forma estrita); v117: ou (dd/mm) entre parênteses
+  {label:"Dia de evolução (nD)", kind:"days", cat:"any", re:/(?<=^[ \t#>*-]*)(\d{1,3})\s?D(?=\s+[A-Za-zÀ-ÿ](?:(?!\n[ \t]*\n|\n[ \t]*-{3})[\s\S]){0,500}?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\(\s*\d{1,2}\/\d{1,2}\s*\)))/gimd},   // v100: data com barra ou traço (forma estrita); v117: ou (dd/mm) entre parênteses — "35D … (19/10)"
+  {label:"Dia de evolução (inserido)", kind:"days", cat:"any", missing:true, re:/(?<=^[ \t#>*-]*)(D)(?=\s+[A-Za-zÀ-ÿ][^\n]*?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}-\d{1,2}-20\d{2}|\d{2}-\d{2}-2\d|\(\s*\d{1,2}\/\d{1,2}\s*\)))/gmd},   // v100: data com barra ou traço (forma estrita); v117: ou (dd/mm) entre parênteses
   // tempo decorrido com unidade (retornos)
   {label:"Tempo decorrido", unit:true, re:R(NB+"(\\d{1,3})\\s+(SEMANAS?|MESES|M[ÊE]S|DIAS?)(?=\\s+(?:D[EAO]\\s+|AP[ÓO]S\\s+(?:[AO]\\s+)?)?(?:PO\\b|P[ÓO]S|FRATURA|TRAUMA|CIRURGIA|PROCEDIMENTO|QUEDA|ACIDENTE|LES[ÃA]O|EVOLU))")},
 ];

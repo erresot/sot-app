@@ -1,36 +1,39 @@
 # PLANO — SOT APP
 
-Situação em **30/11/2026 — v104 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **07/12/2026 — v121 publicada (contagem "nD" com o dia do evento = 0); lista de testes do plantão toda conferida**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
+**✅ 07/12/2026: o usuário testou tudo desta lista (v88 a v120) — "ok testado".** A v121 também foi considerada testada pelo usuário (07/12).
+- [x] **v121:** contagem "nD" de fratura/internação/genérico com o dia do evento = 0 (avisos de concordância nas evoluções antigas escritas com D1).
+
 Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e trazer print.
-- [ ] Mini-kanban em 2 aparelhos (quadro + Drive, Atendimento ↔ quadro, print do kanban do hospital).
-- [ ] Impressão (folha de visita e relatórios).
-- [ ] Atendimento do PS completo (Anamnese → Exame → Condutas, um Copiar só) e o molde para a 1ª evolução.
-- [ ] Material externo (FK, fixadores, trações, transarticular) no Exame do PS, no Montar evolução e no molde.
-- [ ] Luxações no PS (incluindo "sem sucesso" → centro cirúrgico na urgência).
-- [ ] Assinatura (ASS DR / ASS DRA / ASS EQUIPE).
-- [ ] Edema em cruzes e frases do Exame do PS iguais às do Evoluir.
-- [ ] Ícones novos (claro e escuro) e barra "Ver texto · Copiar".
-- [ ] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
-- [ ] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
-- [ ] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
-- [ ] **v120:** topo sem "sincronizando…"; ATB no 1º momento; APA "no sistema" e pré-op em duas linhas no AMB/mapa; POT só em Cir. prévias.
-- [ ] **v118–v119:** contagens (cirurgia em nD = PO; 3 dígitos), linguagem dos atendimentos (frases e corretor), "Montar Avalio paciente", RX no formato da última linha, prazo da imobilização, ano incompleto e frase repetida.
-- [ ] **v117:** Exames Updater com laudo do HC (urina tipo I separada do hemograma, DHL, CA-125/15-3/19-9, AFP); "35D … (19/10)" conta pela data; "↺ Novo paciente" na Evolução Ambulatorial.
-  - ✅ (1) resolvido na v118: cirurgia em nD conta como PO (49); fratura segue D1 na data. **Esperando resposta:** (2) formato da urina (EAS-LEUCO/HEM/NIT)? (3) TGO, TGP, FA, GGT, amilase e cálcio ligados por padrão?
-- [ ] **v116:** Exames Updater — "copiar" com os alterados em vermelho no internograma; "Fechar" do Montar evolução de enfermaria; "Limpar" no topo da Descrição.
-- [ ] **v111–v115:** Descrição sem garrote "não se aplica", sem "sem drenagem" e sem imobilização; halo revisado; **Guia de Fios** (sugestão, edição, impressão A4, avulso, hoje/amanhã); sugestões na faixa da Descrição e do Pós-op; nome certo de paciente ambulatorial na faixa.
-- [ ] **v110:** Exame da coluna → abrir "Mapa dos dermátomos", tocar nas faixas e conferir o texto; no celular, Frente/Costas.
-- [ ] **v109:** combos com internação / eletiva / conservador (tíbia, tornozelo, supra, joelho, Bennett); exposta F/O/A; entorse B/R/A; membro normal sem "força grau 5"; Pós-op com convênio e modelo sínfise + sacroilíaca.
-- [ ] **v108:** combos com o tempo do serviço (falanges, metatarso, tornozelo, metacarpo/Bennett, rádio, coluna com TC, úmero); colar Philadelphia na cervical com suspeita ou alarme.
-- [ ] **v106:** no celular — deslizar entre abas, voltar pela borda/botão (fecha o de dentro primeiro), arrastar janelas para baixo, puxar para atualizar; barra de teclas como folha embaixo.
-- [ ] **v105:** escrever do jeito de sempre (abreviado, minúsculo) e ver se o retorno, a chegada e a faixa "Cirurgias de hoje" acertam; digitar rápido na barra de teclas.
-- [ ] v103: palavras que trocam — ver se aparece frase marcada que não deveria, ou frase comum que ainda não vira campo (mandar print).
-- [ ] v102: marcador de exames no card/ficha ("🧪 exames há N d", vigiados fora da referência, rotina por paciente) e último exame certo quando há várias coletas na mesma linha.
-- [ ] Atualizador de Internograma no uso real
-- [ ] Mapa: botão "Atualizar da Agenda, internograma e AMB Internação"; AMB Internação lendo pré-ops com erro de digitação ou exames entre parênteses (reler a ficha do 30/11 com "Ler") (v67–v70; 1º uso pode pedir a Google Docs API).
+- [x] Mini-kanban em 2 aparelhos (quadro + Drive, Atendimento ↔ quadro, print do kanban do hospital).
+- [x] Impressão (folha de visita e relatórios).
+- [x] Atendimento do PS completo (Anamnese → Exame → Condutas, um Copiar só) e o molde para a 1ª evolução.
+- [x] Material externo (FK, fixadores, trações, transarticular) no Exame do PS, no Montar evolução e no molde.
+- [x] Luxações no PS (incluindo "sem sucesso" → centro cirúrgico na urgência).
+- [x] Assinatura (ASS DR / ASS DRA / ASS EQUIPE).
+- [x] Edema em cruzes e frases do Exame do PS iguais às do Evoluir.
+- [x] Ícones novos (claro e escuro) e barra "Ver texto · Copiar".
+- [x] v99: internação nova (cirurgia pelo nome, ordem, NO OPERA, UTI sugerida, R1/R2); Mapa com Dx sem as cirurgias prévias; colar linhas dos ambulatoriais com linhas vazias antes.
+- [x] v100–v101: conduta em blocos por região ("Separar em blocos" na internação, alta e retorno; Copiar do Atendimento; Novo Paciente/AMB/Enfermaria com 2+ cirurgias); datas com traço.
+- [x] **v104:** Pós-op com o retorno no padrão do PS; Evolução Ambulatorial (retirada de pontos, linha do retorno, chegada/acompanhante); AMB Internação sem "deambulando, desacompanhado" escondido; Anamnese com muletas/andador/bengala/cadeira; faixa "Cirurgias de hoje" no Pós-op e na Descrição; **teclas e combos no Atendimento (computador)**.
+- [x] **v120:** topo sem "sincronizando…"; ATB no 1º momento; APA "no sistema" e pré-op em duas linhas no AMB/mapa; POT só em Cir. prévias.
+- [x] **v118–v119:** contagens (cirurgia em nD = PO; 3 dígitos), linguagem dos atendimentos (frases e corretor), "Montar Avalio paciente", RX no formato da última linha, prazo da imobilização, ano incompleto e frase repetida.
+- [x] **v117:** Exames Updater com laudo do HC (urina tipo I separada do hemograma, DHL, CA-125/15-3/19-9, AFP); "35D … (19/10)" conta pela data; "↺ Novo paciente" na Evolução Ambulatorial.
+  - ✅ Resolvido (07/12): "nD" conta com o dia do evento = 0 (v121); urina EAS-LEUCO/HEM/NIT ok; fígado/pâncreas/cálcio continuam desligados.
+- [x] **v116:** Exames Updater — "copiar" com os alterados em vermelho no internograma; "Fechar" do Montar evolução de enfermaria; "Limpar" no topo da Descrição.
+- [x] **v111–v115:** Descrição sem garrote "não se aplica", sem "sem drenagem" e sem imobilização; halo revisado; **Guia de Fios** (sugestão, edição, impressão A4, avulso, hoje/amanhã); sugestões na faixa da Descrição e do Pós-op; nome certo de paciente ambulatorial na faixa.
+- [x] **v110:** Exame da coluna → abrir "Mapa dos dermátomos", tocar nas faixas e conferir o texto; no celular, Frente/Costas.
+- [x] **v109:** combos com internação / eletiva / conservador (tíbia, tornozelo, supra, joelho, Bennett); exposta F/O/A; entorse B/R/A; membro normal sem "força grau 5"; Pós-op com convênio e modelo sínfise + sacroilíaca.
+- [x] **v108:** combos com o tempo do serviço (falanges, metatarso, tornozelo, metacarpo/Bennett, rádio, coluna com TC, úmero); colar Philadelphia na cervical com suspeita ou alarme.
+- [x] **v106:** no celular — deslizar entre abas, voltar pela borda/botão (fecha o de dentro primeiro), arrastar janelas para baixo, puxar para atualizar; barra de teclas como folha embaixo.
+- [x] **v105:** escrever do jeito de sempre (abreviado, minúsculo) e ver se o retorno, a chegada e a faixa "Cirurgias de hoje" acertam; digitar rápido na barra de teclas.
+- [x] v103: palavras que trocam — ver se aparece frase marcada que não deveria, ou frase comum que ainda não vira campo (mandar print).
+- [x] v102: marcador de exames no card/ficha ("🧪 exames há N d", vigiados fora da referência, rotina por paciente) e último exame certo quando há várias coletas na mesma linha.
+- [x] Atualizador de Internograma no uso real
+- [x] Mapa: botão "Atualizar da Agenda, internograma e AMB Internação"; AMB Internação lendo pré-ops com erro de digitação ou exames entre parênteses (reler a ficha do 30/11 com "Ler") (v67–v70; 1º uso pode pedir a Google Docs API).
 
 ## 2. Aprovado — aguardando a vez
 

@@ -1,5 +1,11 @@
 # CHANGELOG — SOT APP
 
+## v121 (07/12) — Contagem "nD": o dia do evento é o dia 0
+- **Convenção do serviço confirmada pelo usuário (07/12):** "fratura em 07/12: hoje 0d, amanhã (08/12) 1d" — igual ao PO (operou hoje = POI). Todos os "nD" (fratura/evento, internação e o genérico) passam a contar a diferença de dias. Antes o "nD" de fratura contava o dia da data como D1 (dava 1 a mais). "79 DIAS …" já contava assim.
+- Atenção: evoluções antigas escritas com o D1 (ex.: "7D … 01/12" em 07/12) aparecem com aviso de concordância e são corrigidas pela data (6D).
+- Urina no Exames Updater: formato `EAS-LEUCO / EAS-HEM / EAS-NIT` aprovado. TGO, TGP, FA, GGT, amilase e cálcio continuam desligados por padrão (decisão do usuário).
+- Testes `t_evo117` (8) e `t_evo_datas` atualizados para a convenção.
+
 ## v120 (07/12) — 4 correções vistas no uso (fotos do usuário, 07/12)
 - **"⟳ sincronizando…" não aparece mais como linha** no topo (entrava e saía a cada 30 s e empurrava a tela). O estado fica no pontinho do ícone da nuvem (pisca enquanto sincroniza). Problemas (sem internet, erro, login) e "aguardando envio" continuam aparecendo.
 - **Atendimento/Condutas — ANTIBIOTICOTERAPIA no 1º momento:** agora sempre disponível na lista (desmarcada), como a VAT; marcada sozinha só na exposta/regularização.
