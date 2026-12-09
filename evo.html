@@ -1620,8 +1620,8 @@ async function doCopy(){
 }
 $("btnCopy").onclick=()=>{
   const pend=segs.filter(s=>reviewable(s)&&s.state==="pend").length;
-  if(pend && !copyConfirmed){ $("copyWarnText").textContent=`${pend} campo(s) ainda não revisado(s).`; $("copyWarn").classList.remove("hidden"); return; }
-  doCopy();
+  // v124 (usuário, 09/12): copiar direto, sem confirmar — os não revisados só aparecem no aviso "Copiado ✓"
+  doCopy().then(()=>{ if(pend && /Copiado/.test($("toast").textContent)) $("toast").textContent=`Copiado ✓ · ${pend} campo(s) não revisado(s)`; });
 };
 $("btnCopyAnyway").onclick=()=>{ copyConfirmed=true; $("copyWarn").classList.add("hidden"); doCopy(); };
 $("btnCopyCancel").onclick=()=>{ $("copyWarn").classList.add("hidden"); const f=view.querySelector(".f.pend"); f&&f.focus(); };
@@ -2158,6 +2158,20 @@ function dataFratura(){
   }
   return null;
 }
+/* v124: "GESSO 4F EM 7 DIAS" = RETORNO no ambulatório em 7 dias, não tempo de gesso (usuário, 09/12).
+   Prazo "EM N …" ou depois de RETORNO/REAVALIAÇÃO/CONTROLE não é prazo da imobilização; procura outro prazo na mesma linha. */
+const IMOB_DUR=/(\d{1,3})(?:\s*(?:-|A|À|E)\s*(\d{1,3}))?\s*(SEMANAS?|DIAS?|MES(?:ES)?)\b/gi;
+function imobPrazo(line){
+  const m=line.match(IMOB_RE); if(!m) return null;
+  const ini=m.index+m[1].length, resto=line.slice(ini);
+  for(const d of resto.matchAll(IMOB_DUR)){
+    const antes=line.slice(Math.max(0,ini+d.index-30),ini+d.index).split(/[,;+.]/).pop();
+    if(/\bEM\s*$/i.test(antes) || /RETORN|REAVALIA|CONTROLE|\bRX\b|CONSULTA|AMBULAT/i.test(antes)) continue;
+    const nome=(m[1]+resto.slice(0,d.index+d[0].length)).replace(/\s+/g," ");
+    return [nome, m[1], d[1], d[2], d[3]];
+  }
+  return null;
+}
 const IMOB_INI={};          // início escolhido à mão, por linha da conduta (vale enquanto a evolução está aberta)
 let IMOB_ITENS=[];
 function protoChecks(W,I){
@@ -2169,7 +2183,7 @@ function protoChecks(W,I){
     const bloco=SRC.slice(b.start,b.end);
     // (4) prazo da imobilização
     for(const line of bloco.split("\n")){
-      const m=line.match(IMOB_RE); if(!m) continue;
+      const m=imobPrazo(line); if(!m) continue;
       if(/FINALIZAD|RETIRAD|SUSPENS|TROCAD|SUBSTITU/i.test(line)) continue;
       const own=line.match(/(?:DESDE|EM|DIA)\s+(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/i);
       const key=line.trim();
@@ -2190,14 +2204,15 @@ function protoChecks(W,I){
   setTimeout(desenhaImob,0);
 }
 /* quadro do prazo da imobilização: início editável (data da fratura por padrão) */
+function imobIco(){ try{ return (window.SOTICONES&&SOTICONES.svg('gesso'))||''; }catch(e){ return ''; } }
 function desenhaImob(){
   let box=$("imobBox"); if(!box){ box=document.createElement("div"); box.id="imobBox"; $("alerts").after(box); }
   if(!IMOB_ITENS.length){ box.innerHTML=""; return; }
   box.innerHTML=IMOB_ITENS.map((it,i)=>{
-    if(!it.ini) return `<div class="imob info">🩹 <b>${esc(it.nome)}</b> — sem data da fratura no texto. Início: <input class="date imobIni" data-i="${i}" placeholder="dd/mm/aaaa" inputmode="numeric"></div>`;
+    if(!it.ini) return `<div class="imob info">${imobIco()} <b>${esc(it.nome)}</b> — sem data da fratura no texto. Início: <input class="date imobIni" data-i="${i}" placeholder="dd/mm/aaaa" inputmode="numeric"></div>`;
     const fim=new Date(it.ini.getTime()+it.dias*864e5), k=diffDays(EVAL,fim);
     const cls=k<0?"red":k<=7?"warn":"info", st=k<0?`venceu há ${-k} dia(s) — rever a conduta (retirar? manter?)`:k<=7?`faltam ${k} dia(s) — programar a retirada no retorno`:`faltam ${k} dias`;
-    return `<div class="imob ${cls}">🩹 <b>${esc(it.nome)}</b> — início <input class="date imobIni" data-i="${i}" value="${fmtBR(it.ini)}" inputmode="numeric" title="Mude se a imobilização foi feita em outro dia"> <span class="why">(${it.de})</span> → completa em <b>${fmtBR(fim)}</b> · ${st}</div>`;
+    return `<div class="imob ${cls}">${imobIco()} <b>${esc(it.nome)}</b> — início <input class="date imobIni" data-i="${i}" value="${fmtBR(it.ini)}" inputmode="numeric" title="Mude se a imobilização foi feita em outro dia"> <span class="why">(${it.de})</span> → completa em <b>${fmtBR(fim)}</b> · ${st}</div>`;
   }).join("");
   box.querySelectorAll(".imobIni").forEach(inp=>inp.onchange=()=>{
     const it=IMOB_ITENS[+inp.dataset.i], m=inp.value.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
@@ -2616,6 +2631,109 @@ function ligar() {
 }
 window.SOTMONTAR = { lerPOI, montarTexto, abrir, st, ligar };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
+})();
+
+</script>
+<script>
+/* v125 — Atendimento do PS → 1º retorno no ambulatório (usuário, 09/12).
+   Ao colar no evoluidor um atendimento do PS (1ª linha "PS ORTOPEDIA"), aparece um aviso com 1 toque:
+   tira "PS ORTOPEDIA", monta o cabeçalho nD <diagnóstico do RX> (data do trauma), HMA, AP, a linha "Avalio paciente"
+   (o painel abre para tocar), o EF do PS para atualizar, a linha de RX do PS e só a CONDUTA FINAL (some o "CD: solicito
+   radiografias / reavalio após"). Contagem do serviço: dia do evento = 0. */
+(function(){
+  const $i=id=>document.getElementById(id);
+  const U=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();
+  const SEP=/^\s*(?:-{2,}|_{2,}|—+|={3,})\s*$/;
+  const CAB=/^\s*#?\s*(?:PS|PRONTO[ -]SOCORRO)\s+(?:DE\s+)?ORTOPEDIA\s*#?\s*$/i;
+  function detecta(t){ const l=String(t||"").split("\n").find(x=>x.trim()); return !!l && CAB.test(l); }
+  const isAP=l=>/^\s*-?\s*(COMORBIDADES?|CMB|MUC|MEDICA[CÇ](?:[ÃA]O|[ÕO]ES) EM USO|ALERGIAS?|CIRURGIAS|INTERNA[CÇ][ÕO]ES|H[ÁA]BITOS|ANTECEDENTES|AP)\b\s*[:\-]?/i.test(l)||/^\s*NEGA ALERGIAS/i.test(l);
+  const isEF=l=>/^\s*#?\s*(EXAME F[IÍ]SICO|EF)\b/i.test(l);
+  const isSeg=l=>/^\s*(MS[ED]|MI[ED]|MMSS|MMII|COLUNA|QUADRIL|PELVE|BACIA|COTOVELO|PUNHO|M[ÃA]O|JOELHO|TORNOZELO|P[ÉE]|OMBRO|CLAV[IÍ]CULA)\b[^:]{0,30}:/i.test(l);
+  const isCD=l=>/^\s*#?\s*(CD|CONDUTA)\b\s*:?\s*$|^\s*#?\s*(CD|CONDUTA)\s*:/i.test(l);
+  const isImg=l=>/^\s*(?:#?\s*)?(RADIOGRAFIAS?|RX|RAIO[ -]?X|TOMOGRAFIA|TC|RESSON[AÂ]NCIA|RNM)\b/i.test(l) && !/^\s*(SOLICIT|REAVAL)/i.test(l);
+  const isAss=l=>/^\s*(ASS\b|R[123]\b|DR\.?\s|DRA\.?\s)/i.test(l);
+  const p2=n=>String(n).padStart(2,"0");
+  const fmt=d=>p2(d.getUTCDate())+"/"+p2(d.getUTCMonth()+1)+"/"+d.getUTCFullYear();
+  function data(s,ref){
+    const m=String(s).match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/); if(!m) return null;
+    let y=m[3]?+m[3]:ref.getUTCFullYear(); if(y<100) y+=2000;
+    let d=new Date(Date.UTC(y,+m[2]-1,+m[1])); if(!m[3] && d-ref>7*864e5) d=new Date(Date.UTC(y-1,+m[2]-1,+m[1]));
+    return isNaN(d)?null:d;
+  }
+  function diagnostico(img){
+    const t=String(img||"").toUpperCase().replace(/^[#\s]*/,"");
+    let m=null; for(const r of [/SINA(?:L|IS) DE\s+(.+)$/,/(?:EVIDENCIANDO|MOSTRANDO|COMPAT[IÍ]VE(?:L|IS) COM)\s+(.+)$/,/\bCOM\s+(.+)$/]){ m=t.match(r); if(m) break; }
+    let dx=(m?m[1]:t.replace(/^(RADIOGRAFIAS?|RX|RAIO ?X)\s*(DE\s+\S+\s*)?[:\-]?\s*/,"")).replace(/[.\s]+$/,"");
+    dx=dx.replace(/ACROMIO ?CLAVICULAR/,"ACROMIOCLAVICULAR");
+    return dx;
+  }
+  /* texto do PS → texto do 1º retorno */
+  function converter(t,opc){
+    opc=opc||{}; const ref=opc.ref||new Date(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()));
+    let L=String(t||"").replace(/\r/g,"").split("\n");
+    while(L.length && !L[0].trim()) L.shift(); if(L.length && CAB.test(L[0])) L.shift();
+    // blocos: separadores e 2+ linhas em branco
+    const B=[]; let cur=[], brancos=0;
+    const fecha=()=>{ if(cur.some(x=>x.trim())) B.push(cur); cur=[]; };
+    for(const l of L){ if(SEP.test(l)){ fecha(); brancos=0; continue; } if(!l.trim()){ brancos++; if(brancos>=2) fecha(); continue; } brancos=0; cur.push(l.trim()); }
+    fecha();
+    const hma=[], ap=[], ef=[], img=[], cds=[], ass=[];
+    let alvo=null;
+    for(const b of B){
+      alvo=null; let cd=null;
+      for(const l of b){
+        if(cd && !isImg(l)){ (isAss(l)?ass:cd).push(l); continue; }
+        if(isCD(l)){ cd=[]; cds.push(cd); const r=l.replace(/^\s*#?\s*(CD|CONDUTA)\s*:?\s*/i,""); if(r) cd.push(r); continue; }
+        if(isImg(l)){ cd=null; img.push(l); continue; }
+        if(isAss(l)){ ass.push(l); continue; }
+        if(isAP(l)){ ap.push(l.replace(/^\s*-\s*/,"")); alvo=ap; continue; }
+        if(isEF(l)){ ef.push("EF: "+l.replace(/^\s*#?\s*(EXAME F[IÍ]SICO|EF)\s*:?\s*/i,"")); alvo=ef; continue; }
+        if(isSeg(l)){ ef.push(l); alvo=ef; continue; }
+        if(alvo===ef){ ef[ef.length-1]+=" "+l; continue; }   // TEC < 3 SEG quebrado na linha de baixo
+        if(alvo===ap){ ap.push(l.replace(/^\s*-\s*/,"")); continue; }
+        hma.push(l);
+      }
+    }
+    // só a conduta final (a última); o "CD: solicito radiografias / reavalio após" sai
+    const cdFinal=cds.length?cds[cds.length-1]:[];
+    const dx=img.length?diagnostico(img[img.length-1]):"";
+    let hTxt=hma.join(" ").replace(/^\s*HMA\s*:?\s*/i,"");
+    if(window.SOTFICHA&&SOTFICHA.hmaMolde) hTxt=SOTFICHA.hmaMolde(hTxt).replace(/\s*\n\s*/g," ");   // v90: sem "AVALIO PACIENTE NO PS ORTOPEDIA." e sem "HOJE"
+    const dTr=data(hTxt,ref), dPS=opc.dataPS?data(opc.dataPS,ref):dTr;
+    const dias=dTr?Math.round((ref-dTr)/864e5):null;
+    const O=[];
+    O.push((dias!=null?dias+"D ":"")+(dx||"___")+(dTr?" ("+fmt(dTr)+")":""));
+    O.push("---"); O.push("HMA: "+hTxt);
+    if(ap.length){ O.push("---"); O.push(...ap); }
+    const imob=(cdFinal.join(" ").match(/\b(VELPEAU|TIPOIA|TIPÓIA|TALA AP|TALA BOTA|GESSO|COLETE JEWETT|COLAR PHILADELPHIA)\b/i)||[])[1];
+    O.push("---"); O.push("AVALIO PACIENTE EM AMB ORTOPEDIA GESSO"+(imob?", EM USO DE "+U(imob).replace("TIPÓIA","TIPOIA")+" EM BOM ESTADO":"")+".");
+    O.push("---"); if(ef.length) O.push(...ef); else O.push("EF: ___");
+    if(img.length){ O.push("---"); img.forEach(l=>O.push("RX "+(dPS?fmt(dPS):"__/__/____")+" - "+diagnostico(l))); }
+    O.push("---"); O.push("CONDUTA"); O.push(...cdFinal); O.push(...ass);
+    return O.join("\n");
+  }
+  window.__PSRET={detecta,converter};
+
+  /* aviso de 1 toque no passo 1 */
+  const inp=$i("input"); if(!inp) return;
+  const bar=document.createElement("div"); bar.id="psRet"; bar.hidden=true;
+  bar.style.cssText="margin:8px 0;padding:10px 12px;border-radius:10px;background:#eef3fa;border-left:4px solid #1a5fb4;font-size:13.5px;line-height:1.6";
+  bar.innerHTML='<b>Parece um atendimento do PS.</b> Montar o 1º retorno no ambulatório? <label style="white-space:nowrap">Data do PS (RX) <input id="psRetData" class="date" inputmode="numeric" placeholder="dd/mm/aaaa" style="width:110px;min-height:34px"></label> <button id="psRetOk" class="primary" style="min-height:44px">Montar 1º retorno</button> <button id="psRetNao" style="min-height:44px">Não</button>';
+  inp.before(bar);
+  let recusado="";
+  function olha(){
+    const t=inp.value, sim=detecta(t)&&t!==recusado; bar.hidden=!sim;
+    if(sim && !$i("psRetData").value){ const ref=refData(); const d=data(t.replace(/^[^\n]*\n/,""),ref); if(d) $i("psRetData").value=fmt(d); }
+  }
+  function refData(){ try{ const d=parseBR($i("evalDate").value); if(d) return d; }catch(e){} const n=new Date(); return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())); }
+  inp.addEventListener("input",olha); inp.addEventListener("paste",()=>setTimeout(olha,0)); setTimeout(olha,300);
+  $i("psRetNao").onclick=()=>{ recusado=inp.value; bar.hidden=true; };
+  $i("psRetOk").onclick=()=>{
+    inp.value=converter(inp.value,{ref:refData(),dataPS:$i("psRetData").value}); bar.hidden=true;
+    inp.dispatchEvent(new Event("input"));
+    const s=$i("sex"); if(s && /ACOMPANHADA|PACIENTE DO SEXO FEMININO|\bFEMININ/i.test(inp.value)) s.value="f";
+    const b=$i("btnAval1"); if(b) b.click();   // painel do Avalio já marcado (local + imobilização) para completar por toques
+  };
 })();
 
 </script>

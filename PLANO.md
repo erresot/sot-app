@@ -1,10 +1,12 @@
 # PLANO — SOT APP
 
-Situação em **07/12/2026 — v123 publicada (achados novos nas Condutas do PS)**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **09/12/2026 — v124 e v125 publicadas (evoluidor: retorno ≠ tempo de gesso; copiar direto; PS → 1º retorno)**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
 **✅ 07/12/2026: o usuário testou tudo desta lista (v88 a v120) — "ok testado".** A v121 também foi considerada testada pelo usuário (07/12).
+- [ ] **v125:** evoluidor do ambulatório — colar atendimento do PS → "Montar 1º retorno" (cabeçalho, HMA, AP, Avalio, EF, RX, só a conduta final).
+- [ ] **v124:** evoluidor — "GESSO 4F EM 7 DIAS" não aparece mais como prazo de gesso (é retorno); TALA 3-4 SEMANAS continua; "Copiar evolução" copia direto, sem a trava de campos não revisados.
 - [ ] **v123:** achados novos nas Condutas (epifisiólise, periprotética, cuboide/cuneiforme, Hill-Sachs, Pipkin).
 - [ ] **v122:** revisão de ATQ — cefazolina, escolha de culturas no intraoperatório e aviso; Pós-op com trava com ATB 7 dias.
 - [x] **v121:** contagem "nD" de fratura/internação/genérico com o dia do evento = 0 (avisos de concordância nas evoluções antigas escritas com D1).

@@ -1,5 +1,23 @@
 # CHANGELOG — SOT APP
 
+## v125 (09/12) — Evoluidor do ambulatório: atendimento do PS vira o 1º retorno com 1 toque
+- **Pedido do usuário (09/12), modelo confirmado:** ao colar um atendimento que começa com "PS ORTOPEDIA", aparece o aviso "Parece um atendimento do PS" com a **data do PS** (para a linha de RX; vem a 1ª data do texto, editável) e o botão **Montar 1º retorno**. Monta:
+  - cabeçalho `nD <diagnóstico do RX> (data do trauma)` — dia do trauma = 0; sem RX fica `___` para preencher;
+  - `HMA:` com o relato do PS (sem "PS ORTOPEDIA", sem "AVALIO PACIENTE NO PS ORTOPEDIA" e sem "HOJE", regra v90);
+  - AP sem os tracinhos; linha `AVALIO PACIENTE EM AMB ORTOPEDIA GESSO, EM USO DE <imobilização da conduta> EM BOM ESTADO.` e o painel do Avalio abre para completar por toques;
+  - EF do PS (linha quebrada, como "TEC < 3 SEG", volta para a linha do segmento) para atualizar;
+  - `RX <data do PS> - <diagnóstico>` (o "+ RX de hoje" copia esse formato);
+  - **só a conduta final** (some o "CD: SOLICITO RADIOGRAFIAS / REAVALIO APÓS") + assinatura.
+- "Não" esconde o aviso para aquele texto. Código em `src/evo/ps-retorno.js` (`window.__PSRET.converter`).
+- Teste novo `t_psret125` (14), com texto fictício.
+
+## v124 (09/12) — Evoluidor: "GESSO 4F EM 7 DIAS" é retorno, não tempo de gesso; copiar direto
+- **Correção do usuário (09/12):** "esse GESSO 4F EM 7 DIAS não é tempo de gesso, é o retorno no ambulatório".
+- O quadro do prazo da imobilização não conta mais prazo escrito como "EM N DIAS/SEMANAS" nem prazo que venha depois de RETORNO, REAVALIAÇÃO, CONTROLE, RX, CONSULTA ou AMBULATÓRIO. Se a mesma linha tiver o tempo verdadeiro ("GESSO…, RETORNO EM 7 DIAS, MANTER POR 6 SEMANAS"), conta esse. "TALA METÁLICA 3-4 SEMANAS" continua igual.
+- O ícone do quadro (aparecia como um quadradinho no computador) virou o ícone SVG do app (gesso).
+- **Copiar evolução sem trava (usuário, 09/12: "essa trava pra copiar precisando confirmar atrapalha muito"):** o botão (e Ctrl+Enter) copia na hora, mesmo com campos não revisados; o aviso vira só o recado "Copiado ✓ · N campo(s) não revisado(s)". Os botões "Copiar mesmo assim"/"Voltar e revisar" continuam no código, sem uso.
+- Teste novo `t_imob124` (8).
+
 ## v123 (08/12) — Achados novos nas Condutas do PS
 - **Conferido com o usuário (08/12):** quadril — **EPIFISIÓLISE PROXIMAL DO FÊMUR** (cirurgia sugerida "FIXAÇÃO IN SITU DA EPÍFISE FEMORAL PROXIMAL"), **FRATURA PERIPROTÉTICA DE QUADRIL**, **FRATURA-LUXAÇÃO DE QUADRIL (PIPKIN)**; joelho — **FRATURA PERIPROTÉTICA DE JOELHO**; pé — **FRATURA DE CUBOIDE**, **FRATURA DE CUNEIFORME**; ombro — **LESÃO DE HILL-SACHS**.
 - Periprotética: cirurgia sugerida "OSTEOSSÍNTESE OU REVISÃO DE ARTROPLASTIA (DEFINIR COM O ASSISTENTE)"; o desfecho fica à escolha (internar ou voltar no dia da cirurgia — os dois já existem nas Condutas).
