@@ -1,10 +1,11 @@
 # PLANO — SOT APP
 
-Situação em **07/12/2026 — v122 publicada (revisão de ATQ com cefazolina e cultura no intraoperatório)**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **07/12/2026 — v123 publicada (achados novos nas Condutas do PS)**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
 **✅ 07/12/2026: o usuário testou tudo desta lista (v88 a v120) — "ok testado".** A v121 também foi considerada testada pelo usuário (07/12).
+- [ ] **v123:** achados novos nas Condutas (epifisiólise, periprotética, cuboide/cuneiforme, Hill-Sachs, Pipkin).
 - [ ] **v122:** revisão de ATQ — cefazolina, escolha de culturas no intraoperatório e aviso; Pós-op com trava com ATB 7 dias.
 - [x] **v121:** contagem "nD" de fratura/internação/genérico com o dia do evento = 0 (avisos de concordância nas evoluções antigas escritas com D1).
 
@@ -178,7 +179,7 @@ Tudo da v88 à v102 está publicado e espera o uso real. Anotar o que falhar e t
   - **por caso** (lista de 26: internação, politrauma, coluna, redução/imobilização, alta, fluxo do plantão; ★ das fichas reais: fêmur proximal, exposta, tornozelo/pilão, politrauma, coluna, rádio distal, antebraço, pé);
   - **por região** (~16 modelos: a região prepara anamnese + exame; o achado da lista de 93 das Condutas decide a conduta — ex.: tornozelo · maléolo lateral → alta com bota; bimaleolar/pilão → internação).
   - Sugestão: por região + 3–5 atalhos dos casos mais comuns. Antes de fazer: revisar com o usuário a conduta típica de cada achado (quadril, tornozelo, punho, coluna primeiro).
-- Achados que faltam na lista das Condutas (vistos nas fichas reais; conferido 01/12: continuam faltando — cuboide e cuneiformes só existem como ponto de dor no Exame): epifisiólise, fratura periprotética, cuboide/cuneiformes, Hill-Sachs/cabeça do úmero, Pipkin.
+- ✅ **v123 (08/12):** achados que faltavam nas Condutas — epifisiólise, periprotética (quadril/joelho), cuboide, cuneiforme, Hill-Sachs, Pipkin. (Antes:) epifisiólise, fratura periprotética, cuboide/cuneiformes, Hill-Sachs/cabeça do úmero, Pipkin.
 
 ### ~~Descrição Cirúrgica — pontos clínicos (problema 12)~~ — ✅ v111 (decidido com o usuário em 01/12)
 - Cefazolina vale para tudo (postergado só em infecção/cultura específica); periprotética do ombro → cefazolina; revisões de ATQ: cefazolina padrão, cultura decidida no intraoperatório, ATB 7 dias na alta (decidido 07/12, v122). Halo: antissepsia dos pinos, sem time-out, exame neurológico antes. Lateralidade da coluna: fica como está (depende). Pseudartrose/tipoia: imobilização saiu da descrição (é da programação pós-op). C1-C2: as duas opções de parafuso. Garrote "não se aplica" e "quando não usa, não cita".

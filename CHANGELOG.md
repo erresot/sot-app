@@ -1,5 +1,11 @@
 # CHANGELOG — SOT APP
 
+## v123 (08/12) — Achados novos nas Condutas do PS
+- **Conferido com o usuário (08/12):** quadril — **EPIFISIÓLISE PROXIMAL DO FÊMUR** (cirurgia sugerida "FIXAÇÃO IN SITU DA EPÍFISE FEMORAL PROXIMAL"), **FRATURA PERIPROTÉTICA DE QUADRIL**, **FRATURA-LUXAÇÃO DE QUADRIL (PIPKIN)**; joelho — **FRATURA PERIPROTÉTICA DE JOELHO**; pé — **FRATURA DE CUBOIDE**, **FRATURA DE CUNEIFORME**; ombro — **LESÃO DE HILL-SACHS**.
+- Periprotética: cirurgia sugerida "OSTEOSSÍNTESE OU REVISÃO DE ARTROPLASTIA (DEFINIR COM O ASSISTENTE)"; o desfecho fica à escolha (internar ou voltar no dia da cirurgia — os dois já existem nas Condutas).
+- As regiões reconhecem os nomes novos (cuboide/cuneiforme → pé; Hill-Sachs → ombro; "proximal do fêmur"/Pipkin → quadril).
+- Teste novo `t_ach123` (7).
+
 ## v122 (08/12) — Revisão de ATQ: cefazolina padrão; cultura decidida no intraoperatório
 - **Decisão do usuário (07/12):** "o padrão é cefazolina; na alta ATB 7 dias; exceções para cirurgias que envolvem coleta de cultura — a coleta (cultura, anatomopatológico) pode ser decidida no intraoperatório".
 - **Descrição Cirúrgica — revisão de ATQ (soltura/instabilidade/desgaste) e revisão por fratura periprotética:** antibiótico padrão = cefazolina na indução (antes "postergado"). Nova escolha **"Culturas (decidir no intraoperatório)"**: sem coleta (padrão) · 5 amostras · 3 amostras, "com antibiótico após a coleta". O material de cultura não entra mais sozinho em "Material enviado para exame". Se marcar coleta e o ATB estiver na indução, a verificação avisa para conferir ("postergado até a coleta").

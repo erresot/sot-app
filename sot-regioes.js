@@ -12,18 +12,18 @@ var C = [
   { k: 'toracica', n: 'COLUNA TORÁCICA', g: 'f', seg: 'COLUNA', lat: false, re: /COLUNA TORACICA|\bTORACICA\b/ },
   { k: 'lombar', n: 'COLUNA LOMBAR', g: 'f', seg: 'COLUNA', lat: false, re: /COLUNA LOMBAR|\bLOMBAR\b/ },
   { k: 'pelve', n: 'BACIA', g: 'f', seg: 'MMII', lat: false, e: 'bacia', enf: 'pelve', re: /\bBACIA\b|\bPELVE\b/ },
-  { k: 'ombro', n: 'OMBRO', g: 'm', seg: 'MMSS', lat: true, re: /\bOMBRO\b|CLAVICULA|ESCAPULA/ },
+  { k: 'ombro', n: 'OMBRO', g: 'm', seg: 'MMSS', lat: true, re: /\bOMBRO\b|CLAVICULA|ESCAPULA|HILL[\s-]*SACHS/ },
   { k: 'braco', n: 'BRAÇO', g: 'm', seg: 'MMSS', lat: true, re: /\bBRACO\b|\bUMERO\b(?! PROXIMAL| DISTAL)/ },
   { k: 'cotovelo', n: 'COTOVELO', g: 'm', seg: 'MMSS', lat: true, re: /\bCOTOVELO\b/ },
   { k: 'antebraco', n: 'ANTEBRAÇO', g: 'm', seg: 'MMSS', lat: true, re: /\bANTEBRACO\b/ },
   { k: 'punho', n: 'PUNHO', g: 'm', seg: 'MMSS', lat: true, re: /\bPUNHO\b|RADIO DISTAL/ },
   { k: 'mao', n: 'MÃO', g: 'f', seg: 'MMSS', lat: true, re: /\bMAO\b|\bDEDOS? DA MAO\b|METACARP|FALANGE/ },
-  { k: 'quadril', n: 'QUADRIL', g: 'm', seg: 'MMII', lat: true, re: /\bQUADRIL\b|FEMUR PROXIMAL|COLO DO FEMUR|TRANSTROCANT/ },
+  { k: 'quadril', n: 'QUADRIL', g: 'm', seg: 'MMII', lat: true, re: /\bQUADRIL\b|FEMUR PROXIMAL|COLO DO FEMUR|TRANSTROCANT|PROXIMAL DO FEMUR|PIPKIN/ },
   { k: 'coxa', n: 'COXA', g: 'f', seg: 'MMII', lat: true, re: /\bCOXA\b|DIAFISE DO FEMUR/ },
   { k: 'joelho', n: 'JOELHO', g: 'm', seg: 'MMII', lat: true, re: /\bJOELHO\b|\bPATELA\b|PLATO TIBIAL/ },
   { k: 'perna', n: 'PERNA', g: 'f', seg: 'MMII', lat: true, re: /\bPERNA\b|DIAFISE DA TIBIA/ },
   { k: 'tornozelo', n: 'TORNOZELO', g: 'm', seg: 'MMII', lat: true, re: /\bTORNOZELO\b|MALEOL/ },
-  { k: 'pe', n: 'PÉ', g: 'm', seg: 'MMII', lat: true, e: 'pe_medio', re: /\bPES?\b|\bHALUX\b|CALCANEO|METATARS/ }
+  { k: 'pe', n: 'PÉ', g: 'm', seg: 'MMII', lat: true, e: 'pe_medio', re: /\bPES?\b|\bHALUX\b|CALCANEO|METATARS|CUBOIDE|CUNEIFORME/ }
 ];
 var POR = {}; C.forEach(function (r) { POR[r.k] = r; });
 // Anamnese (igual à lista que estava na anamnese.html)
