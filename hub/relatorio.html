@@ -544,11 +544,8 @@ function renderPreview(){
 function plainText(){
   const v = getVals();
   const lines = [];
-  lines.push("SECRETARIA DE ESTADO DA SAÚDE");
-  lines.push("Hospital das Clínicas da Faculdade de Medicina de Marília");
-  lines.push("HCFAMEMA");
-  lines.push("RELATÓRIO");
-  lines.push("");
+  // v126 (usuário, 10/12): "Copiar texto" leva só o que vem abaixo de RELATÓRIO — o cabeçalho
+  // (Secretaria / Hospital / HCFAMEMA / RELATÓRIO) fica só na folha impressa
   lines.push(`O paciente ${v.nome || "[nome do paciente]"}, Registro Hospitalar nº ${v.registro || "[nº registro]"}, foi atendido neste Hospital das Clínicas, na especialidade de Ortopedia e traumatologia em ${fmtDateCurta(v.dataAtendimento) || "[data do atendimento]"}, devido CID: ${v.cid || "[cid]"} - ${v.descCid || "[descrição do cid]"}.`);
   lines.push("");
   lines.push(`Submetido aos exames ${joinComE(exames) || "[exames realizados]"}, tendo como resultado ${v.resultadoExames || "[resultado dos exames]"}.`);

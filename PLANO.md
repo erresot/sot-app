@@ -1,10 +1,11 @@
 # PLANO — SOT APP
 
-Situação em **09/12/2026 — v124 e v125 publicadas (evoluidor: retorno ≠ tempo de gesso; copiar direto; PS → 1º retorno)**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **10/12/2026 — v126 publicada (Relatório: copiar sem o cabeçalho; RX de hoje sem achado repetido); v125 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
 **✅ 07/12/2026: o usuário testou tudo desta lista (v88 a v120) — "ok testado".** A v121 também foi considerada testada pelo usuário (07/12).
+- [ ] **v126:** Relatório — "Copiar texto" começa em "O paciente…" (sem o cabeçalho); evoluidor — "+ RX de hoje" troca o achado ("09/12/26: MANTENDO PADRÃO", sem repetir o antigo).
 - [ ] **v125:** evoluidor do ambulatório — colar atendimento do PS → "Montar 1º retorno" (cabeçalho, HMA, AP, Avalio, EF, RX, só a conduta final).
 - [ ] **v124:** evoluidor — "GESSO 4F EM 7 DIAS" não aparece mais como prazo de gesso (é retorno); TALA 3-4 SEMANAS continua; "Copiar evolução" copia direto, sem a trava de campos não revisados.
 - [ ] **v123:** achados novos nas Condutas (epifisiólise, periprotética, cuboide/cuneiforme, Hill-Sachs, Pipkin).

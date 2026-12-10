@@ -1,5 +1,10 @@
 # CHANGELOG — SOT APP
 
+## v126 (10/12) — Relatório: copiar só o que vem abaixo de "RELATÓRIO"; "+ RX de hoje" sem achado repetido
+- **Correção do usuário (10/12):** "quando aperto copiar texto é pra copiar apenas abaixo de relatório". O "Copiar texto do relatório" não leva mais o cabeçalho (SECRETARIA DE ESTADO DA SAÚDE / Hospital das Clínicas… / HCFAMEMA / RELATÓRIO); começa em "O paciente…" e vai até "Assinatura e Carimbo". A folha impressa continua com o cabeçalho.
+- **Evoluidor — "+ RX de hoje" (usuário, 10/12: "apenas MANTENDO PADRÃO"):** com a última linha "RX CONTROLE 18/11/26:MANTEM PADRÃO" saía "09/12/26 MANTENDO PADRAO:MANTEM PADRÃO". Agora o achado novo **substitui** o antigo: "RX CONTROLE 09/12/26: MANTENDO PADRÃO". Reconhece também "MANTEM/MANTÉM/MATEM PADRÃO"; depois de ":" ou "-" troca só o achado e mantém o que vem depois (" - VISUALIZADO POR DR …").
+- Testes novos `t_relat126` (6) e `t_rx126` (7).
+
 ## v125 (09/12) — Evoluidor do ambulatório: atendimento do PS vira o 1º retorno com 1 toque
 - **Pedido do usuário (09/12), modelo confirmado:** ao colar um atendimento que começa com "PS ORTOPEDIA", aparece o aviso "Parece um atendimento do PS" com a **data do PS** (para a linha de RX; vem a 1ª data do texto, editável) e o botão **Montar 1º retorno**. Monta:
   - cabeçalho `nD <diagnóstico do RX> (data do trauma)` — dia do trauma = 0; sem RX fica `___` para preencher;

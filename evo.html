@@ -915,13 +915,17 @@ function inicioRelato(text){
 }
 /* v119 (3): a linha nova copia o jeito da última ("RX CONTROLE 23/11 - MANTENDO PADRAO - VISUALIZADO POR DR. X"),
    trocando a data (mesmo formato, com ou sem ano) e o achado */
-const RX_ACH=/MANTENDO PADR[AÃ]O(?: POI)?|PADR[AÃ]O (?:IN)?SATISFAT[OÓ]RIO|SEM ALTERA[CÇ][OÕ]ES EM RELA[CÇ][AÃ]O AO ANTERIOR|PERDA DE REDU[CÇ][AÃ]O|SOLTURA DE MATERIAL DE S[IÍ]NTESE|CONSOLIDA[CÇ][AÃ]O EM CURSO/i;
+const RX_ACH=/MANTENDO PADR[AÃ]O(?: POI)?|MAN?T[EÉ]M(?: O)? PADR[AÃ]O|PADR[AÃ]O (?:IN)?SATISFAT[OÓ]RIO|SEM ALTERA[CÇ][OÕ]ES EM RELA[CÇ][AÃ]O AO ANTERIOR|PERDA DE REDU[CÇ][AÃ]O|SOLTURA DE MATERIAL DE S[IÍ]NTESE|CONSOLIDA[CÇ][AÃ]O EM CURSO/i;
 function rxNoModelo(s,o){
   const t=s.tpl||"", m=t.match(/(\d{1,2})\/(\d{1,2})(\/\d{2,4})?/);
   if(!m) return s.date+" "+o;
   const [d,mo,y]=s.date.split("/"); const nd=m[3]? (m[3].length===3? d+"/"+mo+"/"+y.slice(2) : d+"/"+mo+"/"+y) : d+"/"+mo;
   let L=t.slice(0,m.index)+nd+t.slice(m.index+m[0].length);
-  L = RX_ACH.test(L) ? L.replace(RX_ACH, s.upper?o.toUpperCase():o) : L.replace(nd, nd+" "+o);
+  // v126 (usuário, 10/12): o achado novo SUBSTITUI o antigo — "18/11/26:MANTEM PADRÃO" → "09/12/26: MANTENDO PADRÃO" (nunca os dois)
+  const O=s.upper?o.toUpperCase():o, i=L.indexOf(nd)+nd.length, resto=L.slice(i), sep=resto.match(/^\s*[:\-–]\s*/);
+  if(RX_ACH.test(resto)) L=L.slice(0,i)+resto.replace(RX_ACH,O).replace(/^\s*:\s*/,": ");
+  else if(sep && resto.slice(sep[0].length).trim()){ const r2=resto.slice(sep[0].length), k=r2.search(/\s[-–]\s/); L=L.slice(0,i)+sep[0].replace(/:\s*$/,": ")+O+(k>=0?r2.slice(k):""); }
+  else L=L.slice(0,i)+(sep?sep[0].replace(/:\s*$/,": "):" ")+O+resto.slice(sep?sep[0].length:0);
   return L;
 }
 function dataCirurgia(text){
