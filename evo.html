@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script src="sot-trava.js"></script><script src="sot-gestos.js"></script><script src="sot-frases.js"></script><script src="sot-retorno.js"></script><script src="sot-base.js"></script><script src="sot-icones.js"></script><script src="sot-datas.js"></script><script>window.__EMBED=true;window.__AMBMODO=/[?&]modo=amb\b/.test(location.search)</script><script src="sot-campos.js"></script>
+<head><script src="sot-trava.js"></script><script src="sot-gestos.js"></script><script src="sot-frases.js"></script><script src="sot-retorno.js"></script><script src="sot-base.js"></script><script src="sot-icones.js"></script><script src="sot-datas.js"></script><script>window.__EMBED=true;window.__AMBMODO=/[?&]modo=amb\b/.test(location.search)</script><script src="sot-campos.js"></script><script src="sot-orto.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evolução Diária — Atualizador</title>
@@ -497,33 +497,9 @@ const STEMS = new Set(["acordad","sonolent","sedad","lucid","orientad","desorien
 const FEM_MARKERS = /\b(SRA|SENHORA|GESTANTE|PU[ÉE]RPERA)\b/gi;
 
 /* ---------- Ortografia ---------- */
-const ACCENT_FIX = Object.fromEntries(("saida:saída,flogisticos:flogísticos,flogistico:flogístico,flogisticas:flogísticas,lucido:lúcido,lucida:lúcida,fisico:físico,"+
- "cirurgica:cirúrgica,cirurgico:cirúrgico,propria:própria,femur:fêmur,umero:úmero,tibia:tíbia,fibula:fíbula,clavicula:clavícula,escapula:escápula,"+
- "calcaneo:calcâneo,acetabulo:acetábulo,maleolo:maléolo,olecrano:olécrano,integros:íntegros,integro:íntegro,integra:íntegra,integras:íntegras,"+
- "deiscencias:deiscências,deiscencia:deiscência,algicas:álgicas,algica:álgica,espontanea:espontânea,operatorio:operatório,operatoria:operatória,"+
- "profilatica:profilática,necessario:necessário,ortopedico:ortopédico,ortopedica:ortopédica,ambulatorio:ambulatório,diaria:diária,diario:diário,"+
- "medicas:médicas,medico:médico,medica:médica,hematica:hemática,hematico:hemático,periferica:periférica,simetricos:simétricos,estavel:estável,"+
- "instavel:instável,deficit:déficit,deficits:déficits,analgesico:analgésico,antibiotico:antibiótico,hipotese:hipótese,diagnostico:diagnóstico,"+
- "pessimo:péssimo,gluteo:glúteo,osseo:ósseo,ossea:óssea,decubito:decúbito,palpaveis:palpáveis,palpavel:palpável,suropodalica:suropodálica,"+
- "suropodalico:suropodálico,inguinopodalica:inguinopodálica,inguinopodalico:inguinopodálico,pelvipodalico:pelvipodálico,auxilio:auxílio,"+
- "osteossintese:osteossíntese,artroplastia:artroplastia,proximal:proximal,radiografia:radiografia,exposicao:exposição,reducao:redução,"+
- "orientacoes:orientações,secrecao:secreção,regiao:região,lesao:lesão,lesoes:lesões,pressao:pressão,palpacao:palpação,conservacao:conservação,"+
- "eliminacoes:eliminações,evacuacoes:evacuações,evacuacao:evacuação,internacao:internação,aceitacao:aceitação,imobilizacao:imobilização,"+
- "realizacao:realização,movimentacao:movimentação,obstetrico:obstétrico,clinico:clínico,clinica:clínica,cronico:crônico,cronica:crônica,"+
- "hemodinamico:hemodinâmico,neurologico:neurológico,patologico:patológico,polegar:polegar,trocanterica:trocantérica,diafise:diáfise,"+
- "diafisaria:diafisária,epifise:epífise,metafise:metáfise,metafisaria:metafisária,fisaria:fisária,radio:rádio,ulna:ulna,tornozelo:tornozelo,"+
- "pe:pé,maos:mãos,mao:mão,joelho:joelho,quadril:quadril,coluna:coluna,vertebra:vértebra,vertebras:vértebras,lombar:lombar,toracica:torácica,"+
- "toracico:torácico,cervical:cervical,sacral:sacral,periodo:período,noturno:noturno,voce:você,agua:água,proxima:próxima,proximo:próximo,"+
- "util:útil,inicio:início,termino:término,obito:óbito,cateter:cateter,silicone:silicone,ate:até,apos:após,ja:já,tambem:também,nao:não,sao:são,"+
- "membros:membros,saidas:saídas,flictena:flictena,equimotico:equimótico,hiperemico:hiperêmico,eritematoso:eritematoso,purulento:purulento")
- .split(",").map(p=>p.split(":")).filter(([a,b])=>a!==b));
-// "radio" e "pe" são ambíguos fora de contexto ortopédico; ficam como sugestão
-const TYPOS = {/* v118: erros que se repetem nos atendimentos reais (07/12) */ vizualizada:"visualizada",vizualizado:"visualizado",vizualizadas:"visualizadas",vizualizados:"visualizados",preserado:"preservado",preserada:"preservada",demias:"demais",interocrrencias:"intercorrências",orietacoes:"orientações",orietacao:"orientação",cinte:"ciente",adequadro:"adequado",deficitis:"déficits",cotevelo:"cotovelo",esquedo:"esquerdo",esqueda:"esquerda",alteracos:"alterações",sensistivas:"sensitivas",sensistiva:"sensitiva",
-  mobildiade:"mobilidade",mobilidae:"mobilidade",ampliude:"amplitude",amplitue:"amplitude",reavaaliacao:"reavaliação",
-  philadelphiaa:"Philadelphia",filadelfia:"Philadelphia",kisschner:"Kirschner",kischner:"Kirschner",kirchner:"Kirschner",kirshner:"Kirschner",
-  kirschiner:"Kirschner",kirchiner:"Kirschner",shanz:"Schanz",schans:"Schanz",chanz:"Schanz",shantz:"Schanz",jewet:"Jewett",juett:"Jewett",
-  velpo:"Velpeau",velpeu:"Velpeau",sarmento:"Sarmiento",portovaque:"Portovac",flogistcos:"flogísticos",deicencia:"deiscência",deicencias:"deiscências",
-  descencia:"deiscência",queixsa:"queixas",queixsas:"queixas",proximala:"proximal",eupineico:"eupneico",eupineica:"eupneica",hemodinamicamenta:"hemodinamicamente",orientao:"orientado",enfermria:"enfermaria"};
+/* v128: listas movidas para o motor sot-orto.js (também usado pelo Realizador de Relatórios) */
+const ACCENT_FIX = SOTORTO.ACCENT_FIX;
+const TYPOS = SOTORTO.TYPOS;
 
 /* =====================================================================
    UTILIDADES
@@ -3394,6 +3370,16 @@ if(window.SOTGESTOS) SOTGESTOS.aoVoltar(function(){
    box.appendChild(d); });
   document.getElementById("avalPrev").textContent=texto();
  }
+ /* v127 (usuário, 11/12): sem linha "AVALIO" o botão não inseria nada quando o exame vinha como "# EF" (só achava "EF"/"EXAME"/"# EXAME").
+    Agora: antes do exame físico (# EF, EF:, EXAME FÍSICO, AO EXAME); senão antes da 1ª seção de RX/conduta; senão no fim. Sempre insere. */
+ function semLinha(t,nova){
+  const lin=t.split("\n"); let i=lin.findIndex(l=>/^\s*#?\s*(?:EF\b|EXAME\b|AO EXAME\b)/i.test(l));
+  if(i<0) i=lin.findIndex(l=>/^\s*#?\s*(?:RADIOGRAFIA|RX\b|CD\s*:|CONDUTA\b)/i.test(l));
+  if(i<0) return t.replace(/\s*$/,"")+"\n---\n"+nova;
+  const sepAntes = i>0 && /^\s*(?:-{3,}|_{3,})\s*$/.test(lin[i-1]);
+  lin.splice(i,0,...(sepAntes?[nova,"---"]:["---",nova,"---"]));
+  return lin.join("\n");
+ }
  let doPasso1=false;
  const abrir=p1=>{ doPasso1=p1; if(p1) SRC=document.getElementById("input").value; lerLinha(); desenha(); document.getElementById("avalHint").textContent=p1?"":"Trocar a linha refaz a análise: o que já foi revisado volta a ficar pendente. Dica: monte a linha logo no passo 1, antes de analisar."; document.getElementById("avalBox").hidden=false; };
  document.getElementById("btnAval").onclick=()=>abrir(false);
@@ -3401,7 +3387,7 @@ if(window.SOTGESTOS) SOTGESTOS.aoVoltar(function(){
  document.getElementById("avalX").onclick=()=>{ document.getElementById("avalBox").hidden=true; };
  document.getElementById("avalOk").onclick=()=>{
   const inp=document.getElementById("input"); const t=inp.value, m=t.match(RE_L), nova=texto();
-  inp.value = m ? t.slice(0,m.index)+nova+t.slice(m.index+m[0].length) : t.replace(/\n(?=\s*(?:EF|EXAME|#\s*EXAME))/i,"\n"+nova+"\n---\n");
+  inp.value = m ? t.slice(0,m.index)+nova+t.slice(m.index+m[0].length) : semLinha(t,nova);
   document.getElementById("avalBox").hidden=true; if(!doPasso1) document.getElementById("btnAnalyze").click();
  };
 })();

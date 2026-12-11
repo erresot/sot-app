@@ -1,5 +1,22 @@
 # CHANGELOG — SOT APP
 
+## v128 (11/12) — Relatório: corretor ortográfico e ajuste de maiúsculas
+- **Pedido do usuário (11/12):** no Realizador de Relatórios, ao sair de cada campo de texto (resultado dos exames, procedimento, conduta, descrição do CID):
+  - acentos e erros de digitação (mesmas listas do evoluidor) + terminações que sempre levam acento (-ção/-ções, -são, -xão, -ório, -ário): "REAVALIACAO" → "reavaliação";
+  - crase: "a esquerda/a direita" → "à esquerda/à direita";
+  - texto digitado em CAIXA ALTA vira normal com a 1ª letra (e início de frase) maiúscula; siglas (RX, LPFM, ATB, DHS…) e nomes (Kirschner, Velpeau…) ficam;
+  - sem ponto no fim (o relatório já põe — acabou o "laboratoriais ..");
+  - aparece "✓ Corrigido: … · desfazer"; depois de desfeito, o campo não é corrigido de novo até ser editado.
+  - Nome do paciente: maiúsculas e espaços duplos tirados. Exame adicionado: minúsculas (fica no meio da frase). Corretor do navegador (sublinhado vermelho) ligado em pt-BR.
+- **Motor novo `sot-orto.js`** (raiz, no ESSENCIAL do `sw.js`): as listas ACCENT_FIX e TYPOS saíram do `evo.html` para o motor (mesmo conteúdo); o evoluidor passa a lê-las dali.
+- O aviso entra um instante depois de sair do campo, para não empurrar a página e fazer o clique seguinte (ex.: "Novo paciente") cair fora do botão.
+- Teste novo `t_orto128` (14).
+
+## v127 (11/12) — Evoluidor: "Montar Avalio" sempre insere a linha; Relatório com "↺ Novo paciente"
+- **Correção do usuário (11/12, "não conseguiu jogar"):** sem linha "AVALIO PACIENTE…" no texto, o botão só sabia inserir antes de "EF"/"EXAME"/"# EXAME" — com o exame escrito "# EF" não inseria nada. Agora insere antes do exame físico (# EF, EF:, EXAME FÍSICO, AO EXAME); sem exame, antes da radiografia/conduta; sem nada disso, no fim. Aproveita o separador que já existe ("-----") e põe "---" antes do exame.
+- **Relatório (pedido do usuário):** botão "↺ Novo paciente" ao lado de Imprimir — limpa todos os campos, volta exames para "físico" e "de imagem", 1 internação vazia, emissão = hoje. A data de emissão padrão passa a usar a data local (antes, depois das 21 h, vinha o dia seguinte).
+- Teste novo `t_v127` (8).
+
 ## v126 (10/12) — Relatório: copiar só o que vem abaixo de "RELATÓRIO"; "+ RX de hoje" sem achado repetido
 - **Correção do usuário (10/12):** "quando aperto copiar texto é pra copiar apenas abaixo de relatório". O "Copiar texto do relatório" não leva mais o cabeçalho (SECRETARIA DE ESTADO DA SAÚDE / Hospital das Clínicas… / HCFAMEMA / RELATÓRIO); começa em "O paciente…" e vai até "Assinatura e Carimbo". A folha impressa continua com o cabeçalho.
 - **Evoluidor — "+ RX de hoje" (usuário, 10/12: "apenas MANTENDO PADRÃO"):** com a última linha "RX CONTROLE 18/11/26:MANTEM PADRÃO" saía "09/12/26 MANTENDO PADRAO:MANTEM PADRÃO". Agora o achado novo **substitui** o antigo: "RX CONTROLE 09/12/26: MANTENDO PADRÃO". Reconhece também "MANTEM/MANTÉM/MATEM PADRÃO"; depois de ":" ou "-" troca só o achado e mantém o que vem depois (" - VISUALIZADO POR DR …").

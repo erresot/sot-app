@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="sot-serif sot-folha" data-barra-copiar="#copyBtn">
-<head><script src="../sot-trava.js"></script><script src="../sot-gestos.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-barra.js"></script><script src="../sot-datas.js"></script>
+<head><script src="../sot-trava.js"></script><script src="../sot-gestos.js"></script><script src="../sot-base.js"></script><script src="../sot-icones.js"></script><script src="../sot-barra.js"></script><script src="../sot-datas.js"></script><script src="../sot-orto.js"></script>
 <meta charset="UTF-8">
 <title>Gerador de Relatório - Ortopedia HCFAMEMA</title>
 <!-- Powered by Fernando G. -->
@@ -285,6 +285,9 @@
     .sheet{box-shadow:none;max-width:none;padding:0;}
     body{background:#fff;}
   }
+  /* v128: corretor */
+  .orto-msg{font-size:12px;line-height:1.5;color:#2e6b3a;margin:-4px 0 8px;}
+  .orto-msg button{border:0;background:none;color:var(--accent,#8b3a2b);text-decoration:underline;cursor:pointer;font-size:12px;padding:4px 6px;min-height:32px;}
 </style>
 <link rel="stylesheet" href="sot-tema.css">
 </head>
@@ -351,6 +354,7 @@
     <div class="actions">
       <button type="button" class="action-btn primary" id="copyBtn">Copiar texto do relatório</button>
       <button type="button" class="action-btn" id="printBtn">Imprimir / salvar PDF</button>
+      <button type="button" class="action-btn" id="novoPacBtn">↺ Novo paciente</button>
       <div class="copied-msg" id="copiedMsg"></div>
     </div>
     <div class="credit">Powered by Fernando G.</div>
@@ -410,8 +414,9 @@ function renderChipsExames(){
 
 function addExame(){
   const input = document.getElementById("novoExame");
-  const val = input.value.trim();
+  let val = input.value.trim();
   if(val === "") return;
+  if(window.SOTORTO){ val=SOTORTO.corrigir(val).texto; const L=val.match(/\p{L}/gu)||[]; if(L.length&&L.filter(x=>x===x.toUpperCase()&&x!==x.toLowerCase()).length/L.length>=0.6) val=SOTORTO.caixa(val,{frase:false}); val=val.replace(/[\s.]+$/,""); }   // v128
   exames.push(val);
   input.value = "";
   renderChipsExames();
@@ -716,9 +721,61 @@ function setupCidBox(input, list, onBlur){
 setupCidBox(cidInput, document.getElementById("cidList"), autoFillFromCode);
 setupCidBox(descInput, document.getElementById("descList"), null);
 
-// Default: data de emissão = hoje
-const hoje = new Date();
-document.getElementById("dataEmissao").value = hoje.toISOString().slice(0,10);
+/* v128 (usuário, 11/12): corretor ortográfico + ajuste de maiúsculas (motor sot-orto.js, o mesmo do evoluidor).
+   Ao sair do campo: acentos/erros de digitação, crase em "a esquerda/direita", texto em CAIXA ALTA vira normal com a 1ª letra
+   maiúscula (siglas como RX, LPFM, ATB e nomes como Kirschner ficam), sem ponto no fim (o relatório já põe). Nome: maiúsculas.
+   Aparece o que mudou com "desfazer". O corretor do navegador (sublinhado vermelho) também fica ligado. */
+function ortoAplicar(el, modo){
+  const antes=el.value; if(!antes.trim()) return;
+  let depois, msgs=[];
+  if(modo==="nome"){ depois=antes.replace(/\s+/g," ").trim().toUpperCase(); }
+  else {
+    const c=SOTORTO.corrigir(antes); depois=c.texto;
+    c.trocas.forEach(([a,b])=>msgs.push(a+" → "+b));
+    const cx = SOTORTO.caixa(depois);
+    if(cx!==depois) msgs.push("maiúsculas ajustadas"); depois=cx;
+    depois=depois.replace(/[\s.]+$/,"").replace(/^\s+/,"");
+  }
+  if(depois===antes) return;
+  el.value=depois; el.dispatchEvent(new Event("input",{bubbles:true}));
+  if(modo==="nome") return;
+  // o aviso entra um instante depois: se entrasse na hora, empurraria a página e o clique que tirou o foco (ex.: "Novo paciente") cairia fora do botão
+  setTimeout(()=>{
+    if(el.value!==depois || !el.isConnected) return;
+    let box=el.nextElementSibling; if(!box||!box.classList||!box.classList.contains("orto-msg")){ box=document.createElement("div"); box.className="orto-msg"; el.after(box); }
+    box.innerHTML="✓ Corrigido"+(msgs.length?": "+escapeHtml(msgs.join(" · ")):"")+' <button type="button">desfazer</button>';
+    box.querySelector("button").onclick=()=>{ el.value=antes; el.dataset.ortoOff="1"; el.dispatchEvent(new Event("input",{bubbles:true})); box.remove(); };
+  },350);
+}
+function ortoModo(el){
+  if(el.id==="nome") return "nome";
+  if(["resultadoExames","conduta","descCid"].includes(el.id) || el.dataset.field==="proc") return "texto";
+  return "";
+}
+document.getElementById("formSide").addEventListener("change", e => {
+  const el=e.target, m=ortoModo(el); if(!m) return;
+  if(el.dataset.ortoOff==="1"){ delete el.dataset.ortoOff; return; }   // desfeito: respeita até a próxima edição
+  ortoAplicar(el,m);
+});
+document.querySelectorAll("#formSide input[type=text], #formSide textarea").forEach(el=>{ el.spellcheck=true; el.lang="pt-BR"; });
+document.getElementById("internacoes").addEventListener("focusin", e=>{ if(e.target.matches("textarea")){ e.target.spellcheck=true; e.target.lang="pt-BR"; } });
+
+// Default: data de emissão = hoje (v127: data local — toISOString virava "amanhã" depois das 21 h)
+function hojeISO(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+document.getElementById("dataEmissao").value = hojeISO();
+
+// v127 (usuário, 11/12): "↺ Novo paciente" — limpa todos os campos e volta ao início (exames "físico" e "de imagem", 1 internação vazia, emissão = hoje)
+document.getElementById("novoPacBtn").addEventListener("click", () => {
+  document.querySelectorAll("#formSide input, #formSide textarea").forEach(el => { if(el.type!=="button" && el.type!=="checkbox" && el.type!=="radio") el.value = ""; });
+  internacoes = [ {inicio:"", fim:"", proc:"", dataProc:""} ];
+  exames = ["físico", "de imagem"];
+  document.getElementById("dataEmissao").value = hojeISO();
+  document.querySelectorAll(".orto-msg").forEach(x=>x.remove());
+  if(typeof renderChipsExames==="function") renderChipsExames();
+  renderInternacoesForm(); renderPreview();
+  const msg=document.getElementById("copiedMsg"); msg.textContent="Pronto para o próximo paciente."; setTimeout(()=>msg.textContent="",2000);
+  document.getElementById("nome").focus(); window.scrollTo(0,0);
+});
 
 renderInternacoesForm();
 renderPreview();
