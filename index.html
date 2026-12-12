@@ -655,7 +655,7 @@ html{overscroll-behavior-y:contain}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v128</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v129</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -3301,7 +3301,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '128';
+var VERSAO = '129';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -4593,6 +4593,14 @@ function marcadorExames(p, hj) {
     if (ult && dias * 24 >= int) o.alerta = 'Sem exames há ' + dias + ' dia' + (dias > 1 ? 's' : '') + ' (último ' + ddmm(ult) + ') — nada marcado como solicitado';
     else if (!ult && (p.dih || 0) >= 2) o.alerta = 'Sem exames no internograma (DIH ' + p.dih + ') — nada marcado como solicitado';
   }
+  /* v129 (usuário, 12/12): o pedido da rotina é feito na VÉSPERA da coleta. Exame em 12/12 com rotina de 48 h → coleta 14/12 →
+     avisar no dia 13/12: "pedir exames hoje (rotina de 14/12)". Só quando nada está marcado como solicitado.
+     Vale também para quem está no PS aguardando (sala amarela); não para alta e interconsulta. */
+  if (int && !coberto && !p.alta && !p.ic && ult) {
+    var coleta = new Date(ult.getTime()); coleta.setDate(coleta.getDate() + Math.ceil(int / 24));
+    o.coleta = coleta;
+    if (SOTCONT.dias(hj, coleta) === 1) o.pedirHoje = 'Pedir exames na rotina hoje (colhe ' + ddmm(coleta) + ' às 6h — rotina ' + (int === 168 ? 'semanal' : int + ' h') + ')';
+  }
   if (typeof ultimoLab === 'function') VIGIA.forEach(function (k) {
     var x = ultimoLab(p, k), r = x && labRef(k); if (!x || !r) return;
     var dir = r.min != null && x.v < r.min ? '↓' : r.max != null && x.v > r.max ? '↑' : ''; if (dir) o.fora.push({ k: k, txt: x.txt, dir: dir });
@@ -4601,7 +4609,8 @@ function marcadorExames(p, hj) {
 }
 function tagMarcador(p) {
   var o; try { o = marcadorExames(p); } catch (e) { return ''; }
-  var h = o.alerta ? '<span class="tag warn" title="' + esc(o.alerta) + '">🧪 ' + (o.ultimo ? 'exames há ' + o.dias + ' d' : 'sem exames') + '</span>' : '';
+  var h = o.pedirHoje ? '<span class="tag hj" title="' + esc(o.pedirHoje) + '">🧪 pedir lab hoje (rotina ' + ddmm(o.coleta) + ')</span>' : '';
+  h += o.alerta ? '<span class="tag warn" title="' + esc(o.alerta) + '">🧪 ' + (o.ultimo ? 'exames há ' + o.dias + ' d' : 'sem exames') + '</span>' : '';
   var F = o.fora.filter(function (f) { return !(f.k === 'Hb' && tagHb(p)); });   // Hb já tem etiqueta própria quando é crítico
   if (F.length) h += '<span class="tag" title="Último valor fora da referência">🧪 ' + F.map(function (f) { return esc(f.k + ' ' + f.txt + f.dir); }).join(' · ') + '</span>';
   return h;
@@ -4609,12 +4618,18 @@ function tagMarcador(p) {
 function blocoMarcador(p) {
   var o; try { o = marcadorExames(p); } catch (e) { return ''; }
   var h = '<div class="hint" style="margin:-4px 2px 12px">';
+  if (o.pedirHoje) h += '<b style="color:var(--warn)">🧪 ' + esc(o.pedirHoje) + '</b><br>';
+  else if (o.coleta && !o.alerta) h += 'Próxima coleta da rotina: <b>' + ddmm(o.coleta) + '</b> — pedir na véspera (' + ddmm(new Date(o.coleta.getTime() - 864e5)) + ')<br>';
   if (o.alerta) h += '<b style="color:var(--warn)">⚠ ' + esc(o.alerta) + '</b><br>';
   if (o.fora.length) h += 'Fora da referência (último valor): ' + o.fora.map(function (f) { return '<b>' + esc(f.k + ' ' + f.txt + f.dir) + '</b>'; }).join(' · ') + '<br>';
   h += 'Rotina de exames: ' + EX_INT.map(function (x) { return '<button class="chip' + (o.int === x[0] ? ' on' : '') + '" data-exint="' + x[0] + '" style="min-height:34px;margin:2px">' + x[1] + '</button>'; }).join('');
   return h + '</div>';
 }
-function pendExames(p, hj) { try { return pedidoExames(p, hj).pend; } catch (e) { return []; } }
+function pendExames(p, hj) {
+  var r = []; try { r = pedidoExames(p, hj).pend; } catch (e) { }
+  try { var m = marcadorExames(p, hj); if (m.pedirHoje && !r.some(function (t) { return /Pedir exames na rotina hoje/.test(t); })) r.push(m.pedirHoje); } catch (e) { }   // v129
+  return r;
+}
 function tagExames(p) {
   var o; try { o = pedidoExames(p); } catch (e) { return ''; }
   return (o.pend.length ? '<span class="tag hj">🧪 pedir exames hoje (rotina)</span>' : '') + (o.avisos.length ? '<span class="tag warn" title="' + esc(o.avisos.join(' · ')) + '">🧪 exames sem resultado</span>' : '');

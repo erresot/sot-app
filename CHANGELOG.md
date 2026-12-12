@@ -1,5 +1,14 @@
 # CHANGELOG — SOT APP
 
+## v129 (12/12) — Mapa: "Captar dados" lê evolução/atendimento; aviso para pedir exames na véspera da rotina
+- **Correção do usuário (12/12, "foi preencher o mapa e ele não leu"):** o leitor de texto do "Captar dados" só entendia rótulos (CMB:, MUC:, Alergia:, Diagnóstico:) e exames. Agora lê também o formato do serviço:
+  - cabeçalho com linhas "nD …" (depois de "## PS ORTOPEDIA ##"): linhas com PO/POI/POT → **cirurgia prévia**; as outras → **diagnóstico**;
+  - AP "NEGA COMORBIDADES, MUC, ALERGIAS…" → NEGA em comorbidades, MUC e alergia.
+  - Só preenche o que os rótulos não acharam; texto sem cabeçalho "nD" não vira diagnóstico.
+- **Fonte reconstruída:** o ambiente de trabalho foi trocado e a fonte da v128 se perdeu; foi refeita a partir do publicado (v128) + fonte v113 — o build refeito ficou **idêntico** ao publicado. Os testes criados entre a v114 e a v128 se perderam (ficam a refazer); `harness.py` tolera a falta da pasta de apoio `proto/`.
+- **Rotina de exames — aviso na véspera (usuário, 12/12):** "o pedido é feito 1 dia antes". Com o último exame em 12/12 e rotina de 48 h, a coleta é 14/12 e no **dia 13/12** aparece: etiqueta **"🧪 pedir lab hoje (rotina 14/12)"** no cartão do paciente, a pendência "Pedir exames na rotina hoje (colhe 14/12 às 6h — rotina 48 h)" e o aviso em destaque na ficha. Nos outros dias a ficha mostra "Próxima coleta da rotina: 14/12 — pedir na véspera (13/12)". Some se houver pedido marcado no internograma ("14/12 Solicitado"); vale também para quem está no PS aguardando; não para alta e interconsulta. Segue a rotina escolhida (24 h, 48 h, 72 h, semanal; "sem rotina" nunca avisa).
+- Testes novos `t_mapa129` (6) e `t_rotina129` (13). Testes antigos `t_desccir111` e `t_evo_datas` atualizados para as regras da v122 e da v121.
+
 ## v128 (11/12) — Relatório: corretor ortográfico e ajuste de maiúsculas
 - **Pedido do usuário (11/12):** no Realizador de Relatórios, ao sair de cada campo de texto (resultado dos exames, procedimento, conduta, descrição do CID):
   - acentos e erros de digitação (mesmas listas do evoluidor) + terminações que sempre levam acento (-ção/-ções, -são, -xão, -ório, -ário): "REAVALIACAO" → "reavaliação";

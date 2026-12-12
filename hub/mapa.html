@@ -1186,6 +1186,30 @@ var MAPA_AB={HB:"Hb",HT:"Ht",LEUCO:"Leuco",PLAQ:"Plaq",TP:"TP",INR:"INR",TTPA:"T
 var NOME_AB={HBA1C:"HbA1c",ALB:"Alb",BHCG:"β-hCG","AC LAT":"Lactato",FIBRI:"Fib"};
 // faixa plausível para valores vindos de abreviação: fora dela o valor é descartado (ex.: "na 2ª semana")
 var FAIXA={Hb:[3,25],Ht:[10,70],Leuco:[300,300000],Plaq:[5,2000],TP:[5,100],INR:[0.5,15],TTPA:[10,200],Fib:[30,1500],Cr:[0.1,20],Ur:[3,400],Na:[100,180],K:[1.5,9],Glic:[20,1000]};
+/* v129 (usuário, 12/12: "foi preencher o mapa e ele não leu"): texto no formato de evolução/atendimento do serviço
+   (## PS ORTOPEDIA ##, cabeçalho "nD …", bloco AP sem rótulo "CMB:"). Cabeçalho: linhas com PO/POI/POT → cirurgia prévia,
+   as outras → diagnóstico. AP "NEGA COMORBIDADES, MUC, ALERGIAS…" → NEGA em cada um. Só preenche o que os rótulos não acharam. */
+function lerEvolucao(t,r){
+  var L=String(t||"").replace(/\r/g,"").split("\n"), i=0, dx=[], cp=[], RE_PO=/\b(?:\d+\s*[º°]?\s*)?(?:PO|POI|POT)\b/i;
+  var SEP=/^\s*(?:-{3,}|_{3,})\s*$/, CAB=/^\s*#*\s*(?:PS\s+)*(?:PS|PRONTO[ -]SOCORRO|AMB(?:ULAT[ÓO]RIO)?|ENFERMARIA|EVOLU[ÇC][ÃA]O)\b[^\n]*#*\s*$/i;
+  while(i<L.length && (!L[i].trim() || /^\s*#{2,}/.test(L[i]) || CAB.test(L[i]))) i++;
+  for(; i<L.length; i++){
+    var l=L[i].trim(); if(!l) continue;
+    if(SEP.test(l) || /^#?\s*(AP|HMA|EF|CD|CONDUTA|AVALIO)\b/i.test(l) || /^(CMB|MUC|ALERGIA)/i.test(l)) break;
+    if(!/^\d{1,3}\s*D\s/i.test(l) && !/^(?:\d+\s*[º°]?\s*)?(?:PO|POI|POT)\b/i.test(l)) break;   // cabeçalho = linhas "nD …" / "PO …"
+    (RE_PO.test(l)?cp:dx).push(l);
+  }
+  if(dx.length && !r.txt.dx) r.txt.dx=dx.join(" / ");
+  if(cp.length && !r.txt.cirPrev) r.txt.cirPrev=cp.join(" / ");
+  // AP: linha "NEGA ..." (com ou sem o título "AP" na linha de cima)
+  L.forEach(function(l){
+    var m=l.match(/^\s*(?:#?\s*AP\s*[:\-]?\s*)?NEGA\s+(.+)$/i); if(!m) return;
+    var q=m[1].toUpperCase();
+    if(/COMORBIDADE|\bCMB\b|DOEN[ÇC]AS/.test(q) && !r.txt.cmb) r.txt.cmb="NEGA";
+    if(/\bMUC\b|MEDICA[ÇC]/.test(q) && !r.txt.muc) r.txt.muc="NEGA";
+    if(/ALERGIA/.test(q) && !r.txt.alergia) r.txt.alergia="NEGA";
+  });
+}
 function lerTexto(t){
   var r={labs:{},txt:{},duv:{},extras:[],dias:0}, k, m;
   // exames: motor único (laudo do sistema OU linha com abreviações), o mesmo do Exames Updater
@@ -1201,6 +1225,7 @@ function lerTexto(t){
     }
   }catch(e){}
   for(k in RXT){ m=t.match(RXT[k]); if(m) r.txt[k]=m[1].trim(); }
+  lerEvolucao(t,r);
   if(!r.data){ m=t.match(/(?<![\d\/])(\d{2}\/\d{2}(?:\/\d{2,4})?)(?![\d\/])/); if(m) r.data=m[1]; }
   return r;
 }

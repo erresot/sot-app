@@ -1,10 +1,11 @@
 # PLANO — SOT APP
 
-Situação em **11/12/2026 — v127 e v128 publicadas (Avalio com "# EF"; Relatório: Novo paciente, corretor e maiúsculas); v126 publicada**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **12/12/2026 — v129 publicada (Mapa: Captar dados lê evolução/atendimento; aviso de pedir exames na véspera); v128 publicada. Testes v114–v128 perdidos na troca de ambiente: refazer**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
 **✅ 07/12/2026: o usuário testou tudo desta lista (v88 a v120) — "ok testado".** A v121 também foi considerada testada pelo usuário (07/12).
+- [ ] **v129:** Mapa — "Captar dados" com texto de evolução/atendimento (cabeçalho nD → diagnóstico / cirurgia prévia; AP "NEGA …"); enfermaria — "🧪 pedir lab hoje (rotina dd/mm)" na véspera da coleta (último exame + rotina).
 - [ ] **v128:** Relatório — corretor ortográfico e maiúsculas ao sair do campo (com desfazer).
 - [ ] **v127:** evoluidor — "Montar Avalio" com exame "# EF" insere a linha antes do exame; Relatório — "↺ Novo paciente".
 - [ ] **v126:** Relatório — "Copiar texto" começa em "O paciente…" (sem o cabeçalho); evoluidor — "+ RX de hoje" troca o achado ("09/12/26: MANTENDO PADRÃO", sem repetir o antigo).
