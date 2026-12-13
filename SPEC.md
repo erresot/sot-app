@@ -303,7 +303,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `app/44-backup.js` | Backup em arquivo |
 | `app/45-exemplo.js` | Exemplo fictício |
 | `app/46-toque.js`, `app/47-rolagem.js` | Ajustes de toque e rolagem |
-| `app/48-folha.js` | Folha de visita: impressão, leitura da foto, revisão |
+| `app/48-folha.js` | Folha de visita: impressão, leitura da foto, revisão. **v130:** papel ondulado — código procurado com deslocamento (candidato mais nítido que exista), caixinhas encaixadas na borda impressa com campo de deslocamento suave; folha plana não muda |
 | `app/50-kanban.js` | Mini-kanban (v88): junta o quadro do aparelho com o Drive (`kanban.json`) e avisa os quadros abertos |
 | `app/90-init.js`, `99-final.js` | Início |
 | `css/base.css`, `css/app.css` | Estilo do app e da folha impressa |

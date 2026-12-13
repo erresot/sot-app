@@ -655,7 +655,7 @@ html{overscroll-behavior-y:contain}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v129</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v130</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -3301,7 +3301,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '129';
+var VERSAO = '130';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -6229,10 +6229,76 @@ var FOLHA = (function () {
     for (var yy = y0; yy < y1; yy++) for (var xx = x0; xx < x1; xx++) { if (xx < 0 || yy < 0 || xx >= R.w || yy >= R.h) continue; n++; if (R.g[yy * R.w + xx] < lim) esc2++; }
     return n ? esc2 / n : 0;
   }
-  function lerCodigo(R) {
-    var b = [];
-    for (var i = 0; i < COD.n; i++) { var x = COD.x + i * COD.w; b.push(tinta(R, x, COD.y, COD.w, COD.h, 0.25, branco(R, COD.x - 2, COD.y, COD.n * COD.w + 4, COD.h)) > 0.5 ? 1 : 0); }
-    return decodificar(b);
+  function lerCodigo(R, dx, dy) {
+    dx = dx || 0; dy = dy || 0;
+    var b = [], v = [], w0 = branco(R, COD.x - 2 + dx, COD.y + dy, COD.n * COD.w + 4, COD.h);
+    for (var i = 0; i < COD.n; i++) { var x = COD.x + dx + i * COD.w, f = tinta(R, x, COD.y + dy, COD.w, COD.h, 0.25, w0); v.push(f); b.push(f > 0.5 ? 1 : 0); }
+    var d = decodificar(b); if (d) d.nit = v.reduce(function (s, f) { return s + Math.abs(f - 0.5); }, 0) / v.length;   // nitidez: tracinhos bem pretos ou bem brancos
+    return d;
+  }
+  /* v130 (foto real de 13/12): papel ondulado/curvado — os quadrados dos cantos ficam no lugar, mas o meio da folha "desce" alguns mm
+     e o código (no meio do topo) sai da janela. Procura o código num raio de ±6 mm na horizontal e −4/+9 mm na vertical e fica com o
+     encaixe mais nítido (todos os tracinhos claramente pretos ou brancos). */
+  function lerCodigoBusca(R) {
+    var c = lerCodigo(R); if (c && c.nit > 0.38) return c;
+    var melhor = c;
+    for (var dy = -4; dy <= 9; dy += 0.5) for (var dx = -6; dx <= 6; dx += 0.5) {
+      var d = lerCodigo(R, dx, dy); if (d && d.nit > 0.3 && (!melhor || d.nit > melhor.nit)) { d.dx = dx; d.dy = dy; melhor = d; }
+    }
+    return melhor;
+  }
+  /* v130: a mesma ondulação desloca as caixinhas (até ~5 mm no meio da folha). Antes de ler, encaixa cada caixinha na borda impressa
+     (procura ±5 mm) e ajusta um "campo de deslocamento" suave para a folha inteira (quadrático em x e y, robusto: encaixes que
+     discordam dos vizinhos — caixinha encaixada na vizinha — são descartados). Folha plana: o campo fica ~0 e nada muda. */
+  function bordaEscura(R, x, y, w, h, circ) {
+    var p = R.ppm, s = 0, n = 0, pt = function (mx, my) { var xx = Math.round(mx * p), yy = Math.round(my * p); if (xx < 0 || yy < 0 || xx >= R.w || yy >= R.h) return; s += 255 - R.g[yy * R.w + xx]; n++; };
+    if (circ) { var cx = x + w / 2, cy = y + h / 2, r = Math.min(w, h) / 2 - 0.12; for (var a = 0; a < 24; a++) pt(cx + r * Math.cos(a * Math.PI / 12), cy + r * Math.sin(a * Math.PI / 12)); }
+    else { var e1 = 0.1; for (var t = 0; t <= 1.0001; t += 0.1) { pt(x + w * t, y + e1); pt(x + w * t, y + h - e1); pt(x + e1, y + h * t); pt(x + w - e1, y + h * t); } }
+    return n ? s / n : 0;
+  }
+  function campoDesloc(R, cx) {
+    var P = [];
+    cx.forEach(function (c) {
+      var circ = G[c[1]] && G[c[1]].circ, x = c[3], y = c[4], w = c[5], h = c[6], best = null, base;
+      if (circ) return;   // bolinhas em fileira (EVA, força) encaixam na vizinha com facilidade: o campo usa só os quadrados
+      base = bordaEscura(R, x, y, w, h, circ);
+      for (var dy = -5; dy <= 5; dy += 0.5) for (var dx = -5; dx <= 5; dx += 0.5) { var v = bordaEscura(R, x + dx, y + dy, w, h, circ); if (!best || v > best.v) best = { v: v, dx: dx, dy: dy }; }
+      if (!best || best.v < 40) return;
+      var b2 = best;   // refino de 1 px
+      for (var ry = -0.5; ry <= 0.5; ry += 1 / R.ppm) for (var rx = -0.5; rx <= 0.5; rx += 1 / R.ppm) { var v2 = bordaEscura(R, x + best.dx + rx, y + best.dy + ry, w, h, circ); if (v2 > b2.v) b2 = { v: v2, dx: best.dx + rx, dy: best.dy + ry }; }
+      P.push({ x: x + w / 2, y: y + h / 2, dx: b2.dx, dy: b2.dy, peso: Math.max(1, b2.v - base) });
+    });
+    var zero = function () { return [0, 0]; }; zero.plano = true;
+    if (P.length < 12) return zero;
+    var termos = function (x, y) { x = (x - PW / 2) / 100; y = (y - PH / 2) / 100; return [1, x, y, x * x, x * y, y * y]; };
+    var ajusta = function (L, k) {   // mínimos quadrados 6×6
+      var A = [], b = [], i, j, r;
+      for (i = 0; i < 6; i++) { A.push([0, 0, 0, 0, 0, 0]); b.push(0); }
+      L.forEach(function (q) { var t = termos(q.x, q.y); for (i = 0; i < 6; i++) { b[i] += t[i] * q[k]; for (j = 0; j < 6; j++) A[i][j] += t[i] * t[j]; } });
+      for (i = 0; i < 6; i++) A[i][i] += 1e-3;   // estabiliza com poucos pontos
+      for (i = 0; i < 6; i++) { var pv = i; for (r = i + 1; r < 6; r++) if (Math.abs(A[r][i]) > Math.abs(A[pv][i])) pv = r; var tt = A[i]; A[i] = A[pv]; A[pv] = tt; tt = b[i]; b[i] = b[pv]; b[pv] = tt;
+        for (r = 0; r < 6; r++) { if (r === i) continue; var f = A[r][i] / A[i][i]; for (j = i; j < 6; j++) A[r][j] -= f * A[i][j]; b[r] -= f * b[i]; } }
+      return b.map(function (v, q) { return v / A[q][q]; });
+    };
+    var L = P.slice(), cX, cY;
+    for (var it = 0; it < 4; it++) {
+      cX = ajusta(L, 'dx'); cY = ajusta(L, 'dy');
+      var res = P.map(function (q) { var t = termos(q.x, q.y), ex = 0, ey = 0; for (var i = 0; i < 6; i++) { ex += cX[i] * t[i]; ey += cY[i] * t[i]; } return Math.hypot(q.dx - ex, q.dy - ey); });
+      var lim = it < 2 ? 1.6 : 1.1; L = P.filter(function (q, i) { return res[i] <= lim; });
+      if (L.length < 12) return zero;
+    }
+    // folha plana (o caso de sempre): deslocamentos pequenos → não mexe em nada (mesma leitura de antes da v130)
+    var mags = L.map(function (q) { return Math.hypot(q.dx, q.dy); }).sort(function (a, b) { return a - b; });
+    if (mags[Math.floor(mags.length * 0.75)] < 1.2) return zero;
+    var glob = function (x, y) { var t = termos(x, y), ex = 0, ey = 0; for (var i = 0; i < 6; i++) { ex += cX[i] * t[i]; ey += cY[i] * t[i]; } return [ex, ey]; };
+    // ondulação mais "torta" que um quadrático: acrescenta a correção local (mediana dos 8 encaixes bons mais próximos)
+    var Rz = L.map(function (q) { var g = glob(q.x, q.y); return { x: q.x, y: q.y, rx: q.dx - g[0], ry: q.dy - g[1] }; });
+    var med = function (a) { a.sort(function (u, v) { return u - v; }); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+    return function (x, y) {
+      var g = glob(x, y), viz = Rz.map(function (q) { return { d: Math.hypot(q.x - x, q.y - y), q: q }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 8).filter(function (v) { return v.d < 25; });
+      if (viz.length < 4) return g;
+      return [g[0] + med(viz.map(function (v) { return v.q.rx; })), g[1] + med(viz.map(function (v) { return v.q.ry; }))];
+    };
   }
   function obterJob(id) {
     if ((S.folhas || {})[id]) return Promise.resolve(S.folhas[id]);
@@ -6244,20 +6310,43 @@ var FOLHA = (function () {
       var P = cinza(im, 1100), cant = acharCantos(P);
       if (!cant) return { erro: 'Não achei os 4 quadrados pretos dos cantos. Fotografe a folha inteira, de frente e com boa luz.' };
       var F = cinza(im, 2600);
-      // a folha pode estar girada: tenta as 4 posições e fica com a que tem código válido
+      // a folha pode estar girada: tenta as 4 posições. v130: com a busca do código deslocado, uma posição errada pode achar um
+      // código "válido" por acaso (foto real de 13/12: nº 5 em vez de 20098) — junta os candidatos e fica com o mais nítido
+      // que exista de fato (folha guardada).
+      var cands = [];
       for (var rot = 0; rot < 4; rot++) {
         var dst = [0, 1, 2, 3].map(function (i) { return cant[(i + rot) % 4]; }), H = homografia(CENTROS, dst); if (!H) continue;
-        var R = retificar(F, H, 6), cod = lerCodigo(R);
-        if (cod) return obterJob(cod.id).then(function (job) {
-          if (!job) return { erro: 'Folha nº ' + cod.id + ' não encontrada. Ela foi impressa em outro aparelho sem internet? Conecte ao Google e tente de novo.' };
-          var pag = job.pags[cod.pg]; if (!pag) return { erro: 'Página ' + (cod.pg + 1) + ' não existe na folha nº ' + cod.id + '.' };
-          return analisar(job, pag, R);
-        });
+        var R = retificar(F, H, 6), cod = lerCodigoBusca(R);
+        if (cod) cands.push({ cod: cod, R: R });
       }
-      return { erro: 'Achei os cantos, mas não consegui ler o código da folha (tracinhos do topo). Fotografe mais de perto, sem reflexo.' };
+      if (!cands.length) return { erro: 'Achei os cantos, mas não consegui ler o código da folha (tracinhos do topo). Fotografe mais de perto, sem reflexo.' };
+      cands.sort(function (a, b) { return b.cod.nit - a.cod.nit; });
+      var tenta = function (i, primeiroErro) {
+        if (i >= cands.length) return primeiroErro;
+        var cod = cands[i].cod, R = cands[i].R;
+        return obterJob(cod.id).then(function (job) {
+          var er = !job ? { erro: 'Folha nº ' + cands[0].cod.id + ' não encontrada. Ela foi impressa em outro aparelho sem internet? Conecte ao Google e tente de novo.' }
+            : !job.pags[cod.pg] ? { erro: 'Página ' + (cod.pg + 1) + ' não existe na folha nº ' + cod.id + '.' } : null;
+          if (er) return tenta(i + 1, primeiroErro || er);
+          return analisar(job, job.pags[cod.pg], R);
+        });
+      };
+      return tenta(0, null);
     });
   }
-  function analisar(job, pag, R) {
+  function analisar(job, pag0, R) {
+    // v130: corrige a ondulação do papel deslocando o mapa das caixinhas e das colunas (a página guardada não muda)
+    var D = campoDesloc(R, pag0.cx), mv = function (r) { var d = D(r[0] + r[2] / 2, r[1] + r[3] / 2); return [r[0] + d[0], r[1] + d[1], r[2], r[3]]; };
+    var pag = Object.assign({}, pag0, {
+      cx: pag0.cx.map(function (c) {
+        if (D.plano) return c;
+        var r = mv(c.slice(3, 7)), circ = G[c[1]] && G[c[1]].circ, b = { v: bordaEscura(R, r[0], r[1], r[2], r[3], circ), dx: 0, dy: 0 }, st = 1 / R.ppm;
+        // ajuste fino de cada caixinha (±0,6 mm) na borda impressa — importa para as bolinhas, que são pequenas
+        for (var yy = -0.6; yy <= 0.6001; yy += st) for (var xx = -0.6; xx <= 0.6001; xx += st) { var v = bordaEscura(R, r[0] + xx, r[1] + yy, r[2], r[3], circ); if (v > b.v + 0.5) b = { v: v, dx: xx, dy: yy }; }
+        return c.slice(0, 3).concat([r[0] + b.dx, r[1] + b.dy, r[2], r[3]], c.slice(7));
+      }),
+      col: pag0.col.map(function (c) { return c.slice(0, 2).concat(mv(c.slice(2, 6)), mv(c.slice(6, 10)), c.slice(10)); })
+    });
     // tinta em cada caixinha, descontando o que é impresso (números dentro das bolinhas)
     // bolinhas: lê só o miolo (a borda e o número impresso ficam de fora o máximo possível)
     var L = pag.cx.map(function (c) { var circ = G[c[1]] && G[c[1]].circ, w0 = branco(R, c[3], c[4], c[5], c[6]); var o = { pid: c[0], g: c[1], i: c[2], circ: circ, f: tinta(R, c[3], c[4], c[5], c[6], circ ? 0.27 : 0.22, w0), r: c.slice(3) };

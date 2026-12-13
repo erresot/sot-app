@@ -1,5 +1,12 @@
 # CHANGELOG — SOT APP
 
+## v130 (13/12) — Folha de visita: leitura com papel ondulado
+- **Correção do usuário (13/12, foto real: "Achei os cantos, mas não consegui ler o código da folha"):** a folha estava ondulada; os quadrados dos cantos ficam no lugar, mas o meio da folha desceu ~4 mm e os tracinhos do código saíram da janela de leitura.
+  - **Código da folha:** se não lê no lugar exato, procura num raio de ±6 mm (horizontal) e −4/+9 mm (vertical) e fica com o encaixe mais nítido. As 4 posições da folha (girada) viram candidatas e vale a mais nítida **que exista de fato** (na foto real, uma posição errada achava por acaso "folha nº 5").
+  - **Caixinhas:** antes de ler, cada quadrado é encaixado na borda impressa (±5 mm) e o app monta um campo de deslocamento suave da folha (quadrático + correção local pelos vizinhos, descartando encaixes que discordam); bolinhas (EVA, força) ganham ajuste fino de ±0,6 mm. **Folha plana não muda nada** (deslocamentos < 1,2 mm → leitura igual à de antes).
+  - Conferido com as 15 fotos reais de 13/12 (só no ambiente de trabalho, não guardadas): o código foi lido nas 15 (antes, falhava na da folha ondulada).
+- Teste novo `t_folha130` (10): folha impressa de verdade (PDF), marcada, entortada (meio desce 4,5 mm; ao contrário e girada 180°) e "fotografada"; folha plana como controle. `t_folha52` continua 23/23.
+
 ## v129 (12/12) — Mapa: "Captar dados" lê evolução/atendimento; aviso para pedir exames na véspera da rotina
 - **Correção do usuário (12/12, "foi preencher o mapa e ele não leu"):** o leitor de texto do "Captar dados" só entendia rótulos (CMB:, MUC:, Alergia:, Diagnóstico:) e exames. Agora lê também o formato do serviço:
   - cabeçalho com linhas "nD …" (depois de "## PS ORTOPEDIA ##"): linhas com PO/POI/POT → **cirurgia prévia**; as outras → **diagnóstico**;
