@@ -1,10 +1,11 @@
 # PLANO — SOT APP
 
-Situação em **13/12/2026 — v130 publicada (folha de visita: leitura com papel ondulado); v129 publicada. Testes v114–v128 perdidos na troca de ambiente: refazer**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **13/12/2026 — v131 publicada (folha de visita: várias fotos de uma vez); v130 publicada (papel ondulado); v129 publicada. Testes v114–v128 perdidos na troca de ambiente: refazer**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
 **✅ 07/12/2026: o usuário testou tudo desta lista (v88 a v120) — "ok testado".** A v121 também foi considerada testada pelo usuário (07/12).
+- [ ] **v131:** folha de visita — escolher várias fotos de uma vez; "+ Mais fotos" na revisão.
 - [ ] **v130:** folha de visita — foto de folha ondulada: código e caixinhas lidos (testar com a folha amassada/curvada).
 - [ ] **v129:** Mapa — "Captar dados" com texto de evolução/atendimento (cabeçalho nD → diagnóstico / cirurgia prévia; AP "NEGA …"); enfermaria — "🧪 pedir lab hoje (rotina dd/mm)" na véspera da coleta (último exame + rotina).
 - [ ] **v128:** Relatório — corretor ortográfico e maiúsculas ao sair do campo (com desfazer).

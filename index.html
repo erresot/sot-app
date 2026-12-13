@@ -655,7 +655,7 @@ html{overscroll-behavior-y:contain}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v130</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v131</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -3301,7 +3301,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '130';
+var VERSAO = '131';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -3696,7 +3696,7 @@ function aplicarBusca() {
 function vLeitos() {
   var g = grupos(); if (g.indexOf(S.filtro) < 0) S.filtro = 'Todos';
   var h = bannerContagem() + bannerSumidos() + ferramentas('leitos', 'Buscar nome, leito, registro ou diagnóstico');
-  h += '<div class="folharow"><button class="btn sec sm" data-folhaimp title="Imprime o internograma com as caixinhas da visita (do filtro escolhido)">🖨 Imprimir folha de visita</button><label class="btn sec sm">📷 Ler foto da folha<input type="file" accept="image/*" multiple data-folhafoto hidden></label></div>';
+  h += '<div class="folharow"><button class="btn sec sm" data-folhaimp title="Imprime o internograma com as caixinhas da visita (do filtro escolhido)">🖨 Imprimir folha de visita</button><label class="btn sec sm" title="Pode escolher todas as fotos de uma vez na galeria">📷 Ler fotos da folha (uma ou várias)<input type="file" accept="image/*" multiple data-folhafoto hidden></label></div>';
   h += '<div class="chips">' + g.map(function (x) { var n = x === 'Todos' ? ativos().length : ativos().filter(function (p) { return p.grupo === x; }).length; return '<button class="chip' + (x === S.filtro ? ' on' : '') + '" data-f="' + esc(x) + '">' + esc(x) + ' · ' + n + '</button>'; }).join('') + '</div>';
   var lista = ativos().filter(function (p) { return S.filtro === 'Todos' || p.grupo === S.filtro; });
   if (!lista.length) return h + '<div class="empty">Nenhum paciente neste filtro.</div>';
@@ -6394,24 +6394,49 @@ var FOLHA = (function () {
 
   // ---------- 3) revisão ----------
   var REV = null;
+  /* v131 (usuário, 13/12): várias fotos de uma vez — escolher todas na galeria (seleção múltipla) e, já na revisão,
+     "+ Mais fotos" para juntar outras (lidas e somadas à mesma revisão). Mostra "lendo 3 de 15". Foto da mesma folha/página
+     já lida é avisada e ignorada. */
+  function lerVarias(files, res, aviso) {
+    var feitos = 0;
+    return files.reduce(function (pr, f) {
+      return pr.then(function () {
+        aviso('lendo ' + (++feitos) + ' de ' + files.length + ' foto(s)…');
+        return lerArquivo(f).then(function (r) { r.nome = f.name; res.push(r); }, function (er) { res.push({ erro: 'Erro ao ler ' + f.name + ': ' + (er && er.message || er), nome: f.name }); });
+      });
+    }, Promise.resolve()).then(function () {
+      var vistos = {};
+      res.forEach(function (A) {   // a mesma página fotografada duas vezes: fica a primeira
+        if (A.erro || A._rep) return;
+        var k = A.job.id + '|' + A.pag.n;
+        if (vistos[k]) { A._rep = true; A.erro = 'Folha ' + A.pag.n + ' (nº ' + A.job.id + ') já foi lida em outra foto — esta foi ignorada.'; }
+        else vistos[k] = true;
+      });
+      return Promise.all(res.filter(function (r) { return !r.erro && !r._cortado; }).map(function (A) {
+        A._cortado = true;
+        return Promise.all(Object.keys(A.pac).map(function (pid) { return Promise.all(A.pac[pid].notas.map(function (n) { return recorte(A.R, n.r).then(function (o) { n.blob = o.blob; n.url = o.url; }); })); }));
+      }));
+    });
+  }
   function abrirRevisao(files) {
     var tela = document.getElementById('folhaRev');
     if (!tela) { tela = document.createElement('div'); tela.id = 'folhaRev'; tela.className = 'sheet'; document.body.appendChild(tela); }
-    tela.innerHTML = '<div class="sh-top"><button class="back" data-frfechar>‹</button><div class="t"><b>Ler folha de visita</b><span>lendo ' + files.length + ' foto(s)…</span></div></div><div class="sh-body"><div class="empty">Lendo a foto…</div></div>';
+    tela.innerHTML = '<div class="sh-top"><button class="back" data-frfechar>‹</button><div class="t"><b>Ler folha de visita</b><span id="frProg">lendo ' + files.length + ' foto(s)…</span></div></div><div class="sh-body"><div class="empty">Lendo as fotos…</div></div>';
     tela.classList.add('open'); document.body.classList.add('travado');
-    var res = [];
-    return files.reduce(function (pr, f) { return pr.then(function () { return lerArquivo(f).then(function (r) { r.nome = f.name; res.push(r); }, function (er) { res.push({ erro: 'Erro ao ler ' + f.name + ': ' + (er && er.message || er), nome: f.name }); }); }); }, Promise.resolve())
-      .then(function () {
-        var okR = res.filter(function (r) { return !r.erro; });
-        return Promise.all(okR.map(function (A) {
-          return Promise.all(Object.keys(A.pac).map(function (pid) { return Promise.all(A.pac[pid].notas.map(function (n) { return recorte(A.R, n.r).then(function (o) { n.blob = o.blob; n.url = o.url; }); })); }));
-        })).then(function () { REV = { res: res, sel: {} }; montarSelecao(); desenharRev(); });
-      });
+    var res = [], aviso = function (t) { var x = document.getElementById('frProg'); if (x) x.textContent = t; };
+    return lerVarias(files, res, aviso).then(function () { REV = { res: res, sel: {} }; montarSelecao(); desenharRev(); });
+  }
+  function somarFotos(files) {
+    if (!REV) return abrirRevisao(files);
+    var x = document.getElementById('frProg'); if (x) x.textContent = 'lendo ' + files.length + ' foto(s) a mais…';
+    var aviso = function (t) { var y = document.getElementById('frProg'); if (y) y.textContent = t; };
+    return lerVarias(files, REV.res, aviso).then(function () { montarSelecao(); desenharRev(); toast(files.length + ' foto(s) somada(s) à revisão'); });
   }
   function montarSelecao() {   // estado inicial: marcadas = ligadas; duvidosas e conflitos = desligadas, mas destacadas
     REV.res.forEach(function (A, ai) {
       if (A.erro) return;
       Object.keys(A.pac).forEach(function (pid) {
+        if (REV.sel[ai + '|' + pid]) return;   // já montado (fotos somadas depois mantêm o que você já mexeu)
         var P = A.pac[pid], K = ai + '|' + pid, st = REV.sel[K] = { g: {}, visit: false, notas: P.notas.map(function () { return { usar: true, txt: '' }; }) };
         Object.keys(P.grupos).forEach(function (g) {
           var gg = P.grupos[g], D = G[g], on = gg.on.slice();
@@ -6456,7 +6481,9 @@ var FOLHA = (function () {
           '<label class="frvis"><input type="checkbox" data-frvis="' + e(K) + '"' + (st.visit ? ' checked' : '') + '> visitado</label></div>' + (gs || '<div class="hint">Nenhuma caixinha marcada.</div>') + nt + '</div>';
       });
     });
-    tela.innerHTML = '<div class="sh-top"><button class="back" data-frfechar>‹</button><div class="t"><b>Revisar folha de visita</b><span>' + tot + ' paciente(s) com marcações' + (duv ? ' · ' + duv + ' item(ns) em amarelo para conferir' : '') + '</span></div></div>' +
+    var nf = REV.res.filter(function (A) { return !A.erro; }).length;
+    tela.innerHTML = '<div class="sh-top"><button class="back" data-frfechar>‹</button><div class="t"><b>Revisar folha de visita</b><span id="frProg">' + nf + ' folha(s) · ' + tot + ' paciente(s) com marcações' + (duv ? ' · ' + duv + ' item(ns) em amarelo para conferir' : '') + '</span></div>' +
+      '<label class="btn sec sm" style="min-height:44px;display:inline-flex;align-items:center;white-space:nowrap">+ Mais fotos<input type="file" accept="image/*" multiple data-folhamais hidden></label></div>' +
       '<div class="sh-body">' + (duv ? '<div class="fraviso">Itens em <b>amarelo</b> estão em dúvida (marca fraca ou duas opções no mesmo item) e só entram se você tocar neles.</div>' : '') + h + '</div>' +
       '<div class="foot"><button class="btn sec" data-frfechar style="flex:1">Cancelar</button><button class="btn" data-frsalvar style="flex:1.6"' + (tot ? '' : ' disabled') + '>Salvar nas visitas (' + tot + ')</button></div>';
   }
@@ -6507,6 +6534,7 @@ var FOLHA = (function () {
   document.addEventListener('change', function (ev) {
     var t = ev.target;
     if (t.matches && t.matches('input[data-folhafoto]')) { var fs = [].slice.call(t.files || []); t.value = ''; if (fs.length) abrirRevisao(fs); return; }
+    if (t.matches && t.matches('input[data-folhamais]')) { var fm = [].slice.call(t.files || []); t.value = ''; if (fm.length) somarFotos(fm); return; }
     if (!REV) return;
     if (t.dataset && t.dataset.frvis) { REV.sel[t.dataset.frvis].visit = t.checked; return; }
     if (t.dataset && t.dataset.frnota) { var a = t.dataset.frnota.split('|'); REV.sel[a[0] + '|' + a[1]].notas[+a[2]].usar = t.checked; }
@@ -6516,7 +6544,7 @@ var FOLHA = (function () {
     var a = t.dataset.frtx.split('|'); REV.sel[a[0] + '|' + a[1]].notas[+a[2]].txt = t.value;
   });
   window.addEventListener('afterprint', function () { var c = document.getElementById('folhaPrint'); if (c) c.innerHTML = ''; });
-  return { imprimir: imprimir, montar: montar, guardar: guardar, ler: lerArquivo, abrirRevisao: abrirRevisao, G: G, _codigo: codigo, _decodificar: decodificar, CENTROS: CENTROS, COD: COD };
+  return { imprimir: imprimir, montar: montar, guardar: guardar, ler: lerArquivo, abrirRevisao: abrirRevisao, somarFotos: somarFotos, G: G, _codigo: codigo, _decodificar: decodificar, CENTROS: CENTROS, COD: COD };
 })();
 
 /* ===== v86: moldes do evoluidor — o app junta os moldes do aparelho com o Drive (moldes.json) =====

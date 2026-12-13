@@ -1,5 +1,10 @@
 # CHANGELOG — SOT APP
 
+## v131 (13/12) — Folha de visita: várias fotos de uma vez
+- **Pedido do usuário (13/12):** "adicionar todas as fotos de uma vez". O botão virou **"📷 Ler fotos da folha (uma ou várias)"** (já aceitava seleção múltipla na galeria — agora diz isso) e mostra o andamento ("lendo 3 de 15 foto(s)…").
+- Na revisão, botão **"+ Mais fotos"** (também várias de uma vez): lê e **soma** à mesma revisão, sem perder o que você já tinha mexido. Foto repetida da mesma folha/página é avisada ("já foi lida em outra foto") e ignorada. O topo mostra quantas folhas foram lidas.
+- Teste novo `t_folha131` (7).
+
 ## v130 (13/12) — Folha de visita: leitura com papel ondulado
 - **Correção do usuário (13/12, foto real: "Achei os cantos, mas não consegui ler o código da folha"):** a folha estava ondulada; os quadrados dos cantos ficam no lugar, mas o meio da folha desceu ~4 mm e os tracinhos do código saíram da janela de leitura.
   - **Código da folha:** se não lê no lugar exato, procura num raio de ±6 mm (horizontal) e −4/+9 mm (vertical) e fica com o encaixe mais nítido. As 4 posições da folha (girada) viram candidatas e vale a mais nítida **que exista de fato** (na foto real, uma posição errada achava por acaso "folha nº 5").
