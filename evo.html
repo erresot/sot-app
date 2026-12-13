@@ -112,6 +112,7 @@ html.escuro #ambPainel #amb_alertas .a.i{background:#17263a;border-color:#2c4a6e
   #view{position:relative;white-space:pre-wrap;font:14.5px/1.85 "IBM Plex Mono",ui-monospace,monospace;
     border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg);min-height:120px}
   .f{border-radius:4px;padding:1px 3px;cursor:pointer;border-bottom:2px solid;outline-offset:2px}
+  .tx{cursor:pointer}   /* v132 (4): toque em qualquer trecho do texto para trocar */
   .f.pend{background:var(--pend-bg);border-color:var(--pend)}
   .f.keep{background:var(--keep-bg);border-color:var(--keep)}
   .f.chg{background:var(--chg-bg);border-color:var(--chg)}
@@ -374,7 +375,7 @@ body.comPac .novoPac{display:none!important}
       <p class="note" style="margin:6px 0 0">Só sugestões, fora das seções protegidas. Nada muda sem o seu clique.</p>
       <div id="spellList"></div>
     </details>
-    <p class="note" style="margin:10px 0 0">Clique num trecho marcado para trocar, digitar outro ou confirmar que se mantém. Tab navega, Enter abre, Esc fecha.</p>
+    <p class="note" style="margin:10px 0 0">Clique num trecho marcado para trocar, digitar outro ou confirmar que se mantém. <b>Toque em qualquer outro trecho do texto</b> para trocá-lo também (o app sugere frases do mesmo assunto). Tab navega, Enter abre, Esc fecha.</p>
   </div>
 
   <!-- TERMOS -->
@@ -1035,7 +1036,7 @@ function render(focusIdx){
   let h="";
   segs.forEach((s,i)=>{
     const v=segValue(s);
-    if(s.type==="text") h+=esc(v);
+    if(s.type==="text") h+= v ? `<span class="tx" data-tx="${i}">${esc(v)}</span>` : "";
     else if(s.type==="prot") h+=`<span class="prot" title="Seção protegida — não é alterada">${esc(v)}</span>`;
     else if(s.type==="gw") h+= v===s.orig ? esc(v) : `<span class="g" title="Concordância de gênero (era: ${esc(s.orig)})">${esc(v)}</span>`;
     else if(s.type==="cheg") h+= s.state==="off" ? `<span class="f rxoff" data-i="${i}" tabindex="0" role="button">+ Chegada e acompanhante</span> `
@@ -1502,7 +1503,44 @@ function closePop(){
   view.querySelectorAll(".f.open").forEach(e=>e.classList.remove("open"));
   if(openIdx>-1){ const el=view.querySelector(`[data-i="${openIdx}"]`); openIdx=-1; el&&el.focus({preventScroll:true}); }
 }
-view.addEventListener("click",ev=>{ const f=ev.target.closest(".f"); if(f){ ev.stopPropagation(); const i=+f.dataset.i; i===openIdx?closePop():openPop(i); } });
+view.addEventListener("click",ev=>{ const f=ev.target.closest(".f"); if(f){ ev.stopPropagation(); const i=+f.dataset.i; i===openIdx?closePop():openPop(i); return; }
+  const t=ev.target.closest(".tx"); if(t){ ev.stopPropagation(); trechoLivre(t,ev); } });
+/* v132 (4): tocar num trecho de texto livre → vira campo (o trecho entre vírgulas/pontos), com sugestões do mesmo assunto + digitar outro */
+const PAL_VAZIAS = new Set(["COM","SEM","PARA","PELO","PELA","DOS","DAS","NAS","NOS","QUE","UMA","UNS","EM","DE","DO","DA","NA","NO","AO","OS","AS","OU","POR","MAIS","MENOS","PACIENTE","REFERE","NEGA","APRESENTA","MOMENTO","PERIODO","DIA","HOJE","ONTEM"]);
+function sugestoesTrecho(txt){
+  const SIN={APETI:"DIETA",ACEIT:"DIETA",ALIME:"DIETA",FOME:"DIETA",URINA:"DIURE",SONDA:"DIURE",EVACU:"EVACU",INTES:"EVACU",RESPI:"EUPNE",OXIGE:"EUPNE",DORME:"SONO",INSON:"SONO",DEAMB:"DEAMB",ANDAN:"DEAMB"};
+  const toks=[...new Set((upS(txt).match(/\p{L}{4,}/gu)||[]).filter(w=>!PAL_VAZIAS.has(w)).map(w=>w.slice(0,5)).flatMap(t=>SIN[t]?[SIN[t],SIN[t],t]:[t]))];
+  if(!toks.length) return [];
+  const sc=[];
+  for(const [name,opts] of allGroups()){
+    let n=0; const ws=new Set(opts.flatMap(o=>(upS(o).match(/\p{L}{4,}/gu)||[]).map(w=>w.slice(0,5))));
+    for(const t of toks) if(ws.has(t)) n+=(/^(DIETA|DIURE|EVACU|EUPNE|SONO|DEAMB)$/.test(t)?3:1);
+    if(n) sc.push([n,name,opts]);
+  }
+  sc.sort((a,b)=>b[0]-a[0]);
+  const out=[], seen=new Set();
+  for(const [,,opts] of sc.slice(0,3)) for(const o of opts){ const k=nrm(o); if(!seen.has(k)){ seen.add(k); out.push(o); } if(out.length>=12) break; }
+  return out;
+}
+function trechoLivre(el,ev){
+  const i=+el.dataset.tx, s=segs[i]; if(!s||s.type!=="text") return;
+  let off=-1;
+  const sel=window.getSelection&&window.getSelection();
+  if(sel && !sel.isCollapsed && el.contains(sel.anchorNode)) off=Math.min(sel.anchorOffset,sel.focusOffset);
+  else if(document.caretPositionFromPoint){ const c=document.caretPositionFromPoint(ev.clientX,ev.clientY); if(c&&el.contains(c.offsetNode)) off=c.offset; }
+  else if(document.caretRangeFromPoint){ const r=document.caretRangeFromPoint(ev.clientX,ev.clientY); if(r&&el.contains(r.startContainer)) off=r.startOffset; }
+  if(off<0) return;
+  const v=s.value, SEP=/[,.;:\n]/;
+  let a=off; while(a>0 && !SEP.test(v[a-1])) a--;
+  let b=off; while(b<v.length && !SEP.test(v[b])) b++;
+  while(a<b && /\s/.test(v[a])) a++; while(b>a && /\s/.test(v[b-1])) b--;
+  const tr=v.slice(a,b); if(!/\p{L}{2,}/u.test(tr)) return;
+  pushHistory();
+  const novo={type:"opt",label:"Trecho do texto",opts:sugestoesTrecho(tr),orig:tr,cur:-1,raw:tr,state:"pend",livre:true};
+  const parts=[]; if(a>0) parts.push({type:"text",value:v.slice(0,a)}); parts.push(novo); if(b<v.length) parts.push({type:"text",value:v.slice(b)});
+  segs.splice(i,1,...parts);
+  const ni=segs.indexOf(novo); render(ni); openPop(ni);
+}
 view.addEventListener("keydown",ev=>{ const f=ev.target.closest(".f"); if(f&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); openPop(+f.dataset.i); } });
 document.addEventListener("click",ev=>{ if(pop && pop.style.display==="block" && !pop.contains(ev.target)) closePop(); });
 document.addEventListener("keydown",ev=>{ if(ev.key==="Escape") closePop(); });
@@ -1744,21 +1782,44 @@ function segLevel(s){
 }
 
 /* ---------------- o que cada marcação significa no glossário ---------------- */
+/* v132 (13/12): análise de 42 evoluções reais — metade da visita era COLADA no fim do "Avalio" porque o texto dizia a mesma
+   coisa com outras palavras ("NEGA FEBRE", "SEM FEBRE AOS CUIDADOS DA ENFERMAGEM", "COM DIURESE E EVACUAÇÕES PRESENTES",
+   "EUPNEICO EM AA"…). Agora: (1) essas frases viram campos (sot-frases.js) e a visita troca no lugar; (2) se o assunto já
+   aparece no texto sem campo, não cola — fica "para conferir" (e avisa se contradiz); o que entra vai junto, numa frase só. */
+const nrm = s => norm(gend(s));
+const temCur = (cur, lista) => lista.some(o=>nrm(o)===cur);
+// diurese + evacuação numa frase só ("diurese e evacuações presentes" / "eliminações fisiológicas presentes")
+const ELIM_DE = {"diureseeevacuacoespresentes":[1,1],"diureseeevacuacaopresentes":[1,1],"diureseeevacuacoesausentes":[0,0],"diuresepresenteeevacuacoesausentes":[1,0],"diureseausenteeevacuacoespresentes":[0,1]};
+function elimFrase(V,cur){
+  const c=ELIM_DE[cur]||[1,1];
+  const d = V.diurese ? (V.diurese!=="Ausente / retenção"?1:0) : c[0], e = V.evac ? (V.evac==="Presente"?1:0) : c[1];
+  return d&&e?"diurese e evacuações presentes":!d&&!e?"diurese e evacuações ausentes":d?"diurese presente e evacuações ausentes":"diurese ausente e evacuações presentes";
+}
+function elimGeral(V,cur){
+  const fis=/fisiologicas/.test(cur), c=/parcial/.test(cur)?null:/ausentes/.test(cur)?[0,0]:[1,1];
+  const d = V.diurese ? (V.diurese!=="Ausente / retenção"?1:0) : (c?c[0]:1), e = V.evac ? (V.evac==="Presente"?1:0) : (c?c[1]:1);
+  const q = d&&e?"presentes":!d&&!e?"ausentes":"parcialmente presentes";
+  return "eliminações "+(fis?"fisiológicas ":"")+q;
+}
 function visitWants(V){
   const W=[]; const add=(why,map,o={})=>W.push(Object.assign({why,map},o));
   const q=V.queixa||[], lvl=EVA_LVL(V.eva);
   if(q.includes("Sem queixas")){
-    add("Sem queixas",{"Queixas":["sem queixas agudas no momento","sem queixas"],"Dor":["nega queixas álgicas","sem queixas álgicas","nega dor"]},{ins:["s","sem queixas agudas no momento"]});
+    const NEG_DOR=["nega queixas álgicas","sem queixas álgicas","nega dor","negando queixas álgicas","nega queixa álgica","sem queixa álgica","queixas álgicas controladas",
+      "refere melhora de queixas álgicas","refere melhora das queixas álgicas","refere melhora importante de queixas álgicas","refere melhora importante das queixas álgicas","refere grande melhora das queixas álgicas"];
+    add("Sem queixas",{"Queixas":["sem queixas agudas no momento","sem queixas"],"Dor":cur=>temCur(cur,NEG_DOR)?[gend(cur)]:["nega queixas álgicas"],
+      "Demais queixas":cur=>/^(nega|sem|negando)/.test(cur)?[gend(cur)]:["nega demais queixas"]},
+      {ins:["s","sem queixas agudas no momento"],tema:/QUEIXA|ALGIC|\bDOR\b/,contra:/REFERE (?:DOR|QUEIXA)|QUEIXANDO|DOR (?:MODERADA|INTENSA|IMPORTANTE)/});
   } else {
     const dor=q.includes("Dor controlada")||q.includes("Dor não controlada")||(V.eva!=null&&V.eva>0);
     if(dor){
       const L = lvl && V.eva>0 ? lvl : q.includes("Dor não controlada") ? "moderada" : "leve";
-      add(`Dor ${L}${V.eva!=null?` (EVA ${V.eva})`:""}`,{"Queixas":[`queixando-se de dor ${L}`],"Dor":[`refere dor ${L}`]},{ins:["s",`queixando-se de dor ${L}${V.eva!=null?` (EVA ${V.eva})`:""}`]});
+      add(`Dor ${L}${V.eva!=null?` (EVA ${V.eva})`:""}`,{"Queixas":[`queixando-se de dor ${L}`],"Dor":[`refere dor ${L}`]},{ins:["s",`queixando-se de dor ${L}${V.eva!=null?` (EVA ${V.eva})`:""}`],tema:/ALGIC|\bDOR\b/,contra:/NEGA(?:NDO)? (?:QUEIXAS? )?(?:ALGIC|DOR)|SEM (?:QUEIXAS? )?ALGIC|SEM DOR/});
     }
-    if(q.includes("Dor controlada")) add("Dor controlada com analgesia",{"Controle da dor":["controlada com analgesia"]},{ins:["s","dor controlada com analgesia"]});
+    if(q.includes("Dor controlada")) add("Dor controlada com analgesia",{"Controle da dor":["controlada com analgesia"]},{ins:["s","dor controlada com analgesia"],tema:/CONTROLAD|ANALGESI/});
     if(q.includes("Dor não controlada")) add("Dor não controlada",{"Controle da dor":["refratária à analgesia","parcialmente controlada com analgesia"]},{ins:["s","dor não controlada com analgesia atual"]});
     if(q.includes("Náuseas/vômitos")) add("Náuseas/vômitos",dor?{}:{"Queixas":["queixando-se de náuseas"]},{ins:["s","refere náuseas/vômitos"]});
-    if(q.includes("Insônia")) add("Insônia",{"Sono":["insônia"]},{ins:["s","refere insônia"]});
+    if(q.includes("Insônia")) add("Insônia",{"Sono":cur=>/^refere/.test(cur)?["refere insônia"]:["insônia"]},{ins:["s","refere insônia"],tema:/\bSONO\b|INSONIA|NOITE/,contra:/BOA NOITE|NOITE TRANQUILA|SONO PRESERVADO/});
     if(q.includes("Parestesia")) add("Parestesia",{},{ins:["s","refere parestesia"]});
   }
   if(V.consc){
@@ -1767,40 +1828,46 @@ function visitWants(V){
       "Confuso / desorientado":[{"Consciência (masc.)":["desorientado em tempo e espaço","lúcido e desorientado em tempo e espaço","confuso"],"Consciência (fem.)":["desorientada em tempo e espaço","lúcida e desorientada em tempo e espaço","confusa"]},"desorientado em tempo e espaço"],
       "Agitado":[{"Consciência (masc.)":["agitado"],"Consciência (fem.)":["agitada"]},"agitado"],
       "Rebaixado":[{},"rebaixamento do nível de consciência"]}[V.consc];
-    if(C) add("Consciência: "+V.consc.toLowerCase(),C[0],{ins:["s",C[1]]});
+    if(C) add("Consciência: "+V.consc.toLowerCase(),C[0],{ins:["g",C[1]],tema:/LUCID|ORIENTAD|CONFUS|SONOLENT|AGITAD|VIGIL|DESPERT|REBAIXAD|GLASGOW/});
   }
   if(V.resp){
     const R={"Eupneico em ar ambiente":[{"Respiratório":["eupneico em ar ambiente","eupneica em ar ambiente"]},"eupneico em ar ambiente"],
       "Dispneia":[{"Respiratório":["dispneico","dispneica"]},"dispneico"],
       "O2 suplementar":[{"Respiratório":["em uso de O2 suplementar","em cateter nasal de O2"]},"em uso de O2 suplementar"],
       "IOT / ventilação mecânica":[{"Respiratório":["em IOT","em IOT em ventilação mecânica"]},"em IOT"]}[V.resp];
-    if(R) add("Respiratório: "+V.resp.toLowerCase(),R[0],{ins:["s",R[1]]});
+    if(R){ const eup=V.resp==="Eupneico em ar ambiente";
+      if(eup) R[0]["Respiratório"]=cur=>/^eupneic/.test(cur)?[gend(cur)]:["eupneico em ar ambiente"];
+      add("Respiratório: "+V.resp.toLowerCase(),R[0],{ins:["s",R[1]],tema:/EUPNEI|DISPNEI|\bAA\b|AR AMBIENTE|\bIOT\b|\bO2\b|CATETER|\bTQT\b|TRAQUEOST|BIPAP|VENTILA|INTUBAD/,
+        contra:eup?/\bIOT\b|\bTQT\b|TRAQUEOST|BIPAP|VENTILACAO MECANICA|DISPNEI|\bO2\b|CATETER/:/EUPNEI(?:CO|CA) EM (?:AR AMBIENTE|AA)/}); }
   }
-  if(V.hemo==="Estável, sem DVA") add("Hemodinamicamente estável, sem DVA",{"Hemodinâmica":["hemodinamicamente estável sem drogas vasoativas","hemodinamicamente estável sem DVA"]},{ins:["s","hemodinamicamente estável sem drogas vasoativas"]});
-  if(V.hemo==="Em uso de DVA") add("Em uso de DVA"+(V.hemo_x?` (${V.hemo_x})`:""),{"Hemodinâmica":["em uso de DVA"+(V.hemo_x?` (${V.hemo_x})`:"")]},{ins:["s","em uso de DVA"+(V.hemo_x?` (${V.hemo_x})`:"")]});
+  if(V.hemo==="Estável, sem DVA") add("Hemodinamicamente estável, sem DVA",{"Hemodinâmica":["hemodinamicamente estável sem drogas vasoativas","hemodinamicamente estável sem DVA"]},{ins:["s","hemodinamicamente estável sem drogas vasoativas"],tema:/HEMODINAM|\bDVA\b|VASOATIV|SSVV|SINAIS VITAIS/,contra:/COM (?:USO DE )?DVA|EM USO DE DVA|COM DROGAS? VASOATIV|INSTAVEL/});
+  if(V.hemo==="Em uso de DVA") add("Em uso de DVA"+(V.hemo_x?` (${V.hemo_x})`:""),{"Hemodinâmica":["em uso de DVA"+(V.hemo_x?` (${V.hemo_x})`:"")]},{ins:["s","em uso de DVA"+(V.hemo_x?` (${V.hemo_x})`:"")],tema:/HEMODINAM|\bDVA\b|VASOATIV/,contra:/SEM (?:USO DE )?DVA|SEM DROGAS? VASOATIV/});
   if(V.acomp==="Acompanhado") add("Acompanhado(a)",{"Acompanhante (masc.)":["acompanhado"],"Acompanhante (fem.)":["acompanhada"]},{ins:["s","acompanhado"],textOk:/ACOMPANHANTE|ACOMPANHAD/});
   if(V.acomp==="Sem acompanhante") add("Sem acompanhante",{"Acompanhante (masc.)":["desacompanhado"],"Acompanhante (fem.)":["desacompanhada"]},{ins:["s","sem acompanhante"],textConflict:/\bACOMPANHANTE\b(?!S? AUSENTE)|\bACOMPANHAD[OA]\b/});
   const DIETA={"Boa aceitação":[["boa aceitação da dieta","aceitando bem a dieta"],1],"Aceitação regular":[["aceitação regular da dieta","aceitação parcial da dieta"],1],
     "Baixa aceitação":[["baixa aceitação da dieta","recusando a dieta"],1],"Jejum":[["em jejum","dieta zero"],0],"Sonda nasogástrica":[["dieta por sonda nasogástrica","dieta por SNG"],0],
     "Sonda nasoenteral":[["dieta por sonda nasoenteral","dieta por SNE"],0],"Gastrostomia":[["dieta por gastrostomia"],0],"Parenteral":[["nutrição parenteral"],0]}[V.dieta];
-  if(DIETA) add("Dieta: "+V.dieta.toLowerCase(),{"Dieta":DIETA[0]},{ins:["s",DIETA[0][0]],keepTail:!!DIETA[1]});
+  if(DIETA) add("Dieta: "+V.dieta.toLowerCase(),{"Dieta":DIETA[0]},{ins:["s",DIETA[0][0]],keepTail:!!DIETA[1],tema:/DIETA|JEJUM|ACEITA|INGESTA|SONDA NASO|\bSNE\b|\bSNG\b|GASTROSTOMIA|PARENTERAL/});
   const DIU={"Espontânea":["diurese espontânea","diurese presente"],"SVD":["diurese por SVD","diurese presente em SVD"],"Fralda":["diurese em fralda","diurese presente em fralda"],"Ausente / retenção":["diurese ausente"]};
   if(V.diurese && DIU[V.diurese]){
     const m={"Diurese":DIU[V.diurese]};
     if(V.diurese==="SVD") m["Sonda vesical"]=["em uso de sonda vesical de demora","em uso de SVD","SVD mantida"];
     if(V.diurese==="Espontânea"||V.diurese==="Fralda") m["Sonda vesical"]=["sonda vesical de demora retirada","SVD retirada","sem SVD"];
-    add("Diurese: "+V.diurese.toLowerCase(),m,{ins:["s",DIU[V.diurese][0]]});
+    m["Diurese e evacuações"]=cur=>[elimFrase(V,cur)]; m["Eliminações"]=cur=>[elimGeral(V,cur)];
+    add("Diurese: "+V.diurese.toLowerCase(),m,{ins:["s",DIU[V.diurese][0]],tema:/DIURESE|\bSVD\b|SONDA VESICAL|ELIMINAC/,
+      contra:V.diurese==="Ausente / retenção"?/DIURESE (?:E EVACUAC\w+ )?PRESENTE/:/DIURESE (?:E EVACUAC\w+ )?AUSENTE|ANURI|RETENCAO URINARIA/});
   }
   if(V.urina==="Turva / piúria") add("Urina turva / piúria",{"Urina":["urina turva","piúria"]},{ins:["s","urina de aspecto turvo"]});
   if(V.urina==="Hematúria") add("Hematúria",{"Urina":["hematúria"]},{ins:["s","hematúria"]});
-  if(V.evac==="Presente") add("Evacuação presente",{"Evacuação":["evacuações presentes","evacuações preservadas","evacuação presente","hábito intestinal preservado"]},{ins:["s","evacuações presentes"]});
-  if(V.evac==="Ausente") add("Evacuação ausente"+(V.evac_x?` há ${V.evac_x} dia(s)`:""),{"Evacuação":cur=>/^evacuacao/.test(cur)?["evacuação ausente","evacuações ausentes"]:["evacuações ausentes","evacuação ausente"]},{ins:["s","evacuações ausentes"+(V.evac_x?` há ${V.evac_x} dias`:"")]});
-  if(V.diurese && V.evac){
-    const a=(V.diurese==="Ausente / retenção")+(V.evac==="Ausente");
-    add("Eliminações",{"Eliminações":[a===0?"eliminações presentes":a===1?"eliminações parcialmente presentes":"eliminações ausentes"]},{silent:true});
-  }
-  if(V.febre==="Afebril") add("Afebril",{"Febre":["afebril","nega febre"]},{ins:["s","afebril"]});
-  if(V.febre==="Febre") add("Febre"+(V.febre_x?` (Tax ${V.febre_x})`:""),{"Febre":cur=>/nega|refere/.test(cur)?["refere febre","febril"]:["febril","refere febre"]},{ins:["s","febril"+(V.febre_x?` (Tax ${V.febre_x} °C)`:"")]});
+  const ELIM={"Diurese e evacuações":cur=>[elimFrase(V,cur)],"Eliminações":cur=>[elimGeral(V,cur)]};
+  if(V.evac==="Presente") add("Evacuação presente",Object.assign({"Evacuação":cur=>/^evacuando|^evacuacoesdiarias/.test(cur)?[gend(cur)]:["evacuações presentes","evacuações preservadas","evacuação presente","hábito intestinal preservado"]},ELIM),
+    {ins:["s","evacuações presentes"],tema:/EVACU|CONSTIP|HABITO INTESTINAL|ELIMINAC/,contra:/SEM EVACUAR|EVACUAC\w* AUSENTE|CONSTIPAD|CONSTIPACAO/});
+  if(V.evac==="Ausente") add("Evacuação ausente"+(V.evac_x?` há ${V.evac_x} dia(s)`:""),Object.assign({"Evacuação":cur=>/^semevacuar/.test(cur)?["sem evacuar"]:/^evacuacao/.test(cur)?["evacuação ausente","evacuações ausentes"]:["evacuações ausentes","evacuação ausente"]},ELIM),
+    {ins:["s","evacuações ausentes"+(V.evac_x?` há ${V.evac_x} dias`:"")],tema:/EVACU|CONSTIP|HABITO INTESTINAL|ELIMINAC/,contra:/EVACUAC\w* PRESENTE|EVACUANDO|ELIMINAC\w* (?:FISIOLOGICAS )?PRESENTES/});
+  if(V.febre==="Afebril") add("Afebril",{"Febre":["afebril","nega febre"],"Febre (enfermagem)":cur=>/^sem/.test(cur)?[gend(cur)]:["sem febre aos cuidados da enfermagem"]},
+    {ins:["s","afebril"],tema:/FEBR|AFEBRIL|\bTAX\b|TEMPERATURA/,contra:/REFERE FEBRE|FEBRIL|COM FEBRE|PICO FEBRIL/});
+  if(V.febre==="Febre") add("Febre"+(V.febre_x?` (Tax ${V.febre_x})`:""),{"Febre":cur=>/nega|refere/.test(cur)?["refere febre","febril"]:["febril","refere febre"],
+    "Febre (enfermagem)":cur=>{ const o=(SOTFRASES.grupo("Febre (enfermagem)")||[]).find(x=>nrm(x)===cur); return [o?o.replace(/^sem/,"com"):"com febre aos cuidados da enfermagem"]; }},{ins:["s","febril"+(V.febre_x?` (Tax ${V.febre_x} °C)`:"")],tema:/FEBR|\bTAX\b|TEMPERATURA/,contra:/NEGA FEBRE|AFEBRIL|SEM FEBRE/});
   const DEC={
     "Dorsal":[{"Decúbito / posição":["decúbito dorsal horizontal (DDH)","decúbito dorsal horizontal"],"Decúbito (sigla)":["DDH"]},"em decúbito dorsal horizontal (DDH)"],
     "Dorsal elevado":[{"Decúbito / posição":["decúbito elevado"]},"em decúbito elevado"],
@@ -1810,14 +1877,16 @@ function visitWants(V){
     "Deambulando c/ auxílio":[{"Mobilidade / chegada":["deambulando com auxílio","deambulando com muletas","deambulando com andador"]},"deambulando com auxílio"],
     "Deambulando":[{"Mobilidade / chegada":["deambulando sem auxílio","deambulando"]},"deambulando sem auxílio"],
   }[V.decub];
-  if(DEC) add("Posição: "+V.decub.toLowerCase(),DEC[0],{ins:["s",DEC[1]]});
+  if(DEC) add("Posição: "+V.decub.toLowerCase(),DEC[0],{ins:["s",DEC[1]],tema:/DECUBITO|\bDDH\b|\bDLD\b|\bDLE\b|SEDEST|SENTAD|DEAMBUL|RESTRITO AO LEITO/});
   const fo=(V.fo||[]).filter(x=>x!=="Curativo oclusivo");
   if(fo.length){
     const k = fo.includes("Limpa e seca") ? "limpa" : fo.includes("Secreção purulenta") ? "pur" : fo.includes("Secreção sanguinolenta") ? "sang" : fo.includes("Secreção serosa") ? "ser" : fo.includes("Deiscência") ? "deisc" : "hip";
     const T={limpa:"limpa e seca",ser:"com secreção serosa",sang:"com secreção sanguinolenta",pur:"com secreção purulenta",hip:"com hiperemia",deisc:"com deiscência"}[k];
     const m={"Ferida operatória":["ferida operatória "+T],"FO (sigla)":["FO "+T]}, acc={};
     if(k==="sang"){ acc["Ferida operatória"]=["ferida operatória com secreção sero-hemática"]; acc["FO (sigla)"]=["FO com secreção sero-hemática"]; }
-    if(k==="limpa"){ m["Secreção"]=["sem saída de secreção ativa ou passiva"]; m["Bordas"]=["bordas coaptadas"]; m["Aspecto ao retirar curativo"]=["ao retirar, bom estado"]; m["Curativo"]=["curativo oclusivo limpo e seco","curativo limpo e seco"]; acc["Curativo"]=["curativo oclusivo"]; acc["Pontos"]=["pontos íntegros sem deiscências","pontos íntegros","pontos retirados"]; m["Pontos"]=["pontos íntegros sem deiscências","pontos íntegros"]; }
+    if(k==="limpa"){ m["Secreção"]=["sem saída de secreção ativa ou passiva"]; acc["Secreção"]=["sem saída de secreção","sem saída de secreção ativa","sem débito secretivo","sem secreção à expressão ativa"]; m["Bordas"]=["bordas coaptadas"]; m["Aspecto ao retirar curativo"]=["ao retirar, bom estado"]; m["Curativo"]=["curativo oclusivo limpo e seco","curativo limpo e seco"]; acc["Curativo"]=["curativo oclusivo","curativo oclusivo, limpo e seco"]; acc["Pontos"]=["pontos íntegros sem deiscências","pontos íntegros","pontos retirados","pontos de sutura íntegros","pontos de suturas íntegros"]; m["Pontos"]=["pontos íntegros sem deiscências","pontos íntegros"]; }
+    // v132 (5): 1º/2º PO — "não retirado devido ao tempo cirúrgico" vira "ao retirar, …" conforme a FO marcada na visita
+    m["Curativo (tempo cirúrgico)"]=[{limpa:"ao retirar, limpo e seco, pontos íntegros, sem saída de secreção",ser:"ao retirar, com sujidade serosa, pontos íntegros",sang:"ao retirar, com sujidade sanguinolenta, pontos íntegros"}[k]||"ao retirar, com saída de secreção serosa"];
     if(k==="ser"){ m["Secreção"]=["com saída de secreção serosa","com saída de secreção serosa à expressão"]; m["Curativo"]=["curativo oclusivo com sujidade serosa","curativo com sujidade serosa"]; }
     if(k==="sang"){ m["Secreção"]=["com saída de secreção sanguinolenta","com saída de secreção sero-hemática"]; m["Curativo"]=["curativo oclusivo com sujidade sanguinolenta","curativo oclusivo com sujidade sero-hemática","curativo com sujidade sanguinolenta"]; }
     if(k==="pur") m["Secreção"]=["com saída de secreção purulenta"];
@@ -1845,14 +1914,19 @@ function visitWants(V){
   if(V.imob==="Frouxa / danificada") add("Imobilização frouxa / danificada",{"Imobilização (estado)":["imobilização frouxa","imobilização danificada"]},{ins:["e","imobilização frouxa, necessita troca/reforço"]});
   if(V.nv==="Preservado") add("Neurovascular preservado",{"Neurovascular":["sem déficits neurovasculares","sem déficit neurovascular"],"Neurovascular (curto)":["neurovascular preservado"],"Perfusão":["perfusão periférica preservada"],"Sensibilidade":["sensibilidade preservada"],"Motricidade":["motricidade preservada"],"TEC":["TEC < 3 segundos"]},{ins:["e","extremidade perfundida, neurovascular preservado"]});
   if(V.nv==="Alterado") add("Alteração neurovascular"+(V.nv_x?": "+V.nv_x:""),{"Neurovascular":["com déficit neurovascular"],"Neurovascular (curto)":["neurovascular alterado"]},{confirm:true,ins:["e","alteração neurovascular"+(V.nv_x?": "+V.nv_x:"")]});
-  if(V.adm==="Preservada") add("Amplitude de movimento preservada",{},{ins:["e","amplitude de movimento preservada"]});
-  if(V.adm==="Limitada por dor") add("Amplitude de movimento limitada por dor",{},{ins:["e","amplitude de movimento limitada pela dor"]});
-  if(V.adm==="Limitada (imobilizado)") add("Amplitude de movimento limitada (imobilizado)",{},{ins:["e","amplitude de movimento não avaliada (membro imobilizado)"]});
+  const ADMT=/AMPLITUDE DE MOVIMENTO|\bADM\b/;
+  if(V.adm==="Preservada") add("Amplitude de movimento preservada",{"Amplitude de movimento":["amplitude de movimento preservada","ADM preservada"]},{ins:["e","amplitude de movimento preservada"],tema:ADMT,contra:/(?:AMPLITUDE DE MOVIMENTO|\bADM\b)[^.;\n]{0,25}(?:PREJUDICAD|LIMITAD|REDUZID|DIMINUID)/});
+  if(V.adm==="Limitada por dor") add("Amplitude de movimento limitada por dor",{"Amplitude de movimento":cur=>/dor/.test(cur)?[gend(cur)]:["amplitude de movimento limitada pela dor"]},{ins:["e","amplitude de movimento limitada pela dor"],tema:ADMT,contra:/(?:AMPLITUDE DE MOVIMENTO|\bADM\b)[^.;\n]{0,12}PRESERVAD/});
+  if(V.adm==="Limitada (imobilizado)") add("Amplitude de movimento limitada (imobilizado)",{"Amplitude de movimento":cur=>/naotestada|naoavaliada/.test(cur)?[gend(cur)]:["amplitude de movimento não avaliada"]},{ins:["e","amplitude de movimento não avaliada (membro imobilizado)"],tema:ADMT});
   if(V.esf==="Controle preservado") add("Controle esfincteriano preservado",{},{ins:["e","controle esfincteriano preservado"]});
   if(V.esf==="Retenção / incontinência") add("Alteração esfincteriana",{},{confirm:true,ins:["e","alteração esfincteriana (retenção/incontinência)"]});
   // exame físico rápido
   const X=V.exf||{};
-  if(X.edema){ const E={"Sem edema":"sem edema","Leve":"edema leve","Moderado":"edema moderado","Importante":"edema importante","Em regressão":"edema em regressão","Em piora":"edema em piora"}[X.edema]; if(E) add("Edema: "+X.edema.toLowerCase(),{"Edema":[E]},{ins:["e",E]}); }
+  if(X.edema){ const E={"Sem edema":"sem edema","Leve":"edema leve","Moderado":"edema moderado","Importante":"edema importante","Em regressão":"edema em regressão","Em piora":"edema em piora"}[X.edema];
+    const n={"Sem edema":0,"Leve":1,"Moderado":2,"Importante":3}[X.edema], cruz=["sem edema","edema +/4","edema ++/4","edema +++/4"][n];
+    const mm={"Edema":cur=>(/\+/.test(cur)&&cruz)?[cruz]:[E]};
+    if(n!=null){ mm["Edema /4"]=[n?`edema ${n}/4`:"sem edema"]; mm["Edema +/4+"]=[n?`edema ${n}+/4+`:"sem edema"]; }
+    if(E) add("Edema: "+X.edema.toLowerCase(),mm,{ins:["e",E],tema:/EDEMA/}); }
   const CH={"Hematoma em resolução":[{"Hematoma":["hematoma em resolução"]},"hematoma em resolução"],"Hematoma tenso":[{"Hematoma":["hematoma tenso"]},"hematoma tenso"],
     "Equimose extensa":[{"Equimose":["equimose extensa"]},"equimose extensa"],"Flictenas":[{"Flictenas":["com flictenas","flictenas íntegras","flictenas rotas"]},"presença de flictenas"],
     "Compartimentos tensos":[{"Compartimentos":["compartimentos tensos","compartimentos com tensão aumentada"]},"compartimentos tensos"],
@@ -1893,6 +1967,11 @@ function anchor(where){
   return pos;
 }
 function insertPhrase(where, text, why){
+  if(where==="g"){   // v132: logo depois do estado geral / consciência do exame ("BOM ESTADO GERAL, LÚCIDO E ORIENTADO")
+    const i=segs.findIndex(s=>s.type==="opt"&&/^(Estado geral|Consciência)/.test(s.label));
+    if(i>=0){ segs.splice(i+1,0,{type:"ins",label:"Inserido da visita",orig:"",value:", "+phr(text),state:"chg",visit:why}); return true; }
+    where="s";
+  }
   const pos=anchor(where), t=outputText(), before=t.slice(0,pos).replace(/\s+$/,"");
   const str=(/[.:]$/.test(before)?" ":/[,;]$/.test(before)?" ":". ")+phr(text)+".";
   let acc=0;
@@ -1940,7 +2019,21 @@ function applyVisit(V){
     }
     if(!hit && w.textOk && w.textOk.test(free0)){ res.push({why:w.why+" (o texto já cita)",hit:1,chg:0}); continue; }
     if(w.textConflict && w.textConflict.test(free0) && !hit){ XV.warn.push(`Visita marcou “${w.why}”, mas o texto de ontem cita acompanhante — ajuste a frase manualmente (não inseri para não contradizer o texto).`); res.push({why:w.why+" — texto cita acompanhante; ajustar manualmente",hit:0,chg:0}); continue; }
-    if(!hit && w.ins){ pendIns.push(w); continue; }
+    if(!hit && w.ins){
+      // v132 (2): o assunto já está no texto (com outras palavras) → não cola; fica para conferir (e avisa se contradiz)
+      let ct=w.contra&&w.contra.exec(free0);
+      if(ct && /(?:\bNEGA\w*|\bSEM\b|\bNAO\b|AUSENCIA DE)[^.;,\n]{0,20}$/.test(free0.slice(Math.max(0,ct.index-30),ct.index))) ct=null;   // "NEGA CONSTIPAÇÃO" não contradiz
+      const tm=!ct&&w.tema&&w.tema.exec(free0);
+      if(ct||tm){
+        const m=ct||tm, ft=freeText(), a=Math.max(ft.lastIndexOf(",",m.index),ft.lastIndexOf(".",m.index),ft.lastIndexOf(";",m.index),ft.lastIndexOf("\n",m.index))+1;
+        let b=ft.slice(m.index).search(/[,.;\n]/); b=b<0?ft.length:m.index+b;
+        const trecho=ft.slice(a,b).trim().slice(0,90);
+        if(ct) XV.warn.push(`Visita marcou “${w.why}”, mas o texto de ontem diz “${trecho}” — toque no trecho e ajuste (não colei para não contradizer).`);
+        res.push({why:w.why+(ct?` — o texto diz “${trecho}”: ajustar`:` — o texto já fala disso (“${trecho}”): toque no trecho para trocar`),hit:1,chg:0,confirm:true,copy:phr(w.ins[1])});
+        continue;
+      }
+      pendIns.push(w); continue;
+    }
     if(!w.silent || hit) res.push({why:w.why, hit, chg, confirm:!!w.confirm});
   }
   // débito do dreno (número)
@@ -1998,7 +2091,10 @@ function applyVisit(V){
       if(P.itens.some(x=>(x.aspecto||[]).some(a=>/Secreção|Necrose|Odor/.test(a)))) XV.red.push("LPP com necrose/secreção/odor — sinais de infecção local.");
     }
   }
-  for(const w of pendIns){ insertPhrase(w.ins[0],w.ins[1],w.why); res.push({why:w.why,hit:1,chg:1,ins:true}); }
+  // v132 (2): o que entra vai junto, numa frase só por lugar (subjetivo / exame); a consciência vai para o estado geral
+  const porLugar={};
+  for(const w of pendIns){ if(w.ins[0]==="g"){ insertPhrase("g",w.ins[1],w.why); res.push({why:w.why,hit:1,chg:1,ins:true}); } else (porLugar[w.ins[0]]=porLugar[w.ins[0]]||[]).push(w); }
+  for(const [onde,L] of Object.entries(porLugar)){ insertPhrase(onde,L.map(w=>w.ins[1]).join(", "),L.map(w=>w.why).join(" · ")); L.forEach(w=>res.push({why:w.why,hit:1,chg:1,ins:true})); }
   // demais itens iguais a ontem
   if(V.exIgual){ let k=0; segs.forEach(s=>{ if(reviewable(s) && s.state==="pend" && s.type!=="counter"){ s.state="keep"; k++; } }); if(k) res.push({why:`Restante igual a ontem: ${k} campo(s) marcados como mantidos`,hit:k,chg:0}); }
   VISIT_RES=res;
@@ -2157,6 +2253,14 @@ let IMOB_ITENS=[];
 function protoChecks(W,I){
   // (5a) data com ano incompleto
   for(const m of SRC.matchAll(/\b\d{1,2}\/\d{1,2}\/(\d{3})\b/g)) W.push(`Data com ano incompleto: “${m[0]}” — conferir o ano.`);
+  for(const m of SRC.matchAll(/\b\d{1,2}\/\d{1,2}\/(\d{5,})\b/g)) W.push(`Data com ano errado: “${m[0]}” — conferir o ano.`);   // v132: "10/12/12026" (evolução real)
+  // v132 (5): 1º/2º PO em diante — o curativo "não retirado devido ao tempo cirúrgico" já pode ser aberto
+  { const po=segs.filter(x=>x.type==="counter"&&x.cat==="surg"&&x.days!=null).map(x=>x.days);
+    const pmin=po.length?Math.min(...po):null;
+    segs.forEach(x=>{ if(x.type!=="opt"||x.label!=="Curativo (tempo cirúrgico)") return;
+      if(/^nao(retirado|aberto)/.test(nrm(x.raw)) && pmin!=null && pmin>=1){
+        x.note=`Hoje é o ${pmin}º PO: curativo pode ser aberto — toque para trocar por “ao retirar, …”`;
+        I.push(`${pmin}º PO: o texto ainda diz “curativo não retirado devido ao tempo cirúrgico” — toque no trecho para trocar por “ao retirar, …”.`); } }); }
   const base=dataCabecalho(), fra=dataFratura(); IMOB_ITENS=[];
   for(const b of protectedBlocks(SRC)){
     if(!b.conduta) continue;

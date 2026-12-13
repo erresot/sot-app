@@ -1,5 +1,14 @@
 # CHANGELOG — SOT APP
 
+## v132 (13/12) — Evoluidor: linguagem real das evoluções, visita sem colar repetido, tocar em qualquer trecho
+- **Pedido do usuário (13/12):** "senti ele muito engessado" → análise das evoluções reais do serviço (42 pacientes, 152 evoluções; só no ambiente de trabalho, nada guardado) rodadas pelo evoluidor com a visita do dia. Antes: ~58 marcas da visita **coladas no fim** (mais da metade repetia ou contradizia o texto). Feitos os itens 1, 2, 4 e 5 da proposta (o 3 — manter exames fixos — o usuário descartou: "pode mudar de acordo com a situação").
+- **(1) Frases reais viram campos** (`sot-frases.js`): "nega queixas álgicas", "refere melhora das queixas álgicas", "nega demais queixas", "diurese e evacuações presentes", "eliminações fisiológicas presentes", "evacuando diariamente / sem evacuar há N dias", "sem febre aos cuidados da enfermagem", "eupneico em AA", "em TQT / BIPAP", "refere ter tido uma boa noite de sono", "curativo oclusivo, limpo e seco", "pontos de sutura íntegros", "sem saída de secreção", "amplitude de movimento prejudicada (por dor)", "edema 1/4" e "edema +/4+", "TEC <3 segundos", "estável hemodinamicamente sem uso de DVA", "acompanhado pela filha…" (o "pela filha" sai quando troca), "sem intercorrências".
+- **(2) A visita troca no lugar e não cola o que o texto já diz:** se o assunto já está no texto (sem campo próprio), vira "o texto já fala disso — conferir" (com botão "Copiar frase"); se o texto **contradiz** a visita (ex.: visita "eupneico em AA" × texto "cateter nasal"), aviso amarelo. Negação não conta como contradição ("NEGA CONSTIPAÇÃO" × evacuação presente). O que precisa mesmo entrar vai **junto, numa frase só**; consciência entra logo depois do estado geral. Resultado nas evoluções reais: 74 trocas/mantém no lugar, 41 inserções (todas informação nova), 10 "para conferir", 0 aviso falso.
+- **(4) Tocar em qualquer trecho de texto livre** (entre vírgulas/pontos) o transforma em campo "Trecho do texto", com sugestões do mesmo assunto (ex.: "apetite reduzido" → frases de dieta) ou para digitar.
+- **(5) Curativo "não retirado devido ao tempo cirúrgico"** no 1º PO em diante: aviso "Nº PO …" e o campo oferece "ao retirar, limpo e seco, pontos íntegros, sem saída de secreção" e variações; a visita (FO limpa/secreção) já troca direto.
+- Aviso de ano com 5 dígitos ("10/12/12026").
+- Teste novo `t_evo132` (33).
+
 ## v131 (13/12) — Folha de visita: várias fotos de uma vez
 - **Pedido do usuário (13/12):** "adicionar todas as fotos de uma vez". O botão virou **"📷 Ler fotos da folha (uma ou várias)"** (já aceitava seleção múltipla na galeria — agora diz isso) e mostra o andamento ("lendo 3 de 15 foto(s)…").
 - Na revisão, botão **"+ Mais fotos"** (também várias de uma vez): lê e **soma** à mesma revisão, sem perder o que você já tinha mexido. Foto repetida da mesma folha/página é avisada ("já foi lida em outra foto") e ignorada. O topo mostra quantas folhas foram lidas.
