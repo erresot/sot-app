@@ -50,7 +50,7 @@ O app **não substitui o prontuário**. Ele monta o texto, que o médico confere
 
 | Aba | O que faz | Situação |
 |---|---|---|
-| **Leitos** | Lista de pacientes do internograma (busca, modo normal/compacto, prontuário ao lado do nome: toque copia). Ficha: visita beira-leito por toques, fotos, pré-operatório, pedido de avaliação, notas. Folha de visita: imprimir e ler a foto. | Funciona. Leitura da folha: **falta teste real** (só testada com fotos simuladas). |
+| **Leitos** | Lista de pacientes do internograma (busca, modo normal/compacto, prontuário ao lado do nome: toque copia). Ficha: visita beira-leito por toques, fotos, pré-operatório, pedido de avaliação, notas. Folha de visita: imprimir (deitada ou em pé para prancheta — v133) e ler a foto. | Funciona. Leitura da folha: **falta teste real** (só testada com fotos simuladas). |
 | **Pendências** | Tarefas do dia por paciente, marcáveis, sincronizadas. | Funciona |
 | **Evoluções** | Atualizador de evolução diária embutido (`evo.html`): parte da evolução anterior + visita do dia. | Funciona |
 | **Agenda** | Lê o Google Agenda, padroniza os eventos e confere com o internograma (dupla checagem). Abre o **Mapa Cirúrgico** do dia (`hub/mapa.html`). Pacientes da agenda fora do internograma. Alerta de "segurar alta". Laudos por OCR. AMB Internação. | Funciona |
@@ -303,7 +303,7 @@ Campos (`CAMPOS`), cada um com quando aparece (`when`: operado, membro, coluna�
 | `app/44-backup.js` | Backup em arquivo |
 | `app/45-exemplo.js` | Exemplo fictício |
 | `app/46-toque.js`, `app/47-rolagem.js` | Ajustes de toque e rolagem |
-| `app/48-folha.js` | Folha de visita: impressão, leitura da foto, revisão. **v130:** papel ondulado — código procurado com deslocamento (candidato mais nítido que exista), caixinhas encaixadas na borda impressa com campo de deslocamento suave; folha plana não muda. **v131:** várias fotos de uma vez (andamento "lendo N de M") e "+ Mais fotos" na revisão, somando; página repetida é ignorada |
+| `app/48-folha.js` | Folha de visita: impressão, leitura da foto, revisão. **v130:** papel ondulado — código procurado com deslocamento (candidato mais nítido que exista), caixinhas encaixadas na borda impressa com campo de deslocamento suave; folha plana não muda. **v131:** várias fotos de uma vez (andamento "lendo N de M") e "+ Mais fotos" na revisão, somando; página repetida é ignorada. **v133:** orientação escolhida por botão ("Folha: deitada / em pé (prancheta)", `localStorage sot-folha-ori`): em pé = A4 retrato com faixa de 28 mm livre no topo para o prendedor, texto em 3 colunas equilibradas, visita em lista de 3 colunas, força MMSS/MMII, rodapé com leitos e nº da folha; aperta (espaço/letra ≥ 6,0 pt) para caber 2 pacientes. `job.ori` ('h'/'v', ausente = 'h'); a leitura tenta as duas geometrias e exige a da folha |
 | `app/50-kanban.js` | Mini-kanban (v88): junta o quadro do aparelho com o Drive (`kanban.json`) e avisa os quadros abertos |
 | `app/90-init.js`, `99-final.js` | Início |
 | `css/base.css`, `css/app.css` | Estilo do app e da folha impressa |

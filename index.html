@@ -509,6 +509,25 @@ kbd{min-width:64px;text-align:center;font:600 12.5px/1 ui-monospace,Menlo,monosp
 .fneu td.ff{font:600 5.6pt 'Plex',sans-serif;text-align:left;width:13mm;border-left:0}
 .fneu td.fn2{font:700 6.6pt 'Plex',sans-serif}
 .fneu .fx i.fc{width:3.3mm;height:3.3mm;margin:0 .1mm}
+/* v133: folha em pé (prancheta) */
+.fpg.v{width:210mm;height:297mm}
+.fpg.v .fclip{position:absolute;left:0;top:0;width:210mm;height:28mm;border-bottom:.3mm dashed #bbb;display:flex;align-items:center;justify-content:center;font:600 7pt 'Plex',sans-serif;color:#aaa;letter-spacing:.3mm;text-transform:uppercase}
+.fpg.v .fmk.a{top:30mm;left:7mm}.fpg.v .fmk.b{top:30mm;left:195mm}.fpg.v .fmk.c{top:282mm;left:195mm}.fpg.v .fmk.d{top:282mm;left:7mm}
+.fpg.v .fcab{top:30mm;left:18mm;width:90mm}
+.fpg.v .fcod{top:32mm;left:112mm}
+.fpg.v .frod{top:282mm;left:18mm;width:174mm;font-size:6.2pt;line-height:1.25;gap:3mm}
+.fpg.v .frod .flr{font-size:9pt;color:#111}.fpg.v .frod .fpn{font-size:13pt;color:#111;margin-left:2mm}
+.fpg.v .fct{top:41mm;left:9mm;width:192mm;height:238mm}
+.fpg.v .fbh .fl{font-size:15pt}
+.fig.fig3{display:block;columns:3;column-gap:0;column-rule:.2mm solid #999}
+.fig.fig3 .fcol{break-inside:avoid;border-left:0;border-bottom:.2mm solid #bbb}
+.fvs.fvl{display:block;columns:3;column-gap:3mm;column-rule:.2mm solid #ccc;padding:.6mm 2mm}
+.fvs.fvl .fg{break-inside:avoid;border-bottom:.15mm solid #e2e2e2;min-height:4.6mm;flex-wrap:wrap;white-space:normal;row-gap:.3mm}
+.fvs.fvl .fg>b{min-width:11.5mm;flex:none}
+.fvs.fvl .fg.eva{column-span:all;border-bottom:.2mm solid #ccc}
+.fvs.fvl .fg .fx{margin-right:.4mm}
+.fvs.fvx{border-top:.2mm solid #ccc;padding-top:.6mm}
+.fpg.v .fneu table{width:auto}.fpg.v .fneu td.ff{width:19mm}
 .folharow{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .folharow .btn{flex:1 1 auto;width:auto}
 @media print{
@@ -655,7 +674,7 @@ html{overscroll-behavior-y:contain}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v132</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v133</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -3301,7 +3320,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '132';
+var VERSAO = '133';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -3696,7 +3715,7 @@ function aplicarBusca() {
 function vLeitos() {
   var g = grupos(); if (g.indexOf(S.filtro) < 0) S.filtro = 'Todos';
   var h = bannerContagem() + bannerSumidos() + ferramentas('leitos', 'Buscar nome, leito, registro ou diagnóstico');
-  h += '<div class="folharow"><button class="btn sec sm" data-folhaimp title="Imprime o internograma com as caixinhas da visita (do filtro escolhido)">🖨 Imprimir folha de visita</button><label class="btn sec sm" title="Pode escolher todas as fotos de uma vez na galeria">📷 Ler fotos da folha (uma ou várias)<input type="file" accept="image/*" multiple data-folhafoto hidden></label></div>';
+  h += '<div class="folharow"><button class="btn sec sm" data-folhaimp title="Imprime o internograma com as caixinhas da visita (do filtro escolhido)">🖨 Imprimir folha de visita</button>' + (window.FOLHA && FOLHA.botaoOri ? FOLHA.botaoOri() : '') + '<label class="btn sec sm" title="Pode escolher todas as fotos de uma vez na galeria">📷 Ler fotos da folha (uma ou várias)<input type="file" accept="image/*" multiple data-folhafoto hidden></label></div>';
   h += '<div class="chips">' + g.map(function (x) { var n = x === 'Todos' ? ativos().length : ativos().filter(function (p) { return p.grupo === x; }).length; return '<button class="chip' + (x === S.filtro ? ' on' : '') + '" data-f="' + esc(x) + '">' + esc(x) + ' · ' + n + '</button>'; }).join('') + '</div>';
   var lista = ativos().filter(function (p) { return S.filtro === 'Todos' || p.grupo === S.filtro; });
   if (!lista.length) return h + '<div class="empty">Nenhum paciente neste filtro.</div>';
@@ -5946,10 +5965,18 @@ document.addEventListener('click', function (ev) {
 var FOLHA = (function () {
   'use strict';
   // ---------- geometria fixa da folha (mm, A4 deitada) ----------
-  var PW = 297, PH = 210, MK = 8, MKP = 7;                          // quadrados pretos de 8 mm a 7 mm da borda
-  var CENTROS = [[MKP + MK / 2, MKP + MK / 2], [PW - MKP - MK / 2, MKP + MK / 2], [PW - MKP - MK / 2, PH - MKP - MK / 2], [MKP + MK / 2, PH - MKP - MK / 2]];
-  var COD = { x: 150, y: 9, w: 2.6, h: 4, n: 30 };                  // 30 tracinhos: 16 bits de id, 8 de página, 6 de conferência
-  var AREA = { x: 18, y: 17, w: 261, h: 176 };
+  // v133: duas orientações. 'h' = A4 deitada (a de sempre); 'v' = A4 em pé para prancheta — faixa de 28 mm no topo livre para o
+  // prendedor (quadrados e código ficam abaixo dela: dá para fotografar sem tirar da prancheta). A folha guarda job.ori.
+  var MK = 8, MKP = 7;                                              // quadrados pretos de 8 mm
+  var GEO = {
+    h: { PW: 297, PH: 210, CEN: [[11, 11], [286, 11], [286, 199], [11, 199]], COD: { x: 150, y: 9, w: 2.6, h: 4, n: 30 }, AREA: { x: 18, y: 17, w: 261, h: 176 } },
+    v: { PW: 210, PH: 297, CEN: [[11, 34], [199, 34], [199, 286], [11, 286]], COD: { x: 112, y: 32, w: 2.6, h: 4, n: 30 }, AREA: { x: 9, y: 41, w: 192, h: 238 } }
+  };
+  var PW, PH, CENTROS, COD, AREA, ORI;   // 30 tracinhos do código: 16 bits de id, 8 de página, 6 de conferência
+  function usarGeo(o) { var g = GEO[o === 'v' ? 'v' : 'h']; ORI = o === 'v' ? 'v' : 'h'; PW = g.PW; PH = g.PH; CENTROS = g.CEN; COD = g.COD; AREA = g.AREA; }
+  usarGeo('h');
+  function oriPref() { try { return localStorage.getItem('sot-folha-ori') === 'v' ? 'v' : 'h'; } catch (er) { return 'h'; } }
+  function oriSet(o) { try { localStorage.setItem('sot-folha-ori', o === 'v' ? 'v' : 'h'); } catch (er) {} }
   // bolinhas (EVA, força) são pequenas: um pingo de caneta no centro chega a ~0,18 de tinta. O que separa é a "coroa":
   // X, ✓ e rabisco passam por ela (≥ 0,16 nos testes); o pingo não (≤ 0,02). Bolinha só conta com tinta E coroa; senão, dúvida.
   var LIM_MARCA_C = 0.15, LIM_ANEL = 0.08;
@@ -5988,6 +6015,7 @@ var FOLHA = (function () {
   }); });
   // larguras das 6 colunas: para cada paciente o app escolhe a que deixa o bloco mais baixo
   var LARG = ['10% 11% 21% 19% 21% 18%', '9% 10% 19% 18% 26% 18%', '9% 10% 19% 26% 18% 18%', '9% 10% 19% 18% 18% 26%', '9% 10% 27% 18% 18% 18%', '9% 15% 19% 19% 20% 18%', '8% 9% 21% 21% 21% 20%'];
+  var LARGV = ['1fr'];   // em pé: as 6 colunas do internograma correm em 3 colunas (o navegador equilibra as alturas)
   var COLN = ['Local · mecanismo · DIH · leito', 'Nome · idade · origem · registro', 'Causa · AP · class · ass', 'Orienta', 'Condutas', 'Exames'];
   function uniq(L) { var o = []; L.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; }
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -6003,6 +6031,7 @@ var FOLHA = (function () {
     return { op: t.operado, col: t.coluna, imob: t.imob, cx: c && c.dias >= 0 ? c : null, prop: !!prop };
   }
   function bloco(p, fs, esp, cols) {
+    var V = ORI === 'v';
     var t = tipoFolha(p), al = alergiaInfo(p), pid = p.id, h = '';
     var info = [p.idade && p.idade + (/meses/.test(p.idade) ? '' : ' a'), p.registro && 'Reg ' + p.registro, p.grupo || p.lugar, p.dih != null && 'DIH ' + p.dih, p.po && p.po.label].filter(Boolean).map(e).join(' · ');
     var tags = '';
@@ -6011,25 +6040,34 @@ var FOLHA = (function () {
     if (t.col) tags += '<span class="ft">COLUNA</span>';
     h += '<div class="fbk" data-fpid="' + e(pid) + '"><div class="fbh"><span class="fl">' + e(p.leito || (p.ps ? 'PS' : p.hm ? 'Hm' : '—')) + '</span><span class="fn">' + e(String(p.nome || '').toUpperCase()) + '</span><span class="fi">' + info + '</span><span class="fsp"></span>' + tags + '<span class="fx fv"><i class="fq" data-fb="' + e(pid) + '|visit|0"></i>VISITADO</span></div>';
     var txt = (p.bruto && p.bruto.length >= 6) ? p.bruto.slice(0, 6) : [[p.local, p.mecanismo, p.dihData, p.leito].filter(Boolean).join('\n'), [p.nome, p.idade, p.origem, p.registro].filter(Boolean).join('\n'), [p.dx, p.ap, p.classif, p.ass].filter(Boolean).join('\n'), (p.orientaLinhas || []).join('\n'), (p.condutasLinhas || []).join('\n'), (p.exames || []).map(function (x) { return x.txt || x; }).join('\n')];
-    h += '<div class="fig" style="--esp:' + esp + 'mm;font-size:' + fs + 'pt;grid-template-columns:' + (cols || LARG[0]) + '">' + txt.map(function (c, i) {
+    h += '<div class="fig' + (V ? ' fig3' : '') + '" style="--esp:' + esp + 'mm;font-size:' + fs + 'pt;grid-template-columns:' + (cols || (V ? LARGV : LARG)[0]) + '">' + txt.map(function (c, i) {
       return '<div class="fcol" data-fcol="' + e(pid) + '|' + i + '"><h6>' + COLN[i] + '</h6><span class="ftx">' + e(String(c || '').replace(/[\u000b\u000c]/g, '\n')) + '</span><span class="fesp"></span></div>';
     }).join('') + '</div>';
-    var v = '<div class="fvs">';
+    var v = '<div class="fvs' + (V ? ' fvl' : '') + '">';
     v += '<div class="fg eva"><b>Dor (EVA)</b>' + caixas('eva', pid) + '</div>';
     ['queixa', 'consc', 'resp', 'hemo', 'acomp', 'dieta', 'diurese', 'evac', 'febre'].forEach(function (g) { v += grupo(g, pid); });
     if (t.op) v += grupo('fo', pid) + grupo('dreno', pid);
     if (t.imob) v += grupo('imob', pid);
     v += grupo('nv', pid) + grupo('adm', pid) + grupo('edema', pid) + grupo('pant', pid) + grupo('mob', pid) + grupo('lpp', pid);
+    var ext = '';   // em pé: pré-op e tabela de força ficam fora da lista de 2 colunas
+    if (V) { if (t.col) v += grupo('neuro', pid) + grupo('esf', pid); v += '</div><div class="fvs fvx">'; }
     if (t.cx || t.prop) v += '<div class="fg fpre"><b>Pré-op — ' + (t.cx ? 'cirurgia ' + (t.cx.dias === 0 ? 'hoje' : t.cx.dias === 1 ? 'amanhã' : 'em ' + t.cx.dias + ' dias') : 'data a definir') + '</b>' + caixas('preop', pid) + '</div>';
     if (t.col) {
-      v += grupo('neuro', pid) + grupo('esf', pid);
-      v += '<div class="fneu"><table><tr><td class="ff">FORÇA</td>' + NIV.map(function (n) { return '<td class="fn2">' + n + '</td>'; }).join('') + '</tr>' +
-        ['E', 'D'].map(function (l) { return '<tr><td class="ff">' + (l === 'E' ? 'Esquerda' : 'Direita') + '</td>' + NIV.map(function (n) { return '<td>' + caixas('f' + n + l, pid) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+      if (!V) v += grupo('neuro', pid) + grupo('esf', pid);
+      var tab = function (Ns, tit) { return '<tr><td class="ff">' + tit + '</td>' + Ns.map(function (n) { return '<td class="fn2">' + n + '</td>'; }).join('') + '</tr>' +
+        ['E', 'D'].map(function (l) { return '<tr><td class="ff">' + (l === 'E' ? 'Esquerda' : 'Direita') + '</td>' + Ns.map(function (n) { return '<td>' + caixas('f' + n + l, pid) + '</td>'; }).join('') + '</tr>'; }).join(''); };
+      // em pé não cabem os 10 níveis numa linha: membros superiores em cima, inferiores embaixo
+      v += '<div class="fneu"><table>' + (V ? tab(NIV.slice(0, 5), 'FORÇA MMSS') + tab(NIV.slice(5), 'FORÇA MMII') : tab(NIV, 'FORÇA')) + '</table></div>';
     }
-    return h + v + '</div></div>';
+    return (h + v + '</div></div>').replace('<div class="fvs fvx"></div>', '');
   }
-  function cabecalho(n, tot, id, data) {
+  function cabecalho(n, tot, id, data, leitos) {
     var bits = codigo(id, n - 1);
+    if (ORI === 'v') return '<div class="fclip">área do prendedor — nada para ler ou marcar aqui</div>' +
+      '<div class="fmk a"></div><div class="fmk b"></div><div class="fmk c"></div><div class="fmk d"></div>' +
+      '<div class="fcab"><b>SOT · Visita</b><span>' + e(diaSemana(data) + ' ' + br(data)) + ' · folha nº ' + id + '</span></div>' +
+      '<div class="fcod">' + bits.map(function (b) { return '<i' + (b ? ' class="p"' : '') + '></i>'; }).join('') + '</div>' +
+      '<div class="frod"><span class="fri">Marque com X · para desmarcar, risque a caixinha inteira<br>Fotografe com os 4 quadrados pretos aparecendo' + (S.dataIG ? ' · internograma ' + e(S.dataIG) : '') + '</span><span class="fsp"></span><b class="flr">' + e(leitos || '') + '</b><b class="fpn">' + n + '/' + tot + '</b></div>';
     return '<div class="fmk a"></div><div class="fmk b"></div><div class="fmk c"></div><div class="fmk d"></div>' +
       '<div class="fcab"><b>SOT · Visita</b><span>' + e(diaSemana(data) + ' ' + br(data)) + (S.dataIG ? ' · internograma ' + e(S.dataIG) : '') + ' · folha nº ' + id + '</span><span class="fsp"></span><b>Folha ' + n + ' de ' + tot + '</b></div>' +
       '<div class="fcod">' + bits.map(function (b) { return '<i' + (b ? ' class="p"' : '') + '></i>'; }).join('') + '</div>' +
@@ -6057,29 +6095,47 @@ var FOLHA = (function () {
     return c;
   }
   // monta, mede, pagina e guarda o mapa das caixinhas → devolve o "trabalho" (job)
-  function montar(lista) {
-    var c = container(); c.className = 'medindo'; c.innerHTML = '<div class="fpg"><div class="fct" id="fMed"></div></div>';
+  function montar(lista, ori) {
+    usarGeo(ori || oriPref()); var cpg = '<div class="fpg' + (ORI === 'v' ? ' v' : '') + '">';
+    var st = document.getElementById('folhaPgSz'); if (!st) { st = document.createElement('style'); st.id = 'folhaPgSz'; document.head.appendChild(st); }
+    st.textContent = '@media print{@page{size:A4 ' + (ORI === 'v' ? 'portrait' : 'landscape') + ';margin:0}}';
+    var c = container(); c.className = 'medindo'; c.innerHTML = cpg + '<div class="fct" id="fMed"></div></div>';
     var med = document.getElementById('fMed'), pgEl = med.parentNode, MM = pgEl.getBoundingClientRect().width / PW, blocos = [];
     lista.forEach(function (p) {
-      var fs = 6.6, esp = 10, h, melhor = null;
-      LARG.forEach(function (cols) { med.innerHTML = bloco(p, fs, esp, cols); var hh = med.firstChild.getBoundingClientRect().height / MM; if (!melhor || hh < melhor.h - 0.3) melhor = { h: hh, cols: cols, html: med.innerHTML }; });
+      var fs = 6.6, esp = ORI === 'v' ? 7 : 10, h, melhor = null;   // em pé: 2 linhas de colunas → espaço de escrita um pouco menor em cada
+      (ORI === 'v' ? LARGV : LARG).forEach(function (cols) { med.innerHTML = bloco(p, fs, esp, cols); var hh = med.firstChild.getBoundingClientRect().height / MM; if (!melhor || hh < melhor.h - 0.3) melhor = { h: hh, cols: cols, html: med.innerHTML }; });
       h = melhor.h; var html = melhor.html;
       while (h > AREA.h && fs > 5.4) {   // não coube numa folha: diminui o espaço em branco e depois a letra
         if (esp > 6) esp -= 2; else fs = +(fs - 0.3).toFixed(1);
         med.innerHTML = bloco(p, fs, esp, melhor.cols); h = med.firstChild.getBoundingClientRect().height / MM; html = med.innerHTML;
       }
-      blocos.push({ p: p, html: html, h: h });
+      blocos.push({ p: p, html: html, h: h, fs: fs, esp: esp, cols: melhor.cols });
     });
     var pags = [], cur = [], uso = 0;
+    // em pé: se o próximo paciente quase cabe, aperta um pouco (menos espaço em branco, letra até 6,0 pt) a folha toda para caber
+    var apertar = function (L) {
+      var P = [[5, 0], [4, 0], [4, 0.2], [4, 0.4], [4, 0.6]];
+      for (var k = 0; k < P.length; k++) {
+        var N = L.map(function (b) { var fs2 = Math.max(5.4, +(b.fs - P[k][1]).toFixed(1)), esp2 = Math.min(b.esp, P[k][0]); med.innerHTML = bloco(b.p, fs2, esp2, b.cols); return { p: b.p, html: med.innerHTML, h: med.firstChild.getBoundingClientRect().height / MM, fs: b.fs, esp: b.esp, cols: b.cols }; });
+        var tot = N.reduce(function (t, b, i) { return t + b.h + (i ? 1.8 : 0); }, 0);
+        if (tot <= AREA.h) return { L: N, uso: tot };
+      }
+      return null;
+    };
     blocos.forEach(function (b) {
       var add = (cur.length ? 1.8 : 0) + b.h;
-      if (cur.length && uso + add > AREA.h) { pags.push(cur); cur = []; uso = 0; add = b.h; }
+      if (cur.length && uso + add > AREA.h) {
+        var ap = ORI === 'v' && uso + add <= AREA.h * 1.2 ? apertar(cur.concat([b])) : null;
+        if (ap) { cur = ap.L; uso = ap.uso; return; }
+        pags.push(cur); cur = []; uso = 0; add = b.h;
+      }
       cur.push(b); uso += add;
     });
     if (cur.length) pags.push(cur);
     var usados = S.folhas || {}, id; do { id = 1 + Math.floor(Math.random() * 65534); } while (usados[id]);
-    var job = { id: id, v: 1, data: S.hoje, ig: S.dataIG || '', em: Date.now(), by: S.eu || '', pags: [] };
-    c.innerHTML = pags.map(function (pg, i) { return '<div class="fpg">' + cabecalho(i + 1, pags.length, id, S.hoje) + '<div class="fct">' + pg.map(function (b) { return b.html; }).join('') + '</div></div>'; }).join('');
+    var job = { id: id, v: 1, ori: ORI, data: S.hoje, ig: S.dataIG || '', em: Date.now(), by: S.eu || '', pags: [] };
+    var lt = function (b) { return b.p.leito || (b.p.ps ? 'PS' : b.p.hm ? 'Hm' : ''); };
+    c.innerHTML = pags.map(function (pg, i) { var l0 = lt(pg[0]), l1 = lt(pg[pg.length - 1]); return cpg + cabecalho(i + 1, pags.length, id, S.hoje, l0 + (l1 && l1 !== l0 ? '–' + l1 : '')) + '<div class="fct">' + pg.map(function (b) { return b.html; }).join('') + '</div></div>'; }).join('');
     // mede onde ficou cada caixinha (mm a partir do canto da folha)
     c.querySelectorAll('.fpg').forEach(function (pe, i) {
       var r0 = pe.getBoundingClientRect(), k = r0.width / PW, R = function (el) { var r = el.getBoundingClientRect(); return [+((r.left - r0.left) / k).toFixed(2), +((r.top - r0.top) / k).toFixed(2), +(r.width / k).toFixed(2), +(r.height / k).toFixed(2)]; };
@@ -6110,7 +6166,7 @@ var FOLHA = (function () {
       .then(function () { return document.fonts && document.fonts.ready; })
       .then(function () {
         var job = montar(L); guardar(job);
-        toast(job.pags.length + ' folha(s) · ' + L.length + ' paciente(s)');
+        toast(job.pags.length + ' folha(s) ' + (job.ori === 'v' ? 'em pé' : 'deitada(s)') + ' · ' + L.length + ' paciente(s)');
         setTimeout(function () { window.print(); }, 300);
       });
   }
@@ -6313,12 +6369,16 @@ var FOLHA = (function () {
       // a folha pode estar girada: tenta as 4 posições. v130: com a busca do código deslocado, uma posição errada pode achar um
       // código "válido" por acaso (foto real de 13/12: nº 5 em vez de 20098) — junta os candidatos e fica com o mais nítido
       // que exista de fato (folha guardada).
+      // v133: e pode ser deitada ou em pé — tenta as duas geometrias; só vale a que bate com a orientação guardada na folha
       var cands = [];
-      for (var rot = 0; rot < 4; rot++) {
-        var dst = [0, 1, 2, 3].map(function (i) { return cant[(i + rot) % 4]; }), H = homografia(CENTROS, dst); if (!H) continue;
-        var R = retificar(F, H, 6), cod = lerCodigoBusca(R);
-        if (cod) cands.push({ cod: cod, R: R });
-      }
+      ['h', 'v'].forEach(function (o) {
+        usarGeo(o);
+        for (var rot = 0; rot < 4; rot++) {
+          var dst = [0, 1, 2, 3].map(function (i) { return cant[(i + rot) % 4]; }), H = homografia(CENTROS, dst); if (!H) continue;
+          var R = retificar(F, H, 6), cod = lerCodigoBusca(R);
+          if (cod) cands.push({ cod: cod, R: R, ori: o });
+        }
+      });
       if (!cands.length) return { erro: 'Achei os cantos, mas não consegui ler o código da folha (tracinhos do topo). Fotografe mais de perto, sem reflexo.' };
       cands.sort(function (a, b) { return b.cod.nit - a.cod.nit; });
       var tenta = function (i, primeiroErro) {
@@ -6326,6 +6386,7 @@ var FOLHA = (function () {
         var cod = cands[i].cod, R = cands[i].R;
         return obterJob(cod.id).then(function (job) {
           var er = !job ? { erro: 'Folha nº ' + cands[0].cod.id + ' não encontrada. Ela foi impressa em outro aparelho sem internet? Conecte ao Google e tente de novo.' }
+            : (job.ori || 'h') !== cands[i].ori ? { erro: 'Folha nº ' + cod.id + ': orientação não confere.' }
             : !job.pags[cod.pg] ? { erro: 'Página ' + (cod.pg + 1) + ' não existe na folha nº ' + cod.id + '.' } : null;
           if (er) return tenta(i + 1, primeiroErro || er);
           return analisar(job, job.pags[cod.pg], R);
@@ -6335,6 +6396,7 @@ var FOLHA = (function () {
     });
   }
   function analisar(job, pag0, R) {
+    usarGeo(job.ori || 'h');
     // v130: corrige a ondulação do papel deslocando o mapa das caixinhas e das colunas (a página guardada não muda)
     var D = campoDesloc(R, pag0.cx), mv = function (r) { var d = D(r[0] + r[2] / 2, r[1] + r[3] / 2); return [r[0] + d[0], r[1] + d[1], r[2], r[3]]; };
     var pag = Object.assign({}, pag0, {
@@ -6358,7 +6420,8 @@ var FOLHA = (function () {
     L.forEach(function (x) { (grupos[tipoCx(x)] = grupos[tipoCx(x)] || []).push(x.f); });
     var gruposR = {}, baseR = {};
     L.forEach(function (x) { if (x.circ) (gruposR[tipoCx(x)] = gruposR[tipoCx(x)] || []).push(x.fr); });
-    Object.keys(gruposR).forEach(function (k) { var fs = gruposR[k].sort(function (a, b) { return a - b; }); baseR[k] = fs[Math.floor((fs.length - 1) * 0.5)]; });
+    // v133: com 1–2 pacientes na página (folha em pé), a "mediana" de um tipo de bolinha pode ser a própria marcada → mesmo cuidado dos quadrados
+    Object.keys(gruposR).forEach(function (k) { var fs = gruposR[k].sort(function (a, b) { return a - b; }); baseR[k] = fs.length >= 2 ? fs[Math.floor((fs.length - 1) * 0.5)] : Math.min(fs[0], 0.06); });
     Object.keys(grupos).forEach(function (k) { var fs = grupos[k].sort(function (a, b) { return a - b; }); base[k] = fs.length >= 3 ? fs[Math.floor((fs.length - 1) * 0.5)] : Math.min.apply(null, fs.concat([0.06])); });
     L.forEach(function (x) { x.s = x.f - base[tipoCx(x)]; if (x.circ) x.sr = x.fr - baseR[tipoCx(x)]; x.st = x.circ ? (x.s >= LIM_MARCA_C && x.sr >= LIM_ANEL ? 'on' : x.s >= LIM_DUVIDA ? 'duv' : '') : (x.s >= LIM_MARCA ? 'on' : x.s >= LIM_DUVIDA ? 'duv' : ''); });
     var pac = {};
@@ -6525,8 +6588,9 @@ var FOLHA = (function () {
 
   // ---------- eventos ----------
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-folhaimp],[data-frfechar],[data-frsalvar],[data-frk]'); if (!t) return;
+    var t = ev.target.closest('[data-folhaimp],[data-folhaori],[data-frfechar],[data-frsalvar],[data-frk]'); if (!t) return;
     if ('folhaimp' in t.dataset) { imprimir(); return; }
+    if ('folhaori' in t.dataset) { oriSet(oriPref() === 'v' ? 'h' : 'v'); t.outerHTML = botaoOri(); toast(oriPref() === 'v' ? 'Folha em pé (prancheta)' : 'Folha deitada'); return; }
     if ('frfechar' in t.dataset) { fecharRev(); return; }
     if ('frsalvar' in t.dataset) { t.disabled = true; salvar(); return; }
     if (t.dataset.frk) { alternar(t.dataset.frk, t.dataset.frg, +t.dataset.fri); }
@@ -6543,8 +6607,12 @@ var FOLHA = (function () {
     var t = ev.target; if (!REV || !t.dataset || !t.dataset.frtx) return;
     var a = t.dataset.frtx.split('|'); REV.sel[a[0] + '|' + a[1]].notas[+a[2]].txt = t.value;
   });
+  function botaoOri() {
+    var v = oriPref() === 'v';
+    return '<button class="btn sec sm" data-folhaori aria-pressed="' + v + '" title="Escolhe como a folha de visita sai na impressão">' + (v ? '📋 Folha: em pé (prancheta)' : '📄 Folha: deitada') + '</button>';
+  }
   window.addEventListener('afterprint', function () { var c = document.getElementById('folhaPrint'); if (c) c.innerHTML = ''; });
-  return { imprimir: imprimir, montar: montar, guardar: guardar, ler: lerArquivo, abrirRevisao: abrirRevisao, somarFotos: somarFotos, G: G, _codigo: codigo, _decodificar: decodificar, CENTROS: CENTROS, COD: COD };
+  return { imprimir: imprimir, montar: montar, guardar: guardar, ler: lerArquivo, abrirRevisao: abrirRevisao, somarFotos: somarFotos, G: G, _codigo: codigo, _decodificar: decodificar, CENTROS: GEO.h.CEN, COD: GEO.h.COD, GEO: GEO, botaoOri: botaoOri, ori: oriPref, setOri: oriSet };
 })();
 
 /* ===== v86: moldes do evoluidor — o app junta os moldes do aparelho com o Drive (moldes.json) =====
