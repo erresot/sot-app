@@ -695,10 +695,15 @@ function scanDates(text){
     off+=line.length+1;
   }
   GLOBAL={};
+  // v134: o cabeçalho (antes do primeiro "---"/HDMA) é a referência do serviço: "MOTO X BARRANCO 29/10/2026" vale mais
+  // que "ACIDENTE … EM 06/10" dentro da HDMA (evolução real, 14/12). A outra data fica avisada na nota.
+  let hdr=text.search(/\n\s*(?:-{3,}|#?\s*(?:HDMA|HMA|HPMA|HISTORIA|EXAME|EF|CONDUTA)\b)/i); if(hdr<0) hdr=text.length;
   for(const c of CATS){
     const ds=DATES.filter(x=>x.cats[c] && !x.isEnd);
     const uniq=[...new Map(ds.map(x=>[x.date.getTime(),x])).values()];
+    const cab=uniq.filter(x=>x.pos<hdr);
     GLOBAL[c] = uniq.length===1 ? {date:uniq[0].date,str:uniq[0].str,global:true,src:uniq[0].line}
+              : cab.length===1 ? {date:cab[0].date,str:cab[0].str,global:true,src:cab[0].line,outras:uniq.filter(x=>x!==cab[0]).map(x=>x.str)}
               : uniq.length>1 ? {ambiguous:true,list:uniq.map(x=>x.str)} : null;
   }
 }
@@ -731,6 +736,7 @@ function computeCounter(s){
     n = s.kind==="po"||s.kind==="poi"||s.kind==="days" ? d : s.kind==="d1" ? d+1 : s.kind==="weeks" ? Math.floor(d/7) : monthsDiff(r.date, EVAL);
     s.days=d; s.state="auto";
     note = r.global ? `Calculado pela data ${r.str}, encontrada em outra linha: “${r.src}”.` : `Calculado pela data ${r.str} (evolução de ${fmtBR(EVAL)}).`;
+    if(r.outras&&r.outras.length){ note+=` Usada a data do cabeçalho; o texto também tem ${r.outras.join(", ")} — conferir.`; s.flag="global"; }
     if(r.global) s.flag="global";
     if(r.endRef){
       const de=diffDays(r.endRef.date, EVAL);
@@ -2225,8 +2231,9 @@ function dataCabecalho(){
 }
 /* início = data da fratura (usuário, 07/12: "contar a partir da data da fratura, mas deixar em aberto — às vezes a imobilização é feita em outro dia") */
 function dataFratura(){
+  if(GLOBAL.event&&GLOBAL.event.date) return GLOBAL.event.date;   // v134: a mesma data que o contador usa (cabeçalho primeiro)
   for(const line of SRC.split("\n").slice(0,40)){
-    if(!/FRATURA|QUEDA|TRAUMA|ACIDENTE|ENTORSE|LUXA[CÇ][AÃ]O|\bQPA\b|\bQDA\b/i.test(line)) continue;
+    if(!/FRATURA|QUEDA|TRAUMA|ACIDENTE|ENTORSE|LUXA[CÇ][AÃ]O|\bQPA\b|\bQDA\b|\b(MOTO|CARRO|BICICLETA|CAVALO)\s+X\b|\bX\s+(MOTO|CARRO|ANTEPARO|POSTE|MURO|BARRANCO)\b/i.test(line)) continue;
     const m=line.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/); if(!m) continue;
     let y=m[3]?+m[3]:EVAL.getUTCFullYear(); if(y<100) y+=2000;
     let d=new Date(Date.UTC(y,+m[2]-1,+m[1])); if(!m[3] && d>EVAL) d=new Date(Date.UTC(y-1,+m[2]-1,+m[1]));
@@ -2275,8 +2282,9 @@ function protoChecks(W,I){
       if(!ini && base){ ini=base; de="data do cabeçalho"; }
       if(own){ let y=own[3]?+own[3]:EVAL.getUTCFullYear(); if(y<100) y+=2000; ini=new Date(Date.UTC(y,+own[2]-1,+own[1])); de="data da linha"; }
       if(IMOB_INI[key]){ ini=IMOB_INI[key]; de="escolhida"; }
-      const n=+(m[3]||m[2]), u=m[4].toUpperCase(), dias=/SEM/.test(u)?n*7:/MES/.test(u)?n*30:n;
-      IMOB_ITENS.push({key, nome:m[0].trim().toUpperCase(), dias, ini, de});
+      const n=+(m[3]||m[2]), u=m[4].toUpperCase(), mul=/SEM/.test(u)?7:/MES/.test(u)?30:1, dias=n*mul;
+      const dmin=m[3]&&+m[2]<n ? +m[2]*mul : null;   // v134: "90-120 DIAS" → mostra as duas datas
+      IMOB_ITENS.push({key, nome:m[0].trim().toUpperCase(), dias, dmin, ini, de});
     }
     // (5b) frase repetida na conduta
     const fr=bloco.split(/\n|\+|;/).map(x=>upS(x).replace(/[^A-Z ]/g," ").replace(/\s+/g," ").trim()).filter(x=>x.split(" ").length>=3);
@@ -2295,6 +2303,14 @@ function desenhaImob(){
   box.innerHTML=IMOB_ITENS.map((it,i)=>{
     if(!it.ini) return `<div class="imob info">${imobIco()} <b>${esc(it.nome)}</b> — sem data da fratura no texto. Início: <input class="date imobIni" data-i="${i}" placeholder="dd/mm/aaaa" inputmode="numeric"></div>`;
     const fim=new Date(it.ini.getTime()+it.dias*864e5), k=diffDays(EVAL,fim);
+    if(it.dmin){
+      const f1=new Date(it.ini.getTime()+it.dmin*864e5), k1=diffDays(EVAL,f1), un=x=>`${x} dias`;
+      const cls=k<0?"red":k1<=7?"warn":"info";
+      const st=k<0?`${un(it.dias)} venceram há ${-k} dia(s) — rever a conduta (retirar? manter?)`
+             :k1<=0?`já completou ${un(it.dmin)} (${fmtBR(f1)}) · ${un(it.dias)} em <b>${fmtBR(fim)}</b>${k?` (faltam ${k})`:" (hoje)"} — pode programar a retirada`
+             :`${un(it.dmin)} em <b>${fmtBR(f1)}</b> (faltam ${k1}) · ${un(it.dias)} em <b>${fmtBR(fim)}</b> (faltam ${k})`;
+      return `<div class="imob ${cls}">${imobIco()} <b>${esc(it.nome)}</b> — início <input class="date imobIni" data-i="${i}" value="${fmtBR(it.ini)}" inputmode="numeric" title="Mude se a imobilização foi feita em outro dia"> <span class="why">(${it.de})</span> → ${st}</div>`;
+    }
     const cls=k<0?"red":k<=7?"warn":"info", st=k<0?`venceu há ${-k} dia(s) — rever a conduta (retirar? manter?)`:k<=7?`faltam ${k} dia(s) — programar a retirada no retorno`:`faltam ${k} dias`;
     return `<div class="imob ${cls}">${imobIco()} <b>${esc(it.nome)}</b> — início <input class="date imobIni" data-i="${i}" value="${fmtBR(it.ini)}" inputmode="numeric" title="Mude se a imobilização foi feita em outro dia"> <span class="why">(${it.de})</span> → completa em <b>${fmtBR(fim)}</b> · ${st}</div>`;
   }).join("");

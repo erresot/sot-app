@@ -1,10 +1,11 @@
 # PLANO — SOT APP
 
-Situação em **13/12/2026 — v133 pronta (folha de visita em pé para prancheta, opcional); v132 publicada (evoluidor: linguagem real, visita sem colar repetido, tocar em trecho); v131 publicada (folha de visita: várias fotos de uma vez); v130 publicada (papel ondulado); v129 publicada. Testes v114–v128 perdidos na troca de ambiente: refazer**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **14/12/2026 — v134 pronta (evoluidor: data do cabeçalho manda; colete 90-120 dias); v133 publicada (folha em pé, opcional); v132 publicada (evoluidor: linguagem real, visita sem colar repetido, tocar em trecho); v131 publicada (folha de visita: várias fotos de uma vez); v130 publicada (papel ondulado); v129 publicada. Testes v114–v128 perdidos na troca de ambiente: refazer**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
 **✅ 07/12/2026: o usuário testou tudo desta lista (v88 a v120) — "ok testado".** A v121 também foi considerada testada pelo usuário (07/12).
+- [ ] **v134:** contador e prazo da imobilização pela data do cabeçalho (outra data do texto vira aviso); prazo em faixa mostra as duas datas.
 - [ ] **v133:** folha de visita — botão "Folha: deitada / em pé (prancheta)"; imprimir em pé, fotografar sem tirar do prendedor; conferir se a leitura das fotos reais em pé bate.
 - [ ] **v132:** evoluidor — visita troca no lugar (não cola o que já está escrito; "conferir"/aviso de contradição); tocar em qualquer trecho de texto → campo com sugestões; curativo "não retirado devido ao tempo cirúrgico" → "ao retirar, …" no 1º PO+.
 - [ ] **v131:** folha de visita — escolher várias fotos de uma vez; "+ Mais fotos" na revisão.

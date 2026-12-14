@@ -1,5 +1,11 @@
 # CHANGELOG — SOT APP
 
+## v134 (14/12) — Evoluidor: data do cabeçalho manda; colete "90-120 dias" com as duas datas
+- **Pedido do usuário (14/12, foto de evolução real):** "dá uma olhada na conta". O cabeçalho tinha "8D FRATURA …" + "MOTO X BARRANCO 29/10/2026" e a HDMA "ACIDENTE … EM 06/10". O contador achava duas datas, ficava "ambíguo" e só somava 1 (→ 9D); o colete contava de 06/10 (a busca da "data da fratura" não reconhecia "MOTO X BARRANCO").
+- Agora a **data do cabeçalho** (antes do primeiro "---"/HDMA) vale como referência quando o texto tem outras datas do mesmo tipo: contador = 46D (29/10 → 14/12), com nota "o texto também tem 06/10 — conferir". O prazo da imobilização usa **a mesma data** do contador. Sem data no cabeçalho, nada muda.
+- Prazo em faixa ("90-120 DIAS", "4-6 SEMANAS"): mostra as duas datas e quanto falta para cada; depois do mínimo: "já completou 90 dias … pode programar a retirada"; depois do máximo: vencido.
+- Teste novo `t_evo134` (9).
+
 ## v133 (13/12) — Folha de visita em pé, para prancheta (opção B)
 - **Pedido do usuário (13/12):** "girar folhas na prancheta no meio do corredor" — a folha deitada exigia girar a prancheta e soltar as folhas do prendedor para fotografar. Protótipos A/B/C mostrados; escolhida a **B**, como **opção** (quem quiser continua com a deitada).
 - Botão novo ao lado de "Imprimir folha de visita": **"📄 Folha: deitada" ⇄ "📋 Folha: em pé (prancheta)"** — a escolha fica guardada no aparelho (`sot-folha-ori`).
