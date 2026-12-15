@@ -1,5 +1,10 @@
 # CHANGELOG — SOT APP
 
+## v135 (15/12) — Evoluidor: "usa a data de cima sempre"
+- **Pedido do usuário (15/12):** confirmou a regra da v134 — o "nD" e as imobilizações contam pela data do cabeçalho, mesmo que a HMA tenha outra.
+- Faltava um caso: data **solta** no cabeçalho ("29D FRATURA …" e, na linha de baixo, só "13/10/26") não era reconhecida como data do trauma e o app usava a da HMA. Agora data sem outro rótulo no cabeçalho conta como data do trauma.
+- `t_evo134` +1 conferência (10). `t_folha130`: ruído da foto simulada com semente fixa (falhava ao acaso nos casos limite de papel ondulado; anotado no PLANO).
+
 ## v134 (14/12) — Evoluidor: data do cabeçalho manda; colete "90-120 dias" com as duas datas
 - **Pedido do usuário (14/12, foto de evolução real):** "dá uma olhada na conta". O cabeçalho tinha "8D FRATURA …" + "MOTO X BARRANCO 29/10/2026" e a HDMA "ACIDENTE … EM 06/10". O contador achava duas datas, ficava "ambíguo" e só somava 1 (→ 9D); o colete contava de 06/10 (a busca da "data da fratura" não reconhecia "MOTO X BARRANCO").
 - Agora a **data do cabeçalho** (antes do primeiro "---"/HDMA) vale como referência quando o texto tem outras datas do mesmo tipo: contador = 46D (29/10 → 14/12), com nota "o texto também tem 06/10 — conferir". O prazo da imobilização usa **a mesma data** do contador. Sem data no cabeçalho, nada muda.

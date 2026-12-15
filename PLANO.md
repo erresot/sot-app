@@ -1,10 +1,12 @@
 # PLANO — SOT APP
 
-Situação em **14/12/2026 — v134 pronta (evoluidor: data do cabeçalho manda; colete 90-120 dias); v133 publicada (folha em pé, opcional); v132 publicada (evoluidor: linguagem real, visita sem colar repetido, tocar em trecho); v131 publicada (folha de visita: várias fotos de uma vez); v130 publicada (papel ondulado); v129 publicada. Testes v114–v128 perdidos na troca de ambiente: refazer**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
+Situação em **15/12/2026 — v135 pronta (data solta no cabeçalho também manda); v134 publicada (data do cabeçalho manda; colete 90-120 dias); v133 publicada (folha em pé, opcional); v132 publicada (evoluidor: linguagem real, visita sem colar repetido, tocar em trecho); v131 publicada (folha de visita: várias fotos de uma vez); v130 publicada (papel ondulado); v129 publicada. Testes v114–v128 perdidos na troca de ambiente: refazer**. Regra: uma etapa por vez; ideia nova entra aqui (seção 3) antes de ser feita.
 
 ## 1. Agora — testar no plantão (prioridade combinada em 27/11)
 
 **✅ 07/12/2026: o usuário testou tudo desta lista (v88 a v120) — "ok testado".** A v121 também foi considerada testada pelo usuário (07/12).
+- [ ] **v135:** data solta no cabeçalho = data do trauma (regra confirmada: "usa a data de cima sempre").
+- [ ] Folha: `t_folha130` falhava ao acaso (~40%) — o ruído da foto simulada não tinha semente; em papel ondulado + ruído, às vezes 1 bolinha (EVA/força) perdida ou a mais. Semente fixada no teste; conferir com fotos reais se isso acontece.
 - [ ] **v134:** contador e prazo da imobilização pela data do cabeçalho (outra data do texto vira aviso); prazo em faixa mostra as duas datas.
 - [ ] **v133:** folha de visita — botão "Folha: deitada / em pé (prancheta)"; imprimir em pé, fotografar sem tirar do prendedor; conferir se a leitura das fotos reais em pé bate.
 - [ ] **v132:** evoluidor — visita troca no lugar (não cola o que já está escrito; "conferir"/aviso de contradição); tocar em qualquer trecho de texto → campo com sugestões; curativo "não retirado devido ao tempo cirúrgico" → "ao retirar, …" no 1º PO+.

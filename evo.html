@@ -698,6 +698,8 @@ function scanDates(text){
   // v134: o cabeçalho (antes do primeiro "---"/HDMA) é a referência do serviço: "MOTO X BARRANCO 29/10/2026" vale mais
   // que "ACIDENTE … EM 06/10" dentro da HDMA (evolução real, 14/12). A outra data fica avisada na nota.
   let hdr=text.search(/\n\s*(?:-{3,}|#?\s*(?:HDMA|HMA|HPMA|HISTORIA|EXAME|EF|CONDUTA)\b)/i); if(hdr<0) hdr=text.length;
+  // v135 (usuário, 15/12: "usa a data de cima sempre"): data solta no cabeçalho ("13/10/26" sozinha na linha) = data do trauma
+  DATES.forEach(x=>{ if(x.pos<hdr && !Object.values(x.cats).some(Boolean) && !x.isEnd) x.cats.event=true; });
   for(const c of CATS){
     const ds=DATES.filter(x=>x.cats[c] && !x.isEnd);
     const uniq=[...new Map(ds.map(x=>[x.date.getTime(),x])).values()];
