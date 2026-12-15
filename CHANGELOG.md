@@ -1,5 +1,15 @@
 # CHANGELOG — SOT APP
 
+## v136 (15/12) — Visita geral (visita com os chefes)
+- **Pedido do usuário (15/12):** "existe um momento onde imprimimos o internograma e passamos visita com os chefes" → protótipo aprovado (digital + impresso), com abas de raio X, pele e laudos. Decisões da visita **não** viram pendência e o impresso é **só para anotar à mão** (respostas do usuário).
+- Botão **▶ Visita geral** em Leitos (`js/app/52-visita-geral.js`, `VG`):
+  - lista por seção (busca; filtros Todos · Falta ver · Com pendência · Com imagens) + paciente aberto ao lado (tablet/computador) ou em tela cheia (celular, com ‹ voltar);
+  - paciente: leito grande, DIH, nome, idade · origem · registro, etiquetas do app; **texto completo das 6 colunas do internograma, como está no Doc** (Causa e Condutas primeiro), pendências do app;
+  - abas **Raio X** (rx + rx POI) · **Pele** · **Laudos** (conclusão + texto lido) com o que foi adicionado na ficha; tocar na foto abre o visualizador do app;
+  - **Marcar visto** (só desta visita, neste aparelho: `localStorage sot-vg`, zera a cada dia; não vai para o Drive); Anterior/Próximo, deslizar o dedo, setas do teclado; **⛶ Tela cheia** com letra maior.
+- **Imprimir** (deitada ou em pé para prancheta, escolha guardada em `sot-vg-ori`): internograma limpo por seção (faixas pretas, "(cont.)" quando a seção continua), etiquetas em preto e branco, pendências ☐ na conduta, **coluna de anotações pautada**; página quebra pela altura real.
+- Teste novo `t_vg136` (27): tela, 6 colunas, abas com foto/laudo fictícios, visto, filtros, busca, tela cheia, PDF A4 nas duas orientações com todos os pacientes, celular.
+
 ## v135 (15/12) — Evoluidor: "usa a data de cima sempre"
 - **Pedido do usuário (15/12):** confirmou a regra da v134 — o "nD" e as imobilizações contam pela data do cabeçalho, mesmo que a HMA tenha outra.
 - Faltava um caso: data **solta** no cabeçalho ("29D FRATURA …" e, na linha de baixo, só "13/10/26") não era reconhecida como data do trauma e o app usava a da HMA. Agora data sem outro rótulo no cabeçalho conta como data do trauma.

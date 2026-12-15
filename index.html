@@ -471,6 +471,119 @@ kbd{min-width:64px;text-align:center;font:600 12.5px/1 ui-monospace,Menlo,monosp
 /* ======================= folha de visita impressa ======================= */
 @font-face{font-family:'PlexC';font-weight:400;font-display:block;src:url(hub/fonts/plex-cond-400.woff2) format('woff2')}
 @font-face{font-family:'PlexC';font-weight:600 700;font-display:block;src:url(hub/fonts/plex-cond-600.woff2) format('woff2')}
+/* v136: VISITA GERAL (visita com os chefes) */
+.vgbtn{width:100%;justify-content:center;margin:0 0 8px;min-height:46px;font-size:15px}
+body.vg-aberta{overflow:hidden}
+#vgTela{display:none}
+#vgTela.on{display:flex;flex-direction:column;position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--ink)}
+.vg-top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.vg-tit{line-height:1.15}.vg-tit b{font-size:16px}.vg-tit small{display:block;color:var(--mut);font-size:12px}
+.vg-sp{flex:1}
+.vg-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--bg)}
+.vg-seg button{min-height:38px;padding:0 10px;border:0;border-radius:8px;background:transparent;font:600 13px 'Plex',sans-serif;color:var(--mut)}
+.vg-seg button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 2px #0002}
+.vg-kpis{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto}
+.vg-kpis span{flex:1;min-width:max-content;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.vg-kpis b{font-size:17px;color:var(--ink);margin-right:3px}.vg-kpis .ok b{color:var(--ok)}.vg-kpis .al b{color:var(--acc)}.vg-kpis .pd b{color:var(--warn)}
+.vg-duo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:10px;padding:8px 10px 10px}
+.vg-lista,.vg-det{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.vg-lh{padding:8px;border-bottom:1px solid var(--line)}
+.vg-lh input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg2);color:var(--ink);font:15px 'Plex',sans-serif}
+.vg-chips{display:flex;gap:5px;overflow-x:auto;padding-top:7px}
+.vg-chips button{min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;font:600 12.5px 'Plex',sans-serif;color:var(--ink);white-space:nowrap}
+.vg-chips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.vg-lb{flex:1;overflow:auto}
+.vg-sec{position:sticky;top:0;z-index:1;display:flex;background:var(--card);padding:8px 10px 4px;font:700 11px 'Plex',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line)}
+.vg-sec span{margin-left:auto}
+.vg-it{display:grid;grid-template-columns:52px 1fr 22px;gap:1px 8px;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;min-height:58px;position:relative}
+.vg-it.sel{background:var(--acc2)}
+.vg-it.sel::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--acc)}
+.vg-it .l{font:700 16px/1.2 'Plex',sans-serif;grid-row:span 2}
+.vg-it .n{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vg-it .ok{color:var(--ok);font-weight:700;text-align:center}
+.vg-it .d{grid-column:2/4;font-size:12.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vg-it .tg{grid-column:2/4;display:flex;gap:3px;flex-wrap:wrap}
+.vg-it .tg .tag{font-size:10.5px;padding:0 6px}
+.vg-it.vis .l,.vg-it.vis .n{opacity:.5}
+.vg-dh{display:flex;gap:12px;align-items:flex-start;padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+.vg-dh .L{font:700 28px/1 'Plex',sans-serif}.vg-dh .L small{display:block;font:600 12px 'Plex',sans-serif;color:var(--mut);margin-top:4px}
+.vg-id{flex:1;min-width:0}.vg-id .N{font-weight:700;font-size:17px;line-height:1.2}.vg-id .I{font-size:13px;color:var(--mut);margin:2px 0 5px}
+.vg-vis.on{background:var(--ok2);border-color:var(--ok);color:var(--ok)}
+.vg-volta{display:none}
+.vg-abas{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--line);overflow-x:auto}
+.vg-abas button{min-height:44px;padding:0 12px;border:0;background:transparent;font:600 14px 'Plex',sans-serif;color:var(--mut);border-bottom:2.5px solid transparent;white-space:nowrap}
+.vg-abas button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.vg-abas button[data-vazio]{opacity:.45}
+.vg-abas i{font-style:normal;font-size:11px;background:var(--acc);color:#fff;border-radius:9px;padding:0 6px;margin-left:3px}
+.vg-db{flex:1;overflow:auto;padding:12px 14px 16px}
+.vg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.vg-cd{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--bg2)}
+.vg-cd.big{grid-column:1/-1;background:var(--card)}
+.vg-cd.vg-pd{border-color:var(--warnb);background:var(--warn2)}
+.vg-cd h6{margin:0 0 4px;font:700 10.5px 'Plex',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.vg-cd .t{white-space:pre-wrap;font-size:14px;line-height:1.4}
+.vg-cd .pl{font-size:14px;padding:2px 0}
+.vg-nota{margin-top:8px;font-size:12px;color:var(--mut)}
+.mut{color:var(--mut)}
+.vg-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.vg-gal figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;background:#000;position:relative}
+.vg-gal img{display:block;width:100%;height:180px;object-fit:contain;background:#000}
+.vg-gal figure.sem img{visibility:hidden}.vg-gal figure.sem::after{content:"☁︎ foto ainda não chegou neste aparelho";position:absolute;inset:0 0 34px;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:12px;text-align:center;padding:8px}
+.vg-gal figcaption{display:flex;gap:6px;padding:6px 9px;font-size:12.5px;background:var(--card);color:var(--ink)}.vg-gal figcaption span{margin-left:auto;color:var(--mut)}
+.vg-laudo{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:var(--bg2)}
+.vg-laudo .h{display:flex;gap:8px;align-items:center}.vg-laudo .h .btn{margin-left:auto}
+.vg-laudo .c{font-size:14px;margin:5px 0}
+.vg-laudo pre{white-space:pre-wrap;font-size:12.5px;max-height:none}
+.vg-vazio{margin:18px auto;max-width:360px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:12px;padding:18px;font-size:13.5px}
+.vg-df{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.vg-df .btn{flex:1;justify-content:center;min-height:46px}.vg-df span{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.vg-duo.foco{grid-template-columns:1fr;max-width:1100px;margin:0 auto;width:100%}
+.vg-duo.foco .vg-lista{display:none}
+.vg-duo.foco .vg-dh .L{font-size:38px}.vg-duo.foco .vg-id .N{font-size:21px}.vg-duo.foco .vg-cd .t,.vg-duo.foco .vg-cd .pl{font-size:17px}
+@media (max-width:760px){
+  .vg-duo{grid-template-columns:1fr;padding:6px}
+  .vg-duo.det .vg-lista{display:none}
+  .vg-duo:not(.det) .vg-det{display:none}
+  .vg-volta{display:inline-flex}
+  .vg-duo.foco .vg-volta{display:none}
+  .vg-dh{flex-wrap:wrap;padding:10px}
+  .vg-vis{order:5;width:100%;justify-content:center}
+  .vg-tit small{display:none}
+}
+/* impresso da visita geral (dentro de #folhaPrint) */
+.vgp{background:#fff;color:#111;position:relative;overflow:hidden;display:flex;flex-direction:column;font-family:'Plex',sans-serif}
+.vgp.h{width:297mm;height:210mm;padding:8mm 8mm 9mm}
+.vgp.v{width:210mm;height:297mm;padding:29mm 8mm 9mm}
+.vgp .clipz{position:absolute;left:0;top:0;right:0;height:24mm;border-bottom:.3mm dashed #ccc;display:flex;align-items:center;justify-content:center;font:600 6.5pt 'Plex',sans-serif;color:#bbb;letter-spacing:.3mm;text-transform:uppercase}
+.vgp .cab{display:flex;align-items:baseline;gap:3mm;border-bottom:.6mm solid #111;padding-bottom:1.4mm;flex-wrap:wrap}
+.vgp .cab h2{margin:0;font:700 12.5pt 'Plex',sans-serif;text-transform:none;letter-spacing:0;color:#111}.vgp .cab .d{font-size:8.5pt;font-weight:600}
+.vgp .cab .cnt{margin-left:auto;font-size:7.4pt;color:#333}.vgp.v .cab .cnt{margin-left:0;flex-basis:100%}
+.vgp .pgb{flex:1;min-height:0;overflow:hidden}
+.vgp .rod{display:flex;font-size:6.5pt;color:#777;padding-top:1.5mm;border-top:.2mm solid #ccc}.vgp .rod b{margin-left:auto;font-size:9pt;color:#111}
+.vgp-sec{display:flex;font:700 7.6pt 'Plex',sans-serif;letter-spacing:.35mm;text-transform:uppercase;background:#111;color:#fff;padding:.7mm 2mm;margin-top:2.4mm}
+.vgp-sec span{margin-left:auto;font-weight:500;letter-spacing:0}
+table.vgp-tt{width:100%;border-collapse:collapse;table-layout:fixed}
+table.vgp-tt th{font:700 5.4pt 'Plex',sans-serif;text-transform:uppercase;letter-spacing:.15mm;color:#555;text-align:left;padding:.8mm 1.2mm;border-bottom:.3mm solid #111}
+table.vgp-tt td{border-bottom:.25mm solid #999;vertical-align:top;padding:1.2mm;font:6.8pt/1.26 'PlexC','Plex','Arial Narrow',sans-serif;white-space:pre-wrap;overflow:hidden;word-break:break-word}
+table.vgp-tt td+td{border-left:.15mm solid #ddd}
+table.vgp-tt tr:nth-child(odd) td:not(.an){background:#f6f6f6}
+td.pac b.lt{display:block;font:700 12pt/1 'Plex',sans-serif;margin-bottom:.8mm}
+td.pac .nm{font:700 7.2pt/1.2 'Plex',sans-serif}td.pac .id{color:#444;font-size:6.3pt}
+.vgp-tg{display:inline-block;border:.25mm solid #111;border-radius:.8mm;padding:0 .9mm;font:700 5.5pt/1.45 'Plex',sans-serif;margin:.7mm .5mm 0 0;white-space:nowrap}
+.vgp-tg.n{background:#111;color:#fff}
+.vgp-pd{display:block;margin-top:.6mm}
+.vgp td.an,.vgp .an{background:repeating-linear-gradient(transparent 0 4.5mm,#cfcfcf 4.5mm 4.7mm)}
+.vgp td.an{background-position:0 1.2mm}
+.vgp-vc{border:.3mm solid #111;border-radius:1.4mm;margin-top:2mm;overflow:hidden}
+.vgp-vc .vh{display:flex;gap:2.2mm;align-items:center;padding:.8mm 2mm;border-bottom:.3mm solid #111;background:#efefef;font-size:7pt}
+.vgp-vc .vh .l{font:700 13pt/1 'Plex',sans-serif;min-width:14mm}.vgp-vc .vh .nm{font:700 8pt 'Plex',sans-serif}.vgp-vc .vh .id{color:#444}
+.vgp-vc .vb{display:grid;grid-template-columns:1.15fr 1fr 37mm}
+.vgp-vc .vb>div{padding:1mm 1.5mm;font:6.7pt/1.26 'PlexC','Plex','Arial Narrow',sans-serif;white-space:pre-wrap;word-break:break-word}
+.vgp-vc .vb>div+div{border-left:.2mm solid #bbb}
+.vgp-vc .vb h6{margin:.6mm 0 .2mm;font:700 5.1pt 'Plex',sans-serif;text-transform:uppercase;letter-spacing:.15mm;color:#666}
+.vgp-vc .vb h6:first-child{margin-top:0}
+.vgp-vc .vb .an{background-position:0 3.4mm}
+@media print{.vgp{break-after:page}}
 #folhaPrint{display:none}
 #folhaPrint.medindo{display:block;position:absolute;left:-5000mm;top:0;visibility:hidden}
 .fpg{width:297mm;height:210mm;position:relative;background:#fff;color:#111;overflow:hidden;font-family:'Plex',sans-serif;box-sizing:border-box}
@@ -674,7 +787,7 @@ html{overscroll-behavior-y:contain}
 
 <div class="top">
   <div class="hrow"><div class="marca" aria-hidden="true">SOT</div><div class="tit"><h1 id="titSec">Enfermaria</h1><span id="resumo">—</span></div><div class="hbtns"><button class="hb" data-doc title="Reler o internograma do Google Doc" aria-label="Reler o internograma">⟳</button><button class="hb" data-temaciclo title="Modo noturno / claro" aria-label="Modo noturno ou claro">🌙</button><button class="syncmini hb" data-sync title="Sincronizar agora" aria-label="Sincronizar agora">☁︎</button><button class="hb" data-sairsis title="Sair do sistema (salva, sincroniza e desconecta)" aria-label="Sair do sistema">⏻</button></div></div>
-  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v135</button></div>
+  <div class="sub"><input type="date" id="hoje" aria-label="Data"><button class="hojebtn" data-irhoje title="Voltar para a data de hoje">Hoje</button><div class="prog" title="Visitados (verde) e evoluídos (azul)"><i id="progbar"></i><i class="e" id="progevo"></i></div><button class="verchip" data-tab="config" title="Versão do app — toque para ver o diagnóstico">v136</button></div>
   <button id="novaVersao" class="novaversao" data-recarregar hidden>⬆ Atualização pronta — toque para recarregar</button>
   <button id="sync" class="sync local" data-sync>📱 só neste aparelho</button>
 </div>
@@ -3320,7 +3433,7 @@ function moverDados(de, para) {
 
 </script>
 <script>// ===================== versão na tela, aviso de atualização e registro de erros =====================
-var VERSAO = '135';
+var VERSAO = '136';
 var ERR = (function () {
   var K = 'sot-erros', L = [];
   try { L = JSON.parse(localStorage.getItem(K) || '[]') || []; } catch (e) { L = []; }
@@ -3715,6 +3828,7 @@ function aplicarBusca() {
 function vLeitos() {
   var g = grupos(); if (g.indexOf(S.filtro) < 0) S.filtro = 'Todos';
   var h = bannerContagem() + bannerSumidos() + ferramentas('leitos', 'Buscar nome, leito, registro ou diagnóstico');
+  h += '<button class="btn vgbtn" data-vgabrir title="Internograma para a visita com os chefes: tela (lista + paciente, com raio X, pele e laudos) e impressão">▶ Visita geral</button>';
   h += '<div class="folharow"><button class="btn sec sm" data-folhaimp title="Imprime o internograma com as caixinhas da visita (do filtro escolhido)">🖨 Imprimir folha de visita</button>' + (window.FOLHA && FOLHA.botaoOri ? FOLHA.botaoOri() : '') + '<label class="btn sec sm" title="Pode escolher todas as fotos de uma vez na galeria">📷 Ler fotos da folha (uma ou várias)<input type="file" accept="image/*" multiple data-folhafoto hidden></label></div>';
   h += '<div class="chips">' + g.map(function (x) { var n = x === 'Todos' ? ativos().length : ativos().filter(function (p) { return p.grupo === x; }).length; return '<button class="chip' + (x === S.filtro ? ' on' : '') + '" data-f="' + esc(x) + '">' + esc(x) + ' · ' + n + '</button>'; }).join('') + '</div>';
   var lista = ativos().filter(function (p) { return S.filtro === 'Todos' || p.grupo === S.filtro; });
@@ -6694,6 +6808,189 @@ setTimeout(function () { try { SOTKANBAN.gravar(SOTKANBAN.limpar(SOTKANBAN.ler()
     else toast('Sem login: os dados são os deste aparelho');
   }, function () { return !algoAberto() && S.sec === 'enf'; });
 })();
+
+// ===================== v136: VISITA GERAL (visita com os chefes) =====================
+// Pedido do usuário (15/12): "existe um momento onde imprimimos o internograma e passamos visita com os chefes" —
+// botão "Visita geral": lista + paciente aberto, com o TEXTO COMPLETO das 6 colunas do internograma (como no Doc),
+// pendências e abas Raio X / Pele / Laudos (o que foi adicionado na ficha). Impresso deitado ou em pé (prancheta),
+// com a coluna de anotações pautada — só para anotar à mão (não vira pendência; não é lido por foto).
+// "Visto" é só desta visita, neste aparelho (localStorage 'sot-vg', zera a cada dia). Nada vai para o Drive.
+var VG = (function () {
+  var CAB = ['Local · mecanismo · DIH · leito', 'Nome · idade · origem · internação · registro', 'Causa · AP · classificação', 'Orienta', 'Condutas', 'Exames'];
+  var ORDEM = [2, 4, 3, 5, 0, 1];   // na tela: diagnóstico e conduta primeiro
+  var st = { sel: null, aba: 'ig', fil: 'todos', q: '', foco: false, det: false };
+  function lerVistos() { try { var o = JSON.parse(localStorage.getItem('sot-vg') || '{}'); return o.dia === S.hoje ? (o.v || {}) : {}; } catch (e) { return {}; } }
+  function gravarVistos(v) { try { localStorage.setItem('sot-vg', JSON.stringify({ dia: S.hoje, v: v })); } catch (e) {} }
+  function diaSemana(iso) { return ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][isoDate(iso).getDay()]; }
+  function oriImp() { try { return localStorage.getItem('sot-vg-ori') === 'v' ? 'v' : 'h'; } catch (e) { return 'h'; } }
+  function setOriImp(o) { try { localStorage.setItem('sot-vg-ori', o); } catch (e) {} }
+
+  function cols(p) {
+    if (p.bruto && p.bruto.length >= 6) return p.bruto.slice(0, 6).map(function (c) { return String(c || '').trim(); });
+    return [[p.local, p.mecanismo, p.dihData, p.leito].filter(Boolean).join('\n'), [p.nome, p.idade, p.origem, p.registro].filter(Boolean).join('\n'), [p.dx, p.ap, p.classif, p.ass].filter(Boolean).join('\n'),
+      (p.orientaLinhas || []).join('\n'), (p.condutasLinhas || []).join('\n'), (p.exames || []).map(function (x) { return x.txt || x; }).join('\n')];
+  }
+  function lista() {
+    var L = ativos().slice(), ord = grupos().slice(1);
+    return L.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return (ord.indexOf(a[0].grupo) - ord.indexOf(b[0].grupo)) || (a[1] - b[1]); }).map(function (x) { return x[0]; });
+  }
+  function fotos(p, tipos) { return ((S.fotos || {})[p.id] || []).filter(function (f) { return tipos.indexOf(f.tipo) > -1 && !f.del; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); }
+  var ABAS = [['ig', 'Internograma', null], ['rx', 'Raio X', ['rx', 'rxpoi']], ['pele', 'Pele', ['pele']], ['laudos', 'Laudos', ['laudo']]];
+  function nAba(p, k) { var a = ABAS.filter(function (x) { return x[0] === k; })[0]; return a && a[2] ? fotos(p, a[2]).length : 0; }
+  function pends(p) { return ((S.pend || {})[p.id] || []).filter(function (x) { return !x.ok; }); }
+  function leitoDe(p) { return p.leito || (p.ps ? 'PS' : p.hm ? 'Hm' : '—'); }
+  function passa(p, vis) {
+    var q = norm0(st.q.trim());
+    if (q && norm0([leitoDe(p), p.nome, p.registro, p.dx, cols(p).join(' ')].join(' ')).indexOf(q) < 0) return false;
+    if (st.fil === 'falta') return !vis[p.id];
+    if (st.fil === 'pend') return pends(p).length > 0;
+    if (st.fil === 'img') return (nAba(p, 'rx') + nAba(p, 'pele') + nAba(p, 'laudos')) > 0;
+    return true;
+  }
+  function tela() {
+    var t = document.getElementById('vgTela');
+    if (!t) { t = document.createElement('div'); t.id = 'vgTela'; document.body.appendChild(t); t.addEventListener('click', clique); t.addEventListener('input', function (ev) { if (ev.target.id === 'vgQ') { st.q = ev.target.value; desenharLista(); } }); }
+    return t;
+  }
+  function abrir() {
+    if (!ativos().length) { toast('Sem pacientes no internograma'); return; }
+    var L = lista(), vis = lerVistos();
+    if (!st.sel || !L.some(function (p) { return p.id === st.sel; })) st.sel = (L.filter(function (p) { return !vis[p.id]; })[0] || L[0]).id;
+    st.det = false; st.foco = false;
+    var t = tela(); t.className = 'on'; document.body.classList.add('vg-aberta');
+    desenhar();
+  }
+  function fechar() { var t = document.getElementById('vgTela'); if (t) { t.className = ''; t.innerHTML = ''; } document.body.classList.remove('vg-aberta'); }
+  function desenhar() {
+    var t = tela(), L = lista(), vis = lerVistos(), nv = L.filter(function (p) { return vis[p.id]; }).length;
+    var nPend = L.reduce(function (a, p) { return a + pends(p).length; }, 0), nAlta = L.filter(function (p) { return p.alta; }).length;
+    var oi = oriImp();
+    t.innerHTML =
+      '<div class="vg-top"><button class="btn sec sm" data-vgsair>✕ Sair</button><div class="vg-tit"><b>Visita geral</b><small>' + esc(br(S.hoje)) + (S.dataIG ? ' · internograma ' + esc(S.dataIG) : '') + '</small></div><span class="vg-sp"></span>' +
+        '<span class="vg-seg" title="Como sai a impressão"><button data-vgori="h" class="' + (oi === 'h' ? 'on' : '') + '">Deitada</button><button data-vgori="v" class="' + (oi === 'v' ? 'on' : '') + '">Em pé</button></span>' +
+        '<button class="btn sec sm" data-vgimp>🖨 Imprimir</button><button class="btn sm" data-vgfoco>' + (st.foco ? 'Ver lista' : '⛶ Tela cheia') + '</button></div>' +
+      '<div class="vg-kpis"><span><b>' + L.length + '</b> pacientes</span><span class="ok"><b>' + nv + '/' + L.length + '</b> vistos</span><span class="al"><b>' + nAlta + '</b> altas</span><span class="pd"><b>' + nPend + '</b> pendências</span></div>' +
+      '<div class="vg-duo' + (st.det ? ' det' : '') + (st.foco ? ' foco' : '') + '"><aside class="vg-lista"><div class="vg-lh"><input id="vgQ" type="search" placeholder="Buscar leito, nome, diagnóstico…" value="' + esc(st.q) + '">' +
+        '<div class="vg-chips">' + [['todos', 'Todos'], ['falta', 'Falta ver'], ['pend', 'Com pendência'], ['img', 'Com imagens']].map(function (x) { return '<button data-vgfil="' + x[0] + '" class="' + (st.fil === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="vg-lb" id="vgLista"></div></aside><section class="vg-det" id="vgDet"></section></div>';
+    desenharLista(); desenharDet();
+  }
+  function desenharLista() {
+    var box = document.getElementById('vgLista'); if (!box) return;
+    var vis = lerVistos(), h = '', sec = null, n = 0;
+    lista().forEach(function (p) {
+      if (!passa(p, vis)) return;
+      if (p.grupo !== sec) { sec = p.grupo; h += '<div class="vg-sec">' + esc(sec || '—') + '<span>' + ativos().filter(function (x) { return x.grupo === sec; }).length + '</span></div>'; }
+      var ni = nAba(p, 'rx') + nAba(p, 'pele'), nl = nAba(p, 'laudos'), np = pends(p).length; n++;
+      h += '<div class="vg-it' + (st.sel === p.id ? ' sel' : '') + (vis[p.id] ? ' vis' : '') + '" data-vgsel="' + esc(p.id) + '"><span class="l">' + esc(leitoDe(p)) + '</span><span class="n">' + esc(p.nome || '—') + '</span><span class="ok">' + (vis[p.id] ? '✓' : '') + '</span>' +
+        '<span class="d">' + esc(p.dx || '') + '</span><span class="tg">' + (p.alta ? '<span class="tag ok">ALTA</span>' : '') + (p.ic ? '<span class="tag ic">IC</span>' : '') + (alergiaInfo(p).tem ? '<span class="tag red">⚠ ALERGIA</span>' : '') +
+        (np ? '<span class="tag hj">☐ ' + np + '</span>' : '') + (ni ? '<span class="tag">🖼 ' + ni + '</span>' : '') + (nl ? '<span class="tag">📄 ' + nl + '</span>' : '') + '</span></div>';
+    });
+    box.innerHTML = h || '<div class="vg-vazio">Nenhum paciente neste filtro.</div>';
+  }
+  function ordemVisivel() { var vis = lerVistos(); return lista().filter(function (p) { return passa(p, vis); }); }
+  function desenharDet() {
+    var box = document.getElementById('vgDet'); if (!box) return;
+    var L = ordemVisivel(), p = lista().filter(function (x) { return x.id === st.sel; })[0];
+    if (!p) { box.innerHTML = '<div class="vg-vazio">Escolha um paciente.</div>'; return; }
+    var vis = lerVistos(), pos = L.map(function (x) { return x.id; }).indexOf(p.id), C = cols(p), np = pends(p);
+    var abas = ABAS.map(function (a) { var n = a[2] ? nAba(p, a[0]) : null; return '<button data-vgaba="' + a[0] + '" class="' + (st.aba === a[0] ? 'on' : '') + '"' + (n === 0 ? ' data-vazio' : '') + '>' + a[1] + (n ? ' <i>' + n + '</i>' : '') + '</button>'; }).join('');
+    var corpo = '';
+    if (st.aba === 'ig') {
+      corpo = '<div class="vg-cards">' + ORDEM.map(function (i, k) {
+        var c = (i === 4 && np.length ? '' : '');
+        return '<div class="vg-cd' + (k < 2 ? ' big' : '') + '"><h6>' + CAB[i] + '</h6><div class="t">' + (C[i] ? esc(C[i]) : '<span class="mut">—</span>') + '</div>' + c + '</div>' + (k === 1 && np.length ? '<div class="vg-cd vg-pd"><h6>Pendências do app</h6>' + np.map(function (x) { return '<div class="pl">☐ ' + esc(x.t) + '</div>'; }).join('') + '</div>' : '');
+      }).join('') + '</div><div class="vg-nota">Texto das colunas exatamente como está no internograma.</div>';
+    } else if (st.aba === 'laudos') {
+      var F = fotos(p, ['laudo']);
+      corpo = F.length ? F.map(function (f) {
+        var tit = [brCurto(f.data), f.legenda, f.ltit].filter(Boolean).join(' · ');
+        return '<div class="vg-laudo"><div class="h"><b>' + esc(tit || 'Laudo') + '</b><button class="btn ghost sm" data-foto="' + f.lid + '">Ver foto</button></div>' + (f.concl ? '<div class="c">' + esc(f.concl) + '</div>' : '') +
+          (f.ocr ? '<details><summary>Texto completo</summary><pre class="mono">' + esc(f.ocr) + '</pre></details>' : '<div class="mut">Sem texto lido — abra a ficha para ler o laudo.</div>') + '</div>';
+      }).join('') : vazio('Laudos');
+    } else {
+      var tipos = st.aba === 'rx' ? ['rx', 'rxpoi'] : ['pele'], G = fotos(p, tipos);
+      corpo = G.length ? '<div class="vg-gal">' + G.map(function (f) { return '<figure data-foto="' + f.lid + '"><img data-vgimg="' + f.lid + '" alt=""><figcaption><b>' + esc((FT_NOME[f.tipo] || '') + (f.legenda ? ' · ' + f.legenda : '')) + '</b><span>' + esc(brCurto(f.data)) + '</span></figcaption></figure>'; }).join('') + '</div>' : vazio(st.aba === 'rx' ? 'Raio X' : 'Pele');
+      setTimeout(function () { G.forEach(function (f) { FOTO.url(f).then(function (u) { var im = document.querySelector('[data-vgimg="' + f.lid + '"]'); if (im && u) im.src = u; else if (im) im.parentNode.classList.add('sem'); }); }); }, 0);
+    }
+    box.innerHTML = '<div class="vg-dh"><button class="btn sec sm vg-volta" data-vgvolta>‹</button><div class="L">' + esc(leitoDe(p)) + '<small>' + (p.dih != null ? 'DIH ' + p.dih : esc(p.lugar || '')) + '</small></div>' +
+      '<div class="vg-id"><div class="N">' + esc(p.nome || '—') + '</div><div class="I">' + esc([p.idade, p.origem, p.registro ? 'Reg ' + p.registro : '', p.grupo].filter(Boolean).join(' · ')) + '</div><div class="tags">' + tagsPac(p) + '</div></div>' +
+      '<button class="btn sm vg-vis' + (vis[p.id] ? ' on' : '') + '" data-vgvis>' + (vis[p.id] ? '✓ Visto' : 'Marcar visto') + '</button></div>' +
+      '<div class="vg-abas">' + abas + '</div><div class="vg-db">' + corpo + '</div>' +
+      '<div class="vg-df"><button class="btn sec" data-vgmv="-1"' + (pos <= 0 ? ' disabled' : '') + '>‹ Anterior</button><span>' + (pos + 1) + ' de ' + L.length + '</span><button class="btn" data-vgmv="1"' + (pos < 0 || pos >= L.length - 1 ? ' disabled' : '') + '>Próximo ›</button></div>';
+  }
+  function vazio(n) { return '<div class="vg-vazio">Nada em <b>' + n + '</b> para este paciente.<br>Fotos e laudos entram pela ficha do paciente.</div>'; }
+  function ir(id) { st.sel = id; st.aba = 'ig'; desenharLista(); desenharDet(); var el = document.querySelector('.vg-it.sel'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); var d = document.querySelector('.vg-db'); if (d) d.scrollTop = 0; }
+  function clique(ev) {
+    var t = ev.target.closest('[data-vgsair],[data-vgsel],[data-vgfil],[data-vgaba],[data-vgvis],[data-vgmv],[data-vgvolta],[data-vgfoco],[data-vgimp],[data-vgori]'); if (!t) return;
+    var d = t.dataset;
+    if ('vgsair' in d) return fechar();
+    if (d.vgsel) { st.det = true; ir(d.vgsel); document.querySelector('.vg-duo').classList.add('det'); return; }
+    if (d.vgfil) { st.fil = d.vgfil; var L = ordemVisivel(); if (L.length && !L.some(function (p) { return p.id === st.sel; })) st.sel = L[0].id; return desenhar(); }
+    if (d.vgaba) { st.aba = d.vgaba; return desenharDet(); }
+    if ('vgvis' in d) { var v = lerVistos(); if (v[st.sel]) delete v[st.sel]; else v[st.sel] = 1; gravarVistos(v); return desenhar(); }
+    if (d.vgmv) { var O = ordemVisivel(), k = O.map(function (p) { return p.id; }).indexOf(st.sel) + (+d.vgmv); if (O[k]) ir(O[k].id); return; }
+    if ('vgvolta' in d) { st.det = false; document.querySelector('.vg-duo').classList.remove('det'); return; }
+    if ('vgfoco' in d) { st.foco = !st.foco; st.det = true; return desenhar(); }
+    if (d.vgori) { setOriImp(d.vgori); return desenhar(); }
+    if ('vgimp' in d) return imprimir();
+  }
+  // tecla: setas passam, Esc sai
+  document.addEventListener('keydown', function (ev) {
+    var t = document.getElementById('vgTela'); if (!t || t.className !== 'on' || /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
+    if (ev.key === 'Escape') { var vw = document.getElementById('viewer'); if (vw && vw.classList.contains('on')) return; fechar(); }
+    var b = function (k) { var x = t.querySelector('[data-vgmv="' + k + '"]'); if (x && !x.disabled) x.click(); };
+    if (ev.key === 'ArrowRight') b(1); if (ev.key === 'ArrowLeft') b(-1);
+  });
+  // deslizar o dedo no paciente passa
+  var x0 = null;
+  document.addEventListener('touchstart', function (ev) { x0 = ev.target.closest && ev.target.closest('.vg-db') ? ev.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener('touchend', function (ev) { if (x0 === null) return; var dx = ev.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 80) { var x = document.querySelector('[data-vgmv="' + (dx < 0 ? 1 : -1) + '"]'); if (x && !x.disabled) x.click(); } });
+
+  // ---------- impresso: internograma limpo, coluna de anotações pautada ----------
+  function tagsTxt(p) {
+    var t = []; if (p.alta) t.push(['ALTA', 0]); if (p.ic) t.push(['IC', 0]); if (alergiaInfo(p).tem) t.push(['ALERGIA', 1]); if (typeof textoSegurar === 'function' && textoSegurar(p)) t.push(['SEGURAR ALTA', 1]);
+    return t.map(function (x) { return '<span class="vgp-tg' + (x[1] ? ' n' : '') + '">' + x[0] + '</span>'; }).join('');
+  }
+  function montarImp(ori) {
+    var L = lista(), V = ori === 'v';
+    var c = document.getElementById('folhaPrint'); if (!c) { c = document.createElement('div'); c.id = 'folhaPrint'; document.body.appendChild(c); }
+    var stl = document.getElementById('folhaPgSz'); if (!stl) { stl = document.createElement('style'); stl.id = 'folhaPgSz'; document.head.appendChild(stl); }
+    stl.textContent = '@media print{@page{size:A4 ' + (V ? 'portrait' : 'landscape') + ';margin:0}}';
+    var nPorG = {}; L.forEach(function (p) { nPorG[p.grupo] = (nPorG[p.grupo] || 0) + 1; });
+    var cnt = '<b>' + L.length + ' pacientes</b> · ' + Object.keys(nPorG).map(function (g) { return esc(g) + ' <b>' + nPorG[g] + '</b>'; }).join(' · ');
+    var th = '<tr><th style="width:27mm">Leito · paciente</th><th style="width:56mm">Causa · AP · local · mecanismo</th><th style="width:32mm">Orienta</th><th style="width:52mm">Condutas · pendências</th><th style="width:46mm">Exames</th><th>Anotações da visita</th></tr>';
+    var prim = function (t) { var i = String(t || '').indexOf('\n'); return i < 0 ? '<b>' + esc(t) + '</b>' : '<b>' + esc(t.slice(0, i)) + '</b>' + esc(t.slice(i)); };   // só a 1ª linha (diagnóstico) em negrito
+    var pd = function (p) { return pends(p).map(function (x) { return '<span class="vgp-pd">☐ ' + esc(x.t) + '</span>'; }).join(''); };
+    var idt = function (p) { return esc([p.idade, p.origem].filter(Boolean).join(' · ')) + (p.registro ? '\nReg ' + esc(p.registro) : '') + (p.dih != null ? ' · DIH ' + p.dih : ''); };
+    var linha = function (p) { var C = cols(p); return '<tr><td class="pac"><b class="lt">' + esc(leitoDe(p)) + '</b><span class="nm">' + esc(p.nome || '') + '</span>\n<span class="id">' + idt(p) + '</span>\n' + tagsTxt(p) + '</td><td>' + prim(C[2]) + (C[0] ? '\n' + esc(C[0]) : '') + '</td><td>' + esc(C[3]) + '</td><td>' + esc(C[4]) + pd(p) + '</td><td>' + esc(C[5]) + '</td><td class="an"></td></tr>'; };
+    var cartao = function (p) { var C = cols(p); return '<div class="vgp-vc"><div class="vh"><span class="l">' + esc(leitoDe(p)) + '</span><span class="nm">' + esc(p.nome || '') + '</span><span class="id">' + idt(p).replace('\n', ' · ') + '</span><span class="vg-sp"></span>' + tagsTxt(p) + '</div>' +
+      '<div class="vb"><div><h6>Causa · AP</h6>' + prim(C[2]) + (C[0] ? '<h6>Local · mecanismo</h6>' + esc(C[0]) : '') + (C[3] ? '<h6>Orienta</h6>' + esc(C[3]) : '') + '</div><div><h6>Condutas · pendências</h6>' + esc(C[4]) + pd(p) + (C[5] ? '<h6>Exames</h6>' + esc(C[5]) : '') + '</div><div class="an"><h6>Anotações</h6></div></div></div>'; };
+    var casca = function (i, tot, lts, corpo) { return '<div class="vgp ' + (V ? 'v' : 'h') + '">' + (V ? '<div class="clipz">área do prendedor</div>' : '') + '<div class="cab"><h2>Internograma · Ortopedia</h2><span class="d">' + esc(diaSemana(S.hoje) + ' ' + br(S.hoje)) + ' · visita geral</span><span class="cnt">' + cnt + '</span></div><div class="pgb">' + corpo + '</div><div class="rod"><span>' + (S.dataIG ? 'Internograma de ' + esc(S.dataIG) + ' · ' : '') + 'leitos ' + esc(lts) + '</span><b>' + i + '/' + tot + '</b></div></div>'; };
+    var montar = function (I) { var h = '', sec = null; I.forEach(function (x) { if (x.p.grupo !== sec) { if (sec !== null && !V) h += '</table>'; h += '<div class="vgp-sec">' + esc(x.p.grupo || '—') + (x.cont ? ' (cont.)' : '') + '<span>' + nPorG[x.p.grupo] + ' paciente(s)</span></div>' + (V ? '' : '<table class="vgp-tt">' + th); sec = x.p.grupo; } h += V ? cartao(x.p) : linha(x.p); }); if (!V && I.length) h += '</table>'; return h; };
+    c.className = 'medindo'; c.innerHTML = casca(1, 1, '', ''); var pgb = c.querySelector('.pgb');
+    var pags = [], cur = [], vistoG = {};
+    L.forEach(function (p) {
+      var it = { p: p, cont: !!vistoG[p.grupo] && !(cur.length && cur[cur.length - 1].p.grupo === p.grupo) }; vistoG[p.grupo] = 1;
+      var tent = cur.concat([it]); pgb.innerHTML = montar(tent);
+      if (pgb.scrollHeight > pgb.clientHeight + 1 && cur.length) { pags.push(cur); it.cont = !!(cur[cur.length - 1].p.grupo === p.grupo) || it.cont; cur = [it]; } else cur = tent;
+    });
+    if (cur.length) pags.push(cur);
+    c.innerHTML = pags.map(function (I, i) { var a = leitoDe(I[0].p), b = leitoDe(I[I.length - 1].p); return casca(i + 1, pags.length, a + (b !== a ? '–' + b : ''), montar(I)); }).join('');
+    c.className = '';
+    return pags.length;
+  }
+  function imprimir() {
+    var ori = oriImp();
+    var F = ['400 7pt Plex', '600 7pt Plex', '700 7pt Plex'];
+    Promise.all(F.map(function (f) { return document.fonts && document.fonts.load ? document.fonts.load(f).catch(function () {}) : null; })).then(function () {
+      var n = montarImp(ori); toast(n + ' folha(s) ' + (ori === 'v' ? 'em pé' : 'deitada(s)') + ' · ' + lista().length + ' paciente(s)');
+      setTimeout(function () { window.print(); }, 300);
+    });
+  }
+  return { abrir: abrir, fechar: fechar, montarImp: montarImp, cols: cols, lista: lista, _st: st };
+})();
+document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-vgabrir]')) VG.abrir(); });
 
 // ===================== init =====================
 aplicarTema();
